@@ -6,7 +6,18 @@ OpenWeb Editor é um aplicativo desktop multiplataforma para criar páginas web 
 
 ## Estado do projeto
 
-🚧 Em desenvolvimento — primeira fundação do aplicativo.
+🚧 Em desenvolvimento — fundação do aplicativo e primeira evolução visual em andamento.
+
+## Interface e identidade visual
+
+A interface está sendo construída com uma identidade própria: tema escuro grafite, acentos índigo, painéis de ferramentas, canvas central, inspetor lateral e barra de status.
+
+- [Sistema de design](DESIGN_SYSTEM.md)
+- Tema escuro: [themes/midnight.json](themes/midnight.json)
+- Tema claro: [themes/daylight.json](themes/daylight.json)
+- Ícones SVG: [assets/icons](assets/icons)
+
+A tela atual inclui alternância visual Desktop/Tablet/Mobile e recolhimento do inspetor. A biblioteca de assets e parte do inspetor ainda são estruturas visuais; seleção real, drag-and-drop, redimensionamento, controles de estilo e troca completa de temas ainda precisam ser conectados à lógica Rust.
 
 ## Para quem vai usar
 
@@ -29,8 +40,10 @@ Os pacotes serão gerados em máquinas de integração contínua separadas para 
 ## Tecnologias
 
 - [Rust](https://www.rust-lang.org/) — núcleo e lógica.
-- [Slint](https://slint.dev/) — interface gráfica nativa.
+- [Slint](https://slint.dev/) — interface gráfica nativa e animações.
 - [Serde](https://serde.rs/) — serialização dos projetos.
+- SVG — identidade visual e ícones vetoriais.
+- JSON — tokens de tema e configurações.
 
 O código-fonte do aplicativo não usa React, TypeScript ou JavaScript. JavaScript poderá fazer parte dos sites exportados pelo editor.
 
@@ -55,17 +68,19 @@ Essas etapas são para desenvolvimento; **não são necessárias para quem baixa
 ```text
 src/        Núcleo Rust
 ui/         Interface declarativa Slint
-assets/     Recursos visuais
+assets/     Recursos visuais e ícones
+themes/     Tokens de tema
 ```
 
 ## Próximas etapas
 
 1. Canvas com seleção e movimentação de elementos.
-2. Redimensionamento e painel de propriedades.
+2. Redimensionamento e painel de propriedades funcional.
 3. Histórico de desfazer/refazer.
 4. Gerenciador de páginas e assets.
-5. Pré-visualização responsiva.
+5. Pré-visualização responsiva real.
 6. Exportação completa de projetos web.
+7. Alternância de temas conectada às configurações.
 
 ## Licença
 
