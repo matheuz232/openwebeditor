@@ -13,9 +13,23 @@ use std::{cell::RefCell, rc::Rc, path::{Path, PathBuf}, fs};
 slint::include_modules!();
 
 fn refresh_ui(ui: &MainWindow, state: &EditorState) {
-    let elements: Vec<SharedString> = state.project.active_page()
-        .map(|p| p.elements.iter().map(|e| e.label().into()).collect()).unwrap_or_default();
+    let query = ui.get_layer_query().to_lowercase();
+    let mut elements: Vec<SharedString> = Vec::new();
+    let mut element_indices: Vec<i32> = Vec::new();
+    let mut element_visibility: Vec<bool> = Vec::new();
+    if let Some(page) = state.project.active_page() {
+        for (index, element) in page.elements.iter().enumerate() {
+            let label = element.label();
+            if query.is_empty() || label.to_lowercase().contains(&query) {
+                elements.push(label.into());
+                element_indices.push(index as i32);
+                element_visibility.push(element.visible);
+            }
+        }
+    }
     ui.set_elements(ModelRc::new(VecModel::from(elements)));
+    ui.set_element_indices(ModelRc::new(VecModel::from(element_indices)));
+    ui.set_element_visibility(ModelRc::new(VecModel::from(element_visibility)));
     let visible: Vec<&Element> = state.project.active_page().map(|p| p.elements.iter().collect()).unwrap_or_default();
     let preview_texts: Vec<SharedString> = visible.iter().map(|e| e.content.clone().into()).collect();
     let preview_visibility: Vec<bool> = visible.iter().map(|e| e.visible).collect();
@@ -432,6 +446,15 @@ fn main() -> Result<(), slint::PlatformError> {
     {
         let weak = ui.as_weak();
         let state = state.clone();
+        ui.on_search_layers(move |_query| {
+            if let Some(window) = weak.upgrade() {
+                refresh_ui(&window, &state.borrow());
+            }
+        });
+    }
+    {
+        let weak = ui.as_weak();
+        let state = state.clone();
         let code_weak = code_window.as_weak();
         let manager_weak = plugin_manager.as_weak();
         let market_weak = marketplace_window.as_weak();
@@ -550,6 +573,20 @@ fn main() -> Result<(), slint::PlatformError> {
             let mut state = state.borrow_mut();
             let id = state.project.active_page().and_then(|page| page.elements.get(index as usize)).map(|element| element.id);
             if let Some(id) = id { state.select(Some(id)); state.delete_selected(); autosave(&state); }
+            if let Some(window) = weak.upgrade() { refresh_ui(&window, &state); }
+        });
+    }
+    {
+        let weak = ui.as_weak();
+        let state = state.clone();
+        ui.on_toggle_layer_visibility(move |index| {
+            let mut state = state.borrow_mut();
+            let id = state.project.active_page().and_then(|page| page.elements.get(index as usize)).map(|element| element.id);
+            if let Some(id) = id {
+                state.select(Some(id));
+                state.update_selected(|element| element.visible = !element.visible);
+                autosave(&state);
+            }
             if let Some(window) = weak.upgrade() { refresh_ui(&window, &state); }
         });
     }
