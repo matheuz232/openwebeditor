@@ -133,6 +133,26 @@ fn parse_css_color(value: &str) -> Color {
         _=>Color::from_rgb_u8(39,52,73),
     }
 }
+
+fn command_catalog() -> Vec<&'static str> {
+    vec![
+        "Adicionar título", "Adicionar parágrafo", "Adicionar botão", "Adicionar seção",
+        "Adicionar link", "Adicionar imagem", "Adicionar lista", "Adicionar container",
+        "Criar página", "Salvar projeto", "Salvar projeto como", "Exportar site",
+        "Desfazer", "Refazer", "Duplicar seleção", "Excluir seleção",
+        "Mover camada para cima", "Mover camada para baixo",
+        "Mostrar/recolher inspetor", "Alternar tema", "Abrir Code Studio",
+        "Abrir Marketplace", "Gerenciar plugins",
+    ]
+}
+fn filtered_commands(query: &str) -> Vec<SharedString> {
+    let needle = query.trim().to_lowercase();
+    command_catalog().into_iter()
+        .filter(|label| needle.is_empty() || label.to_lowercase().contains(&needle))
+        .map(SharedString::from)
+        .collect()
+}
+
 fn autosave(state: &EditorState) { if let Err(error) = state.autosave() { eprintln!("Autosave: {error}"); } }
 
 fn collect_code_files(root: &Path, depth: usize, out: &mut Vec<PathBuf>) {
@@ -159,6 +179,7 @@ fn collect_code_files(root: &Path, depth: usize, out: &mut Vec<PathBuf>) {
 
 fn main() -> Result<(), slint::PlatformError> {
     let ui = MainWindow::new()?;
+    ui.set_command_results(ModelRc::new(VecModel::from(filtered_commands(""))));
     let code_window = CodeEditorWindow::new()?;
     let plugin_manager = PluginManagerWindow::new()?;
     let marketplace_window = MarketplaceWindow::new()?;
@@ -374,6 +395,140 @@ fn main() -> Result<(), slint::PlatformError> {
         let market_weak = marketplace_window.as_weak();
         ui.on_open_marketplace(move || { if let Some(window) = market_weak.upgrade() { let _ = window.show(); } });
     }
+
+    {
+        let weak = ui.as_weak();
+        ui.on_search_commands(move |query| {
+            if let Some(window) = weak.upgrade() {
+                window.set_command_results(ModelRc::new(VecModel::from(filtered_commands(query.as_str()))));
+            }
+        });
+    }
+    {
+        let weak = ui.as_weak();
+        let state = state.clone();
+        let code_weak = code_window.as_weak();
+        let manager_weak = plugin_manager.as_weak();
+        let market_weak = marketplace_window.as_weak();
+        ui.on_run_command(move |command| {
+            let label = command.as_str();
+            match label {
+                "Adicionar título" | "Adicionar parágrafo" | "Adicionar botão" | "Adicionar seção"
+                | "Adicionar link" | "Adicionar imagem" | "Adicionar lista" | "Adicionar container" => {
+                    let kind = match label {
+                        "Adicionar título" => ElementKind::Heading,
+                        "Adicionar parágrafo" => ElementKind::Paragraph,
+                        "Adicionar botão" => ElementKind::Button,
+                        "Adicionar seção" => ElementKind::Section,
+                        "Adicionar link" => ElementKind::Link,
+                        "Adicionar imagem" => ElementKind::Image,
+                        "Adicionar lista" => ElementKind::List,
+                        _ => ElementKind::Container,
+                    };
+                    if kind == ElementKind::Image {
+                        if let Some(path) = rfd::FileDialog::new().add_filter("Imagens", &["png","jpg","jpeg","gif","webp","svg"]).pick_file() {
+                            let mut state = state.borrow_mut();
+                            let project_path = state.project_path.clone();
+                            if let Ok(relative) = state.project.import_asset(&path, project_path.as_deref()) {
+                                let mut element = Element::new(ElementKind::Image);
+                                element.asset_path = relative;
+                                element.content = path.file_stem().and_then(|s|s.to_str()).unwrap_or("Imagem").to_string();
+                                state.add_element(element);
+                            }
+                            autosave(&state);
+                            if let Some(window) = weak.upgrade() { refresh_ui(&window, &state); }
+                        }
+                    } else {
+                        let mut state = state.borrow_mut();
+                        state.add_element(Element::new(kind));
+                        autosave(&state);
+                        if let Some(window) = weak.upgrade() { refresh_ui(&window, &state); }
+                    }
+                }
+                "Criar página" => {
+                    let mut state = state.borrow_mut();
+                    let next = state.project.pages.len() + 1;
+                    state.add_page(&format!("Página {}", next));
+                    autosave(&state);
+                    if let Some(window) = weak.upgrade() { refresh_ui(&window, &state); }
+                }
+                "Salvar projeto" | "Salvar projeto como" => {
+                    let mut state = state.borrow_mut();
+                    let result = if label == "Salvar projeto como" || state.project_path.is_none() {
+                        rfd::FileDialog::new().add_filter("Projeto OpenWeb", &["owe"]).set_file_name("meu-site.owe").save_file()
+                            .map(|path| state.save_as(path))
+                    } else { Some(state.save()) };
+                    if let Some(window) = weak.upgrade() {
+                        match result {
+                            Some(Ok(())) => { autosave(&state); refresh_ui(&window, &state); window.set_status("Projeto salvo pelo Command Menu".into()); }
+                            Some(Err(error)) => window.set_status(format!("Falha ao salvar: {error}").into()),
+                            None => window.set_status("Salvamento cancelado".into()),
+                        }
+                    }
+                }
+                "Exportar site" => {
+                    if let Some(folder) = rfd::FileDialog::new().set_directory(".").pick_folder() {
+                        let state = state.borrow();
+                        let root = state.project_path.as_deref().and_then(|p|p.parent()).unwrap_or_else(||Path::new("."));
+                        let result = export::export_site(&state.project, folder, root);
+                        if let Some(window) = weak.upgrade() {
+                            window.set_status(match result { Ok(()) => "Site exportado com sucesso".into(), Err(error) => format!("Falha na exportação: {error}").into() });
+                        }
+                    }
+                }
+                "Desfazer" | "Refazer" | "Duplicar seleção" | "Excluir seleção"
+                | "Mover camada para cima" | "Mover camada para baixo" => {
+                    let mut state = state.borrow_mut();
+                    match label {
+                        "Desfazer" => { state.undo(); }
+                        "Refazer" => { state.redo(); }
+                        "Duplicar seleção" => state.duplicate_selected(),
+                        "Excluir seleção" => state.delete_selected(),
+                        "Mover camada para cima" => state.move_selected(-1),
+                        _ => state.move_selected(1),
+                    }
+                    autosave(&state);
+                    if let Some(window) = weak.upgrade() { refresh_ui(&window, &state); }
+                }
+                "Mostrar/recolher inspetor" => {
+                    if let Some(window) = weak.upgrade() { window.set_show_inspector(!window.get_show_inspector()); }
+                }
+                "Alternar tema" => {
+                    let mut state = state.borrow_mut();
+                    let current = theme::get(&state.project.theme);
+                    state.project.theme = if current.dark { "daylight".into() } else { "midnight".into() };
+                    state.dirty = true;
+                    autosave(&state);
+                    if let Some(window) = weak.upgrade() { refresh_ui(&window, &state); }
+                }
+                "Abrir Code Studio" => { if let Some(window) = code_weak.upgrade() { let _ = window.show(); } }
+                "Abrir Marketplace" => { if let Some(window) = market_weak.upgrade() { let _ = window.show(); } }
+                "Gerenciar plugins" => { if let Some(window) = manager_weak.upgrade() { let _ = window.show(); } }
+                _ => {}
+            }
+        });
+    }
+    {
+        let weak = ui.as_weak();
+        let state = state.clone();
+        ui.on_duplicate_layer(move |index| {
+            let mut state = state.borrow_mut();
+            let id = state.project.active_page().and_then(|page| page.elements.get(index as usize)).map(|element| element.id);
+            if let Some(id) = id { state.select(Some(id)); state.duplicate_selected(); autosave(&state); }
+            if let Some(window) = weak.upgrade() { refresh_ui(&window, &state); }
+        });
+    }
+    {
+        let weak = ui.as_weak();
+        let state = state.clone();
+        ui.on_delete_layer(move |index| {
+            let mut state = state.borrow_mut();
+            let id = state.project.active_page().and_then(|page| page.elements.get(index as usize)).map(|element| element.id);
+            if let Some(id) = id { state.select(Some(id)); state.delete_selected(); autosave(&state); }
+            if let Some(window) = weak.upgrade() { refresh_ui(&window, &state); }
+        });
+    }
+
     let dnd = ui.global::<EditorDnd>();
     dnd.on_string_to_transfer(|text| slint::DataTransfer::from(text));
     dnd.on_transfer_to_string(|data| {
