@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use std::{fs, io, path::{Path, PathBuf}, sync::atomic::{AtomicU64, Ordering}};
+use std::{fs, io, path::Path, sync::atomic::{AtomicU64, Ordering}};
 
 static NEXT_ID: AtomicU64 = AtomicU64::new(1);
 fn next_id() -> u64 { NEXT_ID.fetch_add(1, Ordering::Relaxed) }
@@ -82,12 +82,12 @@ impl Project {
         let value:serde_json::Value=serde_json::from_slice(&data).map_err(io::Error::other)?;
         let mut project:Self=if value.get("pages").is_some(){serde_json::from_value(value).map_err(io::Error::other)?}
         else {
-            #[derive(Deserialize)]
-            struct LegacyProject { #[serde(default="legacy_name")] name:String, #[serde(default)] elements:Vec<Element> }
-            fn legacy_name()->String{"Meu primeiro site".into()}
+            #[derive(Deserialize, Default)]
+            #[serde(default)]
+            struct LegacyProject { name:String, elements:Vec<Element> }
             let legacy:LegacyProject=serde_json::from_value(value).map_err(io::Error::other)?;
             let mut page=Page::new("Início");page.elements=legacy.elements;
-            Self{name:legacy.name,pages:vec![page],..Self::default()}
+            Self{name:if legacy.name.is_empty(){"Meu primeiro site".into()}else{legacy.name},pages:vec![page],..Self::default()}
         };
         if project.pages.is_empty(){project.pages.push(Page::new("Início"));}
         project.active_page=project.active_page.min(project.pages.len()-1);Ok(project)
