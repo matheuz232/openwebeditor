@@ -104,7 +104,7 @@ export component MainWindow inherits Window {
     callback add_heading(); callback add_paragraph(); callback add_button(); callback add_section();
     callback add_link(); callback add_image(); callback add_divider(); callback add_spacer();
     callback add_list(); callback add_container(); callback drop_tool(string); callback select_element(int);
-    callback move_layer(int, int); callback finish_drag(); callback move_canvas_selection(int, int); callback resize_selected(int, int);
+    callback move_layer(int, int); callback finish_drag(); callback move_canvas_selection(int, int); callback resize_selected(int, int, int, int);
     callback update_selected_name(string); callback update_page_name(string);
     callback update_selected_text(string); callback update_selected_href(string);
     callback update_selected_color(string); callback update_selected_background(string);
@@ -430,7 +430,7 @@ export component MainWindow inherits Window {
                                                                 }
                                                                 moved => {
                                                                     if (self.pressed) {
-                                                                        root.resize_selected(((self.mouse-x - self.last-x) / 1px) as int, ((self.mouse-y - self.last-y) / 1px) as int);
+                                                                        root.resize_selected(((self.mouse-x - self.last-x) / 1px) as int, ((self.mouse-y - self.last-y) / 1px) as int, (parent.parent.width / 1px) as int, (parent.parent.height / 1px) as int);
                                                                         self.last-x = self.mouse-x;
                                                                         self.last-y = self.mouse-y;
                                                                     }
