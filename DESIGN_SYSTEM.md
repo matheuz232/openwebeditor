@@ -42,7 +42,8 @@ A focused, professional creative tool: dark graphite surfaces, restrained indigo
 ## Functional UI currently wired
 
 - The left palette inserts ten element types and supports internal drag-and-drop into the canvas.
-- The layer list selects, duplicates, deletes, and reorders elements.
+- The layer list selects, duplicates, deletes, and reorders elements; canvas touch areas support one-step drag reordering.
+- The asset panel lists imported files and inserts reusable images into the active page.
 - The canvas previews content, images, text color, background, typography, padding, margin, radius, and configured widths.
 - The inspector edits names, content, links, typography, colors, spacing, dimensions, and visibility.
 - Page creation, deletion, selection, and renaming are connected to the project model.
