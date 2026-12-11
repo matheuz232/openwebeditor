@@ -27,7 +27,7 @@ pub fn export_site(project: &Project, destination: impl AsRef<Path>, project_roo
 "#, escape_html(&format!("{} — {}", project.name, page.name)), escape_html(&project.name), nav, body);
         fs::write(destination.join(page_filename(&page.slug, index)), html)?;
     }
-    let css = r#"*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#202b3a;background:#f5f7fb}.site-header{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px max(24px,calc((100% - 1120px)/2));background:#fff;border-bottom:1px solid #e8edf4}.brand{font-weight:800;color:#172234;text-decoration:none}.site-header nav{display:flex;gap:18px;flex-wrap:wrap}.site-header nav a{color:#667085;text-decoration:none;font-size:14px}.page{width:min(100% - 32px,1120px);min-height:65vh;margin:40px auto;padding:clamp(20px,5vw,56px);background:#fff;border:1px solid #e8edf4;border-radius:18px;box-shadow:0 16px 50px #18243a0b}.page h1{font-size:clamp(2rem,5vw,4rem);line-height:1.08;letter-spacing:-.04em}.page p{line-height:1.75;color:#596579}.page section{margin:24px 0;padding:24px;background:#f3f6fa;border-radius:12px}.page img{display:block;max-width:100%;height:auto;border-radius:10px}.button{display:inline-flex;align-items:center;justify-content:center;padding:12px 20px;color:#fff;background:#536dfe;border-radius:8px;text-decoration:none;font-weight:650;transition:transform .15s,background .15s}.button:hover{background:#4058df;transform:translateY(-1px)}.divider{border:0;border-top:1px solid #e4e9f0;margin:24px 0}.spacer{height:32px}.site-footer{text-align:center;padding:28px;color:#8b95a5;font-size:13px}@media(max-width:640px){.site-header{align-items:flex-start;flex-direction:column}.page{margin:16px auto;padding:22px;border-radius:12px}}
+    let css = r#"*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#202b3a;background:#f5f7fb}.site-header{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px max(24px,calc((100% - 1120px)/2));background:#fff;border-bottom:1px solid #e8edf4}.brand{font-weight:800;color:#172234;text-decoration:none}.site-header nav{display:flex;gap:18px;flex-wrap:wrap}.site-header nav a{color:#667085;text-decoration:none;font-size:14px} .page{position:relative;width:min(100% - 32px,1120px);min-height:1800px;margin:40px auto;padding:clamp(20px,5vw,56px);background:#fff;border:1px solid #e8edf4;border-radius:18px;box-shadow:0 16px 50px #18243a0b}.page h1{font-size:clamp(2rem,5vw,4rem);line-height:1.08;letter-spacing:-.04em}.page p{line-height:1.75;color:#596579}.page section{margin:24px 0;padding:24px;background:#f3f6fa;border-radius:12px}.page img{display:block;max-width:100%;height:auto;border-radius:10px}.button{display:inline-flex;align-items:center;justify-content:center;padding:12px 20px;color:#fff;background:#536dfe;border-radius:8px;text-decoration:none;font-weight:650;transition:transform .15s,background .15s}.button:hover{background:#4058df;transform:translateY(-1px)}.divider{border:0;border-top:1px solid #e4e9f0;margin:24px 0}.spacer{height:32px}.site-footer{text-align:center;padding:28px;color:#8b95a5;font-size:13px}@media(max-width:640px){.site-header{align-items:flex-start;flex-direction:column}.page{margin:16px auto;padding:22px;border-radius:12px}}
 "#;
     fs::write(destination.join("style.css"), css)?;
     let js = if project.custom_js.trim().is_empty() { "document.documentElement.classList.add('js-ready');\n".to_string() } else { project.custom_js.clone() };
@@ -49,7 +49,7 @@ fn page_filename(slug: &str, index: usize) -> String {
 }
 fn render_element(element: &crate::project::Element) -> String {
     let s = &element.style;
-    let style = format!("color:{};background:{};font-size:{}px;font-weight:{};font-family:{};font-style:{};text-align:{};margin:{}px;padding:{}px;border-radius:{}px;width:{};height:{};position:relative;left:{}px;top:{}px",
+    let style = format!("color:{};background:{};font-size:{}px;font-weight:{};font-family:{};font-style:{};text-align:{};margin:{}px;padding:{}px;border-radius:{}px;width:{};height:{};position:absolute;left:{}px;top:{}px",
         css_value(&s.color), css_value(&s.background), s.font_size, s.font_weight, css_value(&s.font_family), if s.font_italic { "italic" } else { "normal" },
         css_align(&s.text_align), s.margin, s.padding, s.border_radius, css_dimension(&s.width), css_dimension(&s.height), s.position_x, s.position_y);
     let content = escape_html(&element.content);
@@ -60,10 +60,10 @@ fn render_element(element: &crate::project::Element) -> String {
         ElementKind::Link => format!("<a style=\"{}\" href=\"{}\">{}</a>", style, escape_attr(&safe_href(&element.href)), content),
         ElementKind::Section | ElementKind::Container => format!("<section style=\"{}\">{}</section>", style, content),
         ElementKind::Image => format!("<figure style=\"{}\"><img src=\"{}\" alt=\"{}\"></figure>", style, escape_attr(&safe_asset_path(&element.asset_path)), content),
-        ElementKind::Divider => "<hr class=\"divider\">".into(),
+        ElementKind::Divider => format!("<hr class=\"divider\" style=\"{}\">", style),
         ElementKind::Spacer => {
             let height=if s.height=="auto" {"32px".to_string()} else {css_dimension(&s.height)};
-            format!("<div class=\"spacer\" style=\"height:{}\" aria-hidden=\"true\"></div>",height)
+            format!("<div class=\"spacer\" style=\"{};height:{}\" aria-hidden=\"true\"></div>",style,height)
         },
         ElementKind::List => {
             let items = element.content.lines().map(|line| format!("<li>{}</li>", escape_html(line))).collect::<String>();
