@@ -282,9 +282,9 @@ export component MainWindow inherits Window {
                     Text { text: "Nome"; color: #8290a5; font-size: 9px; }
                     Text { text: root.selected_name; color: root.theme_dark ? #c5cfdd : #344054; font-size: 11px; }
                     Text { text: "Conteúdo"; color: #8290a5; font-size: 9px; }
-                    TextInput { text: root.selected_text; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_text(self.text); } }
+                    TextInput { text <=> root.selected_text; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_text(self.text); } }
                     Text { text: "Link / URL"; color: #8290a5; font-size: 9px; }
-                    TextInput { text: root.selected_href; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_href(self.text); } }
+                    TextInput { text <=> root.selected_href; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_href(self.text); } }
                     Rectangle { height: 1px; background: root.theme_dark ? #273243 : #e1e7ef; }
                     Text { text: "TIPOGRAFIA"; color: #8290a5; font-size: 9px; font-weight: 800; }
                     Text { text: "Família tipográfica"; color: #8290a5; font-size: 9px; }
@@ -307,9 +307,9 @@ export component MainWindow inherits Window {
                         Button { text: "Dir."; clicked => { root.update_selected_align("right"); } }
                     }
                     Text { text: "Cor do texto"; color: #8290a5; font-size: 9px; }
-                    TextInput { text: root.selected_color; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_color(self.text); } }
+                    TextInput { text <=> root.selected_color; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_color(self.text); } }
                     Text { text: "Cor de fundo"; color: #8290a5; font-size: 9px; }
-                    TextInput { text: root.selected_background; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_background(self.text); } }
+                    TextInput { text <=> root.selected_background; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_background(self.text); } }
                     Text { text: "Espaçamento"; color: #8290a5; font-size: 9px; }
                     HorizontalLayout {
                         Text { text: "Margem " + root.selected_margin + "px"; color: root.theme_dark ? #c5cfdd : #344054; font-size: 10px; }
@@ -330,14 +330,14 @@ export component MainWindow inherits Window {
                         Button { text: "+"; clicked => { root.update_selected_radius(root.selected_radius + 2); } }
                     }
                     Text { text: "Dimensões (auto, 100%, 240px)"; color: #8290a5; font-size: 9px; }
-                    TextInput { text: root.selected_width; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_width(self.text); } }
-                    TextInput { text: root.selected_height; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_height(self.text); } }
+                    TextInput { text <=> root.selected_width; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_width(self.text); } }
+                    TextInput { text <=> root.selected_height; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_height(self.text); } }
                     Button { text: root.selected_visible ? "Ocultar elemento" : "Mostrar elemento"; clicked => { root.toggle_element_visibility(); } }
                     Rectangle { height: 1px; background: root.theme_dark ? #273243 : #e1e7ef; }
                     Text { text: "CSS PERSONALIZADO"; color: #8290a5; font-size: 9px; font-weight: 800; }
-                    TextEdit { text: root.custom_css; height: 72px; edited(text) => { root.update_custom_css(text); } }
+                    TextEdit { text <=> root.custom_css; height: 72px; edited(text) => { root.update_custom_css(text); } }
                     Text { text: "JAVASCRIPT PERSONALIZADO"; color: #8290a5; font-size: 9px; font-weight: 800; }
-                    TextEdit { text: root.custom_js; height: 72px; edited(text) => { root.update_custom_js(text); } }
+                    TextEdit { text <=> root.custom_js; height: 72px; edited(text) => { root.update_custom_js(text); } }
                     Rectangle { vertical-stretch: 1; }
                     Button { text: "Recolher inspetor"; clicked => { root.show_inspector = false; } }
                 }
