@@ -160,6 +160,7 @@ fn collect_code_files(root: &Path, depth: usize, out: &mut Vec<PathBuf>) {
 fn main() -> Result<(), slint::PlatformError> {
     let ui = MainWindow::new()?;
     let code_window = CodeEditorWindow::new()?;
+    let plugin_manager = PluginManagerWindow::new()?;
     let code_path = Rc::new(RefCell::new(None::<PathBuf>));
     let code_buffer = Rc::new(RefCell::new(String::new()));
     let code_root = Rc::new(RefCell::new(None::<PathBuf>));
@@ -256,9 +257,64 @@ fn main() -> Result<(), slint::PlatformError> {
     let restored = EditorState::restore_autosave();
     let recovered = restored.is_ok();
     let state = Rc::new(RefCell::new(restored.unwrap_or_else(|_| EditorState::new(Project::default()))));
-    let plugins = Rc::new(PluginRegistry::discover());
-    let plugin_labels: Vec<SharedString> = plugins.labels().into_iter().map(Into::into).collect();
+    let plugins = Rc::new(RefCell::new(PluginRegistry::discover()));
+    let plugin_labels: Vec<SharedString> = plugins.borrow().labels().into_iter().map(Into::into).collect();
     ui.set_plugins(ModelRc::new(VecModel::from(plugin_labels)));
+    {
+        let manager_weak = plugin_manager.as_weak();
+        let registry = plugins.clone();
+        let ui_weak = ui.as_weak();
+        let install = move || {
+            if let Some(folder) = rfd::FileDialog::new().pick_folder() {
+                let result = PluginRegistry::install_from_folder(&folder);
+                let refreshed = PluginRegistry::discover();
+                let installed: Vec<SharedString> = refreshed.installed.iter().map(|p| {
+                    format!("{}  ·  v{}  ·  {}", p.name, p.version, if p.enabled { "Ativo" } else { "Desativado" }).into()
+                }).collect();
+                let diagnostics: Vec<SharedString> = refreshed.diagnostics.iter().map(|d| {
+                    format!("{} — {}", if d.plugin_id.is_empty() { "Pacote".to_string() } else { d.plugin_id.clone() }, d.message).into()
+                }).collect();
+                if let Some(manager) = manager_weak.upgrade() {
+                    manager.set_installed_plugins(ModelRc::new(VecModel::from(installed)));
+                    manager.set_plugin_diagnostics(ModelRc::new(VecModel::from(diagnostics)));
+                    manager.set_plugin_summary(format!("{} extensões · {} ações disponíveis", refreshed.plugin_count(), refreshed.action_count()).into());
+                    manager.set_plugin_status(match result {
+                        Ok(path) => format!("Instalado em {}", path.display()).into(),
+                        Err(error) => format!("Instalação não concluída: {error}").into(),
+                    });
+                }
+                *registry.borrow_mut() = refreshed;
+                if let Some(main) = ui_weak.upgrade() {
+                    let labels: Vec<SharedString> = registry.borrow().labels().into_iter().map(Into::into).collect();
+                    main.set_plugins(ModelRc::new(VecModel::from(labels)));
+                    main.set_status("Catálogo local de extensões atualizado".into());
+                }
+            }
+        };
+        let manager_weak = plugin_manager.as_weak();
+        plugin_manager.on_install_plugin(install);
+        let registry = plugins.clone();
+        plugin_manager.on_reload_plugins(move || {
+            let refreshed = PluginRegistry::discover();
+            let installed: Vec<SharedString> = refreshed.installed.iter().map(|p| {
+                format!("{}  ·  v{}  ·  {}", p.name, p.version, if p.enabled { "Ativo" } else { "Desativado" }).into()
+            }).collect();
+            let diagnostics: Vec<SharedString> = refreshed.diagnostics.iter().map(|d| {
+                format!("{} — {}", if d.plugin_id.is_empty() { "Pacote".to_string() } else { d.plugin_id.clone() }, d.message).into()
+            }).collect();
+            if let Some(manager) = manager_weak.upgrade() {
+                manager.set_installed_plugins(ModelRc::new(VecModel::from(installed)));
+                manager.set_plugin_diagnostics(ModelRc::new(VecModel::from(diagnostics)));
+                manager.set_plugin_summary(format!("{} extensões · {} ações disponíveis", refreshed.plugin_count(), refreshed.action_count()).into());
+                manager.set_plugin_status("Catálogo recarregado".into());
+            }
+            *registry.borrow_mut() = refreshed;
+        });
+    }
+    {
+        let manager_weak = plugin_manager.as_weak();
+        ui.on_open_plugin_manager(move || { if let Some(manager) = manager_weak.upgrade() { let _ = manager.show(); } });
+    }
     let dnd = ui.global::<EditorDnd>();
     dnd.on_string_to_transfer(|text| slint::DataTransfer::from(text));
     dnd.on_transfer_to_string(|data| {
@@ -298,7 +354,7 @@ fn main() -> Result<(), slint::PlatformError> {
     {
         let weak=ui.as_weak(); let state=state.clone(); let plugins=plugins.clone();
         ui.on_run_plugin(move |index| {
-            let Some(command)=plugins.get(index as usize).cloned() else{return;};
+            let Some(command)=plugins.borrow().get(index as usize).cloned() else{return;};
             let mut state=state.borrow_mut();
             let kind=match command.kind.as_str() {
                 "heading"=>Some(ElementKind::Heading),"paragraph"=>Some(ElementKind::Paragraph),
