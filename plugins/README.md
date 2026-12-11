@@ -49,6 +49,8 @@ Os campos novos são opcionais; manifests antigos continuam aceitos. Tipos: head
 - ID slug minúsculo com números e hífens, até 64 caracteres.
 - Manifesto até 1 MiB; até 100 ações.
 - Rótulo até 120 caracteres; campos até 128 KiB.
+- Instalação local limitada a 500 arquivos, 20 MiB por arquivo, 100 MiB no total e 12 níveis de diretório.
+- Links simbólicos são rejeitados durante a cópia do pacote.
 - Tipos de ação em allowlist.
 - Compatibilidade por api_version e min_editor_version.
 - IDs duplicados, manifestos inválidos e ações inválidas geram diagnósticos.
