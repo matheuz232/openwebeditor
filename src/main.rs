@@ -54,6 +54,7 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
     ui.set_pages(ModelRc::new(VecModel::from(pages)));
     ui.set_active_page(state.project.active_page as i32);
     ui.set_project_name(state.project.name.clone().into());
+    ui.set_active_page_name(state.project.active_page().map(|p|p.name.clone()).unwrap_or_default().into());
     ui.set_theme_dark(state.project.theme != "daylight");
     ui.set_custom_css(state.project.custom_css.clone().into());
     ui.set_custom_js(state.project.custom_js.clone().into());
@@ -250,6 +251,7 @@ fn main() -> Result<(), slint::PlatformError> {
             });
         }};
     }
+    update_selected!(on_update_selected_name, |e: &mut Element, v: &SharedString| e.name=v.to_string());
     update_selected!(on_update_selected_text, |e: &mut Element, v: &SharedString| e.content=v.to_string());
     update_selected!(on_update_selected_href, |e: &mut Element, v: &SharedString| e.href=v.to_string());
     update_selected!(on_update_selected_color, |e: &mut Element, v: &SharedString| e.style.color=v.to_string());
@@ -333,6 +335,13 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.on_delete_page(move || {
             let mut state=state.borrow_mut();
             if state.project.pages.len()>1 { state.remove_active_page(); autosave(&state); }
+            if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
+        });
+    }
+    {
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_update_page_name(move |value| {
+            let mut state=state.borrow_mut(); state.rename_active_page(value.as_str()); autosave(&state);
             if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
         });
     }
