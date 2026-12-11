@@ -95,6 +95,8 @@ export component MainWindow inherits Window {
     in-out property <bool> mask_brush_enabled: false;
     in-out property <string> mask_brush_mode: "Apagar";
     in-out property <int> mask_brush_size: 36;
+    in-out property <int> mask_undo_count: 0;
+    in-out property <int> mask_redo_count: 0;
     in-out property <string> custom_css: "";
     in-out property <string> custom_js: "";
     in-out property <int> selected_margin: 8;
@@ -149,6 +151,8 @@ export component MainWindow inherits Window {
     callback mask_brush_point(int, int, int, int, bool, bool);
     callback apply_mask_brush();
     callback clear_mask_brush();
+    callback undo_mask_stroke();
+    callback redo_mask_stroke();
 
     MenuBar {
         Menu {
@@ -626,10 +630,14 @@ export component MainWindow inherits Window {
                             ComboBox { model: ["Apagar", "Restaurar"]; current-value: root.mask_brush_mode; selected(value) => { root.mask_brush_mode = value; } }
                             HorizontalLayout { spacing: 5px; Text { text: "Diâmetro do pincel"; color: #8290a5; font-size: 9px; vertical-alignment: center; } Button { text: "−"; clicked => { root.mask_brush_size = root.mask_brush_size > 4 ? root.mask_brush_size - 4 : 4; } } Text { text: root.mask_brush_size + " px"; color: root.theme_text; font-size: 10px; vertical-alignment: center; } Button { text: "+"; clicked => { root.mask_brush_size = root.mask_brush_size < 240 ? root.mask_brush_size + 4 : 240; } } }
                             HorizontalLayout {
-                                Button { text: "Aplicar traços"; enabled: !root.background_removal_running && root.mask_brush_enabled; clicked => { root.apply_mask_brush(); } }
-                                Button { text: "Limpar"; enabled: root.mask_brush_enabled; clicked => { root.clear_mask_brush(); } }
+                                Button { text: "↶ Desfazer (" + root.mask_undo_count + ")"; enabled: root.mask_brush_enabled && root.mask_undo_count > 0; clicked => { root.undo_mask_stroke(); } }
+                                Button { text: "Refazer ↷ (" + root.mask_redo_count + ")"; enabled: root.mask_brush_enabled && root.mask_redo_count > 0; clicked => { root.redo_mask_stroke(); } }
                             }
-                            Text { text: "Pinte diretamente sobre a imagem no canvas. Apagar oculta pixels; Restaurar recupera a opacidade. Os traços só alteram a máscara ao clicar em Aplicar."; color: #8290a5; font-size: 8px; wrap: word-wrap; }
+                            HorizontalLayout {
+                                Button { text: "Aplicar traços"; enabled: !root.background_removal_running && root.mask_brush_enabled && root.mask_undo_count > 0; clicked => { root.apply_mask_brush(); } }
+                                Button { text: "Limpar"; enabled: root.mask_brush_enabled && root.mask_undo_count + root.mask_redo_count > 0; clicked => { root.clear_mask_brush(); } }
+                            }
+                            Text { text: "Pinte diretamente sobre a imagem no canvas. Apagar oculta pixels; Restaurar recupera a opacidade. Cada gesto é um traço independente; use Desfazer/Refazer antes de Aplicar."; color: #8290a5; font-size: 8px; wrap: word-wrap; }
                         }
                         Text { text: root.selected_original_available ? "Recorte não destrutivo: a imagem de origem fica preservada nos assets." : "A imagem original será preservada para permitir restauração."; color: #8290a5; font-size: 8px; wrap: word-wrap; }
                         Text { text: "BiRefNet local · preserva transparência e exporta PNG. Primeiro uso baixa o modelo (até ~1 GB)."; color: #8290a5; font-size: 8px; wrap: word-wrap; }
