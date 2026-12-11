@@ -41,7 +41,14 @@ impl Element {
             ElementKind::Divider=>("Divisor",""),ElementKind::Spacer=>("Espaçador",""),
             ElementKind::List=>("Lista","Primeiro item\nSegundo item\nTerceiro item"),ElementKind::Container=>("Container","Conteúdo do container"),
         };
-        Self{id:next_id(),kind,name:name.into(),content:content.into(),href:"#".into(),asset_path:String::new(),visible:true,style:ElementStyle::default()}
+        let mut style=ElementStyle::default();
+        match kind {
+            ElementKind::Heading => { style.font_size=32; style.font_weight=800; }
+            ElementKind::Button => { style.color="#ffffff".into(); style.background="#536dfe".into(); style.font_weight=700; style.border_radius=7; }
+            ElementKind::Section | ElementKind::Container => { style.padding=24; }
+            _ => {}
+        }
+        Self{id:next_id(),kind,name:name.into(),content:content.into(),href:"#".into(),asset_path:String::new(),visible:true,style}
     }
     pub fn label(&self)->String {
         let preview=self.content.lines().next().unwrap_or("");
