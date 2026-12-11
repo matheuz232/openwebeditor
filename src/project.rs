@@ -11,6 +11,8 @@ pub enum ElementKind {
     Heading, Paragraph, Button, Section, Image, Link, Divider, Spacer, List, Container,
 }
 
+impl Default for ElementKind { fn default() -> Self { Self::Paragraph } }
+
 impl ElementKind {
     pub fn label(self) -> &'static str {
         match self {
