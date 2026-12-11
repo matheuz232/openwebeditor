@@ -161,6 +161,7 @@ fn main() -> Result<(), slint::PlatformError> {
     let ui = MainWindow::new()?;
     let code_window = CodeEditorWindow::new()?;
     let plugin_manager = PluginManagerWindow::new()?;
+    let marketplace_window = MarketplaceWindow::new()?;
     let code_path = Rc::new(RefCell::new(None::<PathBuf>));
     let code_buffer = Rc::new(RefCell::new(String::new()));
     let code_root = Rc::new(RefCell::new(None::<PathBuf>));
@@ -328,6 +329,49 @@ fn main() -> Result<(), slint::PlatformError> {
     {
         let manager_weak = plugin_manager.as_weak();
         ui.on_open_plugin_manager(move || { if let Some(manager) = manager_weak.upgrade() { let _ = manager.show(); } });
+    }
+
+    {
+        let market_weak = marketplace_window.as_weak();
+        let manager_weak = plugin_manager.as_weak();
+        let ui_weak = ui.as_weak();
+        let registry = plugins.clone();
+        marketplace_window.on_open_plugin_manager(move || {
+            if let Some(manager) = manager_weak.upgrade() { let _ = manager.show(); }
+        });
+        marketplace_window.on_import_plugin(move || {
+            if let Some(folder) = rfd::FileDialog::new().pick_folder() {
+                let result = PluginRegistry::install_from_folder(&folder);
+                let refreshed = PluginRegistry::discover();
+                let labels: Vec<SharedString> = refreshed.labels().into_iter().map(Into::into).collect();
+                let installed: Vec<SharedString> = refreshed.installed.iter().map(|p| {
+                    format!("{}  ·  v{}  ·  {}", p.name, p.version, if p.enabled { "Ativo" } else { "Desativado" }).into()
+                }).collect();
+                let diagnostics: Vec<SharedString> = refreshed.diagnostics.iter().map(|d| {
+                    format!("{} — {}", if d.plugin_id.is_empty() { "Pacote".to_string() } else { d.plugin_id.clone() }, d.message).into()
+                }).collect();
+                let status = match result {
+                    Ok(path) => format!("Pacote instalado: {}", path.display()),
+                    Err(error) => format!("Instalação não concluída: {error}"),
+                };
+                if let Some(market) = market_weak.upgrade() { market.set_market_status(status.clone().into()); }
+                if let Some(manager) = manager_weak.upgrade() {
+                    manager.set_installed_plugins(ModelRc::new(VecModel::from(installed)));
+                    manager.set_plugin_diagnostics(ModelRc::new(VecModel::from(diagnostics)));
+                    manager.set_plugin_summary(format!("{} extensões · {} ações disponíveis", refreshed.plugin_count(), refreshed.action_count()).into());
+                    manager.set_plugin_status(status.clone().into());
+                }
+                *registry.borrow_mut() = refreshed;
+                if let Some(main) = ui_weak.upgrade() {
+                    main.set_plugins(ModelRc::new(VecModel::from(labels)));
+                    main.set_status(status.into());
+                }
+            }
+        });
+    }
+    {
+        let market_weak = marketplace_window.as_weak();
+        ui.on_open_marketplace(move || { if let Some(window) = market_weak.upgrade() { let _ = window.show(); } });
     }
     let dnd = ui.global::<EditorDnd>();
     dnd.on_string_to_transfer(|text| slint::DataTransfer::from(text));
