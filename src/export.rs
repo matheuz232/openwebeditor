@@ -19,7 +19,7 @@ pub fn export_site(project: &Project, destination: impl AsRef<Path>, project_roo
         nav.push_str(&format!("<a href=\"{}\">{}</a>", page_filename(&page.slug, index), escape_html(&page.name)));
     }
     for (index, page) in project.pages.iter().enumerate() {
-        let body = page.elements.iter().filter(|e| e.visible).map(render_element).collect::<Vec<_>>().join("\n    ");
+        let body = render_page_elements(&page.elements, None, false).join("\n    ");
         let page_height = page.elements.iter().map(|e| e.style.position_y.saturating_add(e.style.height.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(220))).max().unwrap_or(0).saturating_add(80).max(900);
         let html = format!(r#"<!doctype html>
 <html lang="pt-BR">
@@ -48,19 +48,37 @@ fn page_filename(slug: &str, index: usize) -> String {
         format!("{}.html", safe)
     }
 }
-fn render_element(element: &crate::project::Element) -> String {
+fn render_page_elements(elements: &[crate::project::Element], parent_id: Option<u64>, nested: bool) -> Vec<String> {
+    elements.iter().filter(|element| element.visible && element.parent_id == parent_id)
+        .map(|element| {
+            let children = if element.kind == ElementKind::Container {
+                render_page_elements(elements, Some(element.id), true).join("\n")
+            } else { String::new() };
+            render_element(element, &children, nested)
+        }).collect()
+}
+fn render_element(element: &crate::project::Element, children: &str, nested: bool) -> String {
     let s = &element.style;
     let element_width = if s.width == "auto" { "calc(100% - 56px)".to_string() } else { css_dimension(&s.width) };
-    let style = format!("color:{};background:{};font-size:{}px;font-weight:{};font-family:{};font-style:{};text-align:{};margin:{}px;padding:{}px;border-radius:{}px;width:{};height:{};position:absolute;left:{}px;top:{}px",
+    let positioning = if nested { "position:relative;left:auto;top:auto".to_string() } else { format!("position:absolute;left:{}px;top:{}px", s.position_x, s.position_y) };
+    let layout = if element.kind == ElementKind::Container {
+        if s.layout_mode == "grid" {
+            format!("display:grid;grid-template-columns:repeat({},minmax(0,1fr));", s.grid_columns.clamp(1,12))
+        } else {
+            format!("display:flex;flex-direction:{};", if s.flex_direction == "column" { "column" } else { "row" })
+        }
+    } else { String::new() };
+    let style = format!("color:{};background:{};font-size:{}px;font-weight:{};font-family:{};font-style:{};text-align:{};margin:{}px;padding:{}px;border-radius:{}px;width:{};height:{};{};{}gap:{}px",
         css_value(&s.color), css_value(&s.background), s.font_size, s.font_weight, css_value(&s.font_family), if s.font_italic { "italic" } else { "normal" },
-        css_align(&s.text_align), s.margin, s.padding, s.border_radius, element_width, css_dimension(&s.height), s.position_x, s.position_y);
+        css_align(&s.text_align), s.margin, s.padding, s.border_radius, element_width, css_dimension(&s.height), positioning, layout, s.layout_gap);
     let content = escape_html(&element.content);
     match element.kind {
         ElementKind::Heading => format!("<h1 style=\"{}\">{}</h1>", style, content),
         ElementKind::Paragraph => format!("<p style=\"{}\">{}</p>", style, content.replace('\n', "<br>")),
         ElementKind::Button => format!("<a class=\"button\" style=\"{}\" href=\"{}\">{}</a>", style, escape_attr(&safe_href(&element.href)), content),
         ElementKind::Link => format!("<a style=\"{}\" href=\"{}\">{}</a>", style, escape_attr(&safe_href(&element.href)), content),
-        ElementKind::Section | ElementKind::Container => format!("<section style=\"{}\">{}</section>", style, content),
+        ElementKind::Container => format!("<div class=\"owe-container\" style=\"{}\">{}</div>", style, children),
+        ElementKind::Section => format!("<section style=\"{}\">{}</section>", style, content),
         ElementKind::Image => format!("<figure style=\"{}\"><img src=\"{}\" alt=\"{}\" style=\"width:100%;height:100%;object-fit:contain\"></figure>", style, escape_attr(&safe_asset_path(&element.asset_path)), content),
         ElementKind::Divider => format!("<hr class=\"divider\" style=\"{}\">", style),
         ElementKind::Spacer => {
