@@ -173,6 +173,9 @@ fn command_catalog() -> Vec<&'static str> {
         "Mover camada para cima", "Mover camada para baixo",
         "Mostrar/recolher inspetor", "Alternar tema", "Abrir Code Studio",
         "Abrir Marketplace", "Gerenciar plugins",
+        "Inserir hero / destaque", "Inserir grade de recursos", "Inserir indicadores",
+        "Inserir depoimentos", "Inserir planos e preços", "Inserir perguntas frequentes",
+        "Inserir chamada para ação", "Inserir contato", "Inserir newsletter", "Inserir rodapé",
     ]
 }
 fn filtered_commands(query: &str) -> Vec<SharedString> {
