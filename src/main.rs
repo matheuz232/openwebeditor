@@ -990,10 +990,17 @@ fn main() -> Result<(), slint::PlatformError> {
         type MaskPoint = (i32,i32,i32,i32,bool,bool);
         let strokes = Rc::new(RefCell::new(Vec::<Vec<MaskPoint>>::new()));
         let redo_strokes = Rc::new(RefCell::new(Vec::<Vec<MaskPoint>>::new()));
+        let stroke_target = Rc::new(RefCell::new(None::<u64>));
+        let stroke_state = state.clone();
+        let target_for_points = stroke_target.clone();
         let stroke_buffer = strokes.clone();
         let redo_buffer = redo_strokes.clone();
         let weak=ui.as_weak();
         ui.on_mask_brush_point(move |x, y, brush_size, display_width, erase, start| {
+            let selected_id = stroke_state.borrow().selected().map(|element| element.id);
+            if start {
+                *target_for_points.borrow_mut() = selected_id;
+            }
             let point=(x.clamp(0,10000), y.clamp(0,10000), brush_size.clamp(1,240), display_width.max(1), erase, start);
             let mut history=stroke_buffer.borrow_mut();
             if start || history.is_empty() { history.push(Vec::new()); }
@@ -1003,10 +1010,12 @@ fn main() -> Result<(), slint::PlatformError> {
         });
         let clear_buffer = strokes.clone();
         let clear_redo = redo_strokes.clone();
+        let clear_target = stroke_target.clone();
         let weak=ui.as_weak();
         ui.on_clear_mask_brush(move || {
             clear_buffer.borrow_mut().clear();
             clear_redo.borrow_mut().clear();
+            *clear_target.borrow_mut() = None;
             if let Some(window)=weak.upgrade(){window.set_mask_undo_count(0);window.set_mask_redo_count(0);window.set_status("Traços descartados.".into());}
         });
         let undo_buffer=strokes.clone();
@@ -1031,6 +1040,7 @@ fn main() -> Result<(), slint::PlatformError> {
         let state=state.clone();
         let apply_buffer=strokes.clone();
         let apply_redo_buffer=redo_strokes.clone();
+        let apply_target=stroke_target.clone();
         let mask_timer=Rc::new(RefCell::new(slint::Timer::default()));
         ui.on_apply_mask_brush(move || {
             let (source, target_id) = {
@@ -1039,6 +1049,10 @@ fn main() -> Result<(), slint::PlatformError> {
                 let root=state.project_path.as_deref().and_then(Path::parent).unwrap_or_else(||Path::new("."));
                 (root.join(&element.asset_path), element.id)
             };
+            if *apply_target.borrow() != Some(target_id) {
+                if let Some(window)=weak.upgrade(){window.set_status("A seleção mudou. Descarte os traços ou volte à imagem em que começou a pintar.".into());}
+                return;
+            }
             let pending: Vec<MaskPoint>=apply_buffer.borrow().iter().flat_map(|stroke|stroke.iter().copied()).collect();
             if pending.is_empty() {
                 if let Some(window)=weak.upgrade(){window.set_status("Faça traços no canvas antes de aplicar.".into());}
@@ -1063,6 +1077,7 @@ fn main() -> Result<(), slint::PlatformError> {
             let timer=mask_timer.clone();
             let stroke_buffer=apply_buffer.clone();
             let redo_stroke_buffer=apply_redo_buffer.clone();
+            let applied_target=apply_target.clone();
             mask_timer.borrow_mut().start(slint::TimerMode::Repeated,std::time::Duration::from_millis(150),move || {
                 let completed=result_slot.lock().ok().and_then(|mut slot|slot.take());
                 let Some(result)=completed else{return;};
@@ -1080,6 +1095,7 @@ fn main() -> Result<(), slint::PlatformError> {
                                     autosave(&mut state);
                                     stroke_buffer.borrow_mut().clear();
                                     redo_stroke_buffer.borrow_mut().clear();
+                                    *applied_target.borrow_mut() = None;
                                     if let Some(window)=weak_window.upgrade(){
                                         window.set_mask_undo_count(0);
                                         window.set_mask_redo_count(0);
