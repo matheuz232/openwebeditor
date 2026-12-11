@@ -15,8 +15,9 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
     let elements: Vec<SharedString> = state.project.active_page()
         .map(|p| p.elements.iter().map(|e| e.label().into()).collect()).unwrap_or_default();
     ui.set_elements(ModelRc::new(VecModel::from(elements)));
-    let visible: Vec<&Element> = state.project.active_page().map(|p| p.elements.iter().filter(|e| e.visible).collect()).unwrap_or_default();
+    let visible: Vec<&Element> = state.project.active_page().map(|p| p.elements.iter().collect()).unwrap_or_default();
     let preview_texts: Vec<SharedString> = visible.iter().map(|e| e.content.clone().into()).collect();
+    let preview_visibility: Vec<bool> = visible.iter().map(|e| e.visible).collect();
     let preview_colors: Vec<Color> = visible.iter().map(|e| parse_css_color(&e.style.color)).collect();
     let preview_backgrounds: Vec<Color> = visible.iter().map(|e| parse_css_color(&e.style.background)).collect();
     let preview_font_sizes: Vec<i32> = visible.iter().map(|e| e.style.font_size as i32).collect();
@@ -36,6 +37,7 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
         else { Image::load_from_path(&root_path.join(&e.asset_path)).unwrap_or_default() }
     }).collect();
     ui.set_preview_texts(ModelRc::new(VecModel::from(preview_texts)));
+    ui.set_preview_visibility(ModelRc::new(VecModel::from(preview_visibility)));
     ui.set_preview_colors(ModelRc::new(VecModel::from(preview_colors)));
     ui.set_preview_backgrounds(ModelRc::new(VecModel::from(preview_backgrounds)));
     ui.set_preview_font_sizes(ModelRc::new(VecModel::from(preview_font_sizes)));
@@ -50,7 +52,7 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
     ui.set_preview_aligns(ModelRc::new(VecModel::from(preview_aligns)));
     ui.set_preview_kinds(ModelRc::new(VecModel::from(preview_kinds)));
     ui.set_preview_images(ModelRc::new(VecModel::from(preview_images)));
-    let preview_selected = state.selected().and_then(|selected| state.project.active_page().map(|p| p.elements.iter().take_while(|e| e.id != selected.id).filter(|e| e.visible).count() as i32)).unwrap_or(-1);
+    let preview_selected = state.selected().and_then(|selected| state.project.active_page().and_then(|p| p.elements.iter().position(|e| e.id == selected.id)).map(|i| i as i32)).unwrap_or(-1);
     ui.set_preview_selected_index(preview_selected);
     let pages: Vec<SharedString> = state.project.pages.iter().map(|p| p.name.clone().into()).collect();
     ui.set_pages(ModelRc::new(VecModel::from(pages)));
@@ -246,7 +248,7 @@ fn main() -> Result<(), slint::PlatformError> {
         let state=state.clone();
         ui.on_move_layer(move |index,delta| {
             let mut state=state.borrow_mut();
-            let id=state.project.active_page().and_then(|p|p.elements.iter().filter(|e|e.visible).nth(index as usize)).map(|e|e.id);
+            let id=state.project.active_page().and_then(|p|p.elements.get(index as usize)).map(|e|e.id);
             if let Some(id)=id { state.select(Some(id)); state.move_selected(delta as isize); autosave(&state); }
         });
     }
