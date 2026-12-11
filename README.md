@@ -52,10 +52,15 @@ OpenWeb Editor é um aplicativo desktop multiplataforma para criar páginas web 
 - Sanitização básica de links, atributos e valores CSS gerados.
 
 ### Extensões
-- Sistema de plugins locais declarativos via plugin.json.
+- Sistema de plugins locais declarativos via plugin.json, com metadados e compatibilidade de API.
+- Gerenciador nativo de plugins com inventário, diagnósticos, instalação de uma pasta local e recarga do catálogo.
+- Validação de IDs, tipos de ação, versão mínima, limite de manifesto, limite de ações e tamanho de campos.
+- Detecção de IDs duplicados e manifestos inválidos; extensões desativadas permanecem no inventário sem registrar ações.
+- Instalação copia arquivos regulares para a pasta de dados do usuário e bloqueia links simbólicos.
 - Plugins podem oferecer ações para inserir elementos ou acrescentar CSS/JavaScript ao projeto.
 - Pacote de exemplo em plugins/openweb-starter-pack/.
 - Plugins não executam binários nem código arbitrário durante a descoberta.
+- Assinatura de pacotes, marketplace remoto, permissões efetivas e runtime WASM ainda não estão implementados; consulte PLUGIN_PLATFORM.md.
 
 ## Tecnologias
 
@@ -113,6 +118,8 @@ plugins/    Pacotes de extensões locais
 
 - Sistema de design: DESIGN_SYSTEM.md
 - Formato dos plugins: plugins/README.md
+- Arquitetura da plataforma: PLUGIN_PLATFORM.md
+- Plano de expansão: ROADMAP_72_FEATURES.md
 - Catálogo de temas: themes/catalog.json
 - Tema Midnight: themes/midnight.json
 - Tema Daylight: themes/daylight.json
