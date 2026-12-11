@@ -52,7 +52,7 @@ RMBG 3.0 é um modelo mais recente e a Bria publica um benchmark próprio em que
 - A inferência roda em uma thread de trabalho separada; a interface permanece responsiva durante o processamento. O botão fica bloqueado até a conclusão para evitar operações duplicadas.
 - O modelo escolhido influencia o resultado. Nenhum removedor é perfeito em todo tipo de imagem.
 - O alpha matting aumenta o tempo de processamento e pode falhar em imagens com foreground/background muito ambíguos.
-- A restauração da imagem original é não destrutiva. Para corrigir o recorte, ative **Editar máscara no canvas**, escolha **Apagar** ou **Restaurar**, pinte sobre a imagem e clique em **Aplicar traços**. O diâmetro é ajustável entre 4 e 240 px. Os pincéis editam somente o canal alfa do PNG atual e não executam a IA novamente; essa etapa usa Pillow e não carrega o modelo de IA.
+- A restauração da imagem original é não destrutiva. Para corrigir o recorte, ative **Editar máscara no canvas**, escolha **Apagar** ou **Restaurar**, pinte sobre a imagem e clique em **Aplicar traços**. O diâmetro é ajustável entre 4 e 240 px. Os pincéis editam somente o canal alfa do PNG atual e não executam a IA novamente; essa etapa usa Pillow e não carrega o modelo de IA. O histórico de traços fica vinculado à imagem em que a pintura começou, impedindo aplicar acidentalmente os traços em outro elemento. Os arquivos temporários recebem nomes exclusivos e o payload é validado antes do processamento.
 - O resultado é raster PNG; o elemento vetorial original não é convertido em vetor.
 
 ## Próximas melhorias
