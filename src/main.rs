@@ -237,18 +237,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 let mut state=state.borrow_mut();
                 state.update_selected(|e| ($body)(e,&value));
                 autosave(&state);
-                if let Some(ui)=weak.upgrade(){
-                    if let Some(e)=state.selected() {
-                        ui.set_selected_font_size(e.style.font_size as i32);
-                        ui.set_selected_margin(e.style.margin as i32);
-                        ui.set_selected_padding(e.style.padding as i32);
-                        ui.set_selected_radius(e.style.border_radius as i32);
-                        ui.set_selected_width(e.style.width.clone().into());
-                        ui.set_selected_height(e.style.height.clone().into());
-                        ui.set_selected_align(e.style.text_align.clone().into());
-                    }
-                    ui.set_status("Alteração aplicada".into());
-                }
+                if let Some(ui)=weak.upgrade(){ refresh_ui(&ui,&state); }
             });
         }};
     }
