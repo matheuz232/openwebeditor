@@ -57,6 +57,9 @@ export component MainWindow inherits Window {
     in-out property <[image]> preview_images: [];
     in-out property <[string]> pages: [];
     in-out property <[string]> assets: [];
+    in-out property <[string]> reusable_components: [];
+    in-out property <int> selected_component_index: -1;
+    in-out property <string> selected_component_name: "";
     in-out property <[string]> plugins: [];
     in-out property <string> status: "Pronto para criar";
     in-out property <string> project_name: "Meu primeiro site";
@@ -121,6 +124,7 @@ export component MainWindow inherits Window {
     callback save_project_as(); callback export_site(); callback update_project_name(string);
     callback search_commands(string); callback run_command(string);
     callback duplicate_layer(int); callback delete_layer(int); callback toggle_layer_visibility(int); callback search_layers(string);
+    callback select_component(int); callback update_component_name(string); callback insert_component(int); callback delete_component(int);
 
     MenuBar {
         Menu {
@@ -253,6 +257,24 @@ export component MainWindow inherits Window {
                             clicked => { root.insert_asset(index); }
                         }
                     }
+                    Rectangle { height: 1px; background: root.theme_dark ? #273243 : #e1e7ef; }
+                    Text { text: "COMPONENTES REUTILIZÁVEIS"; color: #8290a5; font-size: 9px; font-weight: 800; }
+                    for component[index] in root.reusable_components: HorizontalLayout {
+                        spacing: 3px;
+                        Button {
+                            text: (root.selected_component_index == index ? "◆ " : "◇ ") + component;
+                            horizontal-stretch: 1;
+                            clicked => { root.select_component(index); }
+                        }
+                        Button { text: "＋"; clicked => { root.insert_component(index); } }
+                        Button { text: "×"; clicked => { root.delete_component(index); } }
+                    }
+                    if root.reusable_components.length > 0: TextInput {
+                        text <=> root.selected_component_name;
+                        placeholder-text: "Nome do componente selecionado";
+                        edited => { root.update_component_name(self.text); }
+                    }
+                    Text { text: "Selecione um componente para renomear; ＋ insere uma instância vinculada."; color: #8290a5; font-size: 8px; wrap: word-wrap; }
                     Text { text: "CAMADAS / ELEMENTOS"; color: #8290a5; font-size: 9px; font-weight: 800; }
                     TextInput { text <=> root.layer_query; placeholder-text: "Buscar camada..."; edited => { root.search_layers(self.text); } }
                     ScrollView {
