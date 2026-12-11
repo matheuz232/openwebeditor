@@ -127,12 +127,69 @@ impl PluginRegistry {
         }
         registry
     }
+    /// Installs a user-selected plugin folder into the per-user plugin directory.
+    /// Only regular files are copied; symlinks are rejected.
+    pub fn install_from_folder(source: &Path) -> Result<PathBuf, String> {
+        let manifest_path = source.join("plugin.json");
+        let metadata = fs::metadata(&manifest_path).map_err(|e| format!("plugin.json não encontrado: {e}"))?;
+        if metadata.len() > MAX_MANIFEST_BYTES { return Err("Manifesto excede 1 MiB.".into()); }
+        let bytes = fs::read(&manifest_path).map_err(|e| format!("Falha ao ler manifesto: {e}"))?;
+        let manifest: PluginManifest = serde_json::from_slice(&bytes).map_err(|e| format!("Manifesto inválido: {e}"))?;
+        if !valid_plugin_id(&manifest.id) { return Err("ID inválido no manifesto.".into()); }
+        if manifest.api_version > PLUGIN_API_VERSION { return Err("O plugin exige uma API mais nova.".into()); }
+        if !compatible_version(&manifest.min_editor_version, EDITOR_VERSION) {
+            return Err(format!("O plugin exige a versão {} ou superior.", manifest.min_editor_version));
+        }
+        if manifest.actions.len() > MAX_ACTIONS { return Err("O plugin excede o limite de ações.".into()); }
+        for action in &manifest.actions { validate_action(action).map_err(|e| format!("Ação inválida: {e}"))?; }
+        let root = user_plugin_root()?;
+        fs::create_dir_all(&root).map_err(|e| format!("Não foi possível criar a pasta de plugins: {e}"))?;
+        let destination = root.join(&manifest.id);
+        if destination.exists() { return Err("Já existe um plugin com esse ID. Remova a versão anterior primeiro.".into()); }
+        let mut copied = 0usize;
+        copy_plugin_tree(source, &destination, &mut copied)?;
+        Ok(destination)
+    }
+
     pub fn labels(&self) -> Vec<String> {
         self.commands.iter().map(|a| format!("{}  ·  {}", a.plugin_name, a.label)).collect()
     }
     pub fn get(&self, index: usize) -> Option<&PluginCommand> { self.commands.get(index) }
     pub fn plugin_count(&self) -> usize { self.installed.iter().filter(|p| p.enabled).count() }
     pub fn action_count(&self) -> usize { self.commands.len() }
+}
+
+fn user_plugin_root() -> Result<PathBuf, String> {
+    if let Some(path) = std::env::var_os("APPDATA") {
+        return Ok(PathBuf::from(path).join("OpenWebEditor/plugins"));
+    }
+    if let Some(path) = std::env::var_os("XDG_DATA_HOME") {
+        return Ok(PathBuf::from(path).join("OpenWebEditor/plugins"));
+    }
+    if let Some(home) = std::env::var_os("HOME") {
+        return Ok(PathBuf::from(home).join(".local/share/OpenWebEditor/plugins"));
+    }
+    Err("Não foi possível localizar a pasta de dados do usuário.".into())
+}
+fn copy_plugin_tree(source: &Path, destination: &Path, copied: &mut usize) -> Result<(), String> {
+    fs::create_dir_all(destination).map_err(|e| format!("Falha ao criar pasta do plugin: {e}"))?;
+    let entries = fs::read_dir(source).map_err(|e| format!("Falha ao ler pacote: {e}"))?;
+    for entry in entries {
+        let entry = entry.map_err(|e| format!("Falha ao ler item do pacote: {e}"))?;
+        let kind = entry.file_type().map_err(|e| format!("Falha ao inspecionar item: {e}"))?;
+        if kind.is_symlink() { return Err("O pacote contém link simbólico; instalação bloqueada.".into()); }
+        let target = destination.join(entry.file_name());
+        if kind.is_dir() {
+            copy_plugin_tree(&entry.path(), &target, copied)?;
+        } else if kind.is_file() {
+            *copied += 1;
+            if *copied > 500 { return Err("O pacote excede 500 arquivos.".into()); }
+            let size = entry.metadata().map_err(|e| e.to_string())?.len();
+            if size > 20 * 1024 * 1024 { return Err("Um arquivo do pacote excede 20 MiB.".into()); }
+            fs::copy(entry.path(), target).map_err(|e| format!("Falha ao copiar arquivo: {e}"))?;
+        }
+    }
+    Ok(())
 }
 fn plugin_roots() -> Vec<PathBuf> {
     let mut roots = Vec::new();
