@@ -49,9 +49,10 @@ fn page_filename(slug: &str, index: usize) -> String {
 }
 fn render_element(element: &crate::project::Element) -> String {
     let s = &element.style;
+    let element_width = if s.width == "auto" { "calc(100% - 56px)".to_string() } else { css_dimension(&s.width) };
     let style = format!("color:{};background:{};font-size:{}px;font-weight:{};font-family:{};font-style:{};text-align:{};margin:{}px;padding:{}px;border-radius:{}px;width:{};height:{};position:absolute;left:{}px;top:{}px",
         css_value(&s.color), css_value(&s.background), s.font_size, s.font_weight, css_value(&s.font_family), if s.font_italic { "italic" } else { "normal" },
-        css_align(&s.text_align), s.margin, s.padding, s.border_radius, css_dimension(&s.width), css_dimension(&s.height), s.position_x, s.position_y);
+        css_align(&s.text_align), s.margin, s.padding, s.border_radius, element_width, css_dimension(&s.height), s.position_x, s.position_y);
     let content = escape_html(&element.content);
     match element.kind {
         ElementKind::Heading => format!("<h1 style=\"{}\">{}</h1>", style, content),
@@ -59,7 +60,7 @@ fn render_element(element: &crate::project::Element) -> String {
         ElementKind::Button => format!("<a class=\"button\" style=\"{}\" href=\"{}\">{}</a>", style, escape_attr(&safe_href(&element.href)), content),
         ElementKind::Link => format!("<a style=\"{}\" href=\"{}\">{}</a>", style, escape_attr(&safe_href(&element.href)), content),
         ElementKind::Section | ElementKind::Container => format!("<section style=\"{}\">{}</section>", style, content),
-        ElementKind::Image => format!("<figure style=\"{}\"><img src=\"{}\" alt=\"{}\"></figure>", style, escape_attr(&safe_asset_path(&element.asset_path)), content),
+        ElementKind::Image => format!("<figure style=\"{}\"><img src=\"{}\" alt=\"{}\" style=\"width:100%;height:100%;object-fit:contain\"></figure>", style, escape_attr(&safe_asset_path(&element.asset_path)), content),
         ElementKind::Divider => format!("<hr class=\"divider\" style=\"{}\">", style),
         ElementKind::Spacer => {
             let height=if s.height=="auto" {"32px".to_string()} else {css_dimension(&s.height)};
