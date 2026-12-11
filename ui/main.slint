@@ -262,12 +262,11 @@ export component MainWindow inherits Window {
                                                         TouchArea {
                                                             width: 100%; height: 100%;
                                                             property <bool> moved-once: false;
-                                                            clicked => { root.select_element(index); }
+                                                            clicked => { if (!self.moved-once) { root.select_element(index); } self.moved-once = false; }
                                                             pointer-event(event) => {
                                                                 if (event.kind == PointerEventKind.down) { self.moved-once = false; }
                                                                 if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) {
                                                                     root.finish_drag();
-                                                                    self.moved-once = false;
                                                                 }
                                                             }
                                                             moved => {
