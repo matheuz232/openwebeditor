@@ -13,6 +13,7 @@ component ToolTile inherits Rectangle {
     height: 34px;
     horizontal-stretch: 1;
     background: transparent;
+    animate background { duration: 120ms; easing: ease-in-out; }
     border-radius: 6px;
     Text { text: root.label; color: #c5cfdd; font-size: 11px; vertical-alignment: center; x: 10px; }
     drag := DragArea {
@@ -207,6 +208,7 @@ export component MainWindow inherits Window {
                                                         border-width: 1px;
                                                         border-radius: root.preview_radii[index] * 1px;
                                                         min-height: 36px;
+                                                        animate background { duration: 120ms; easing: ease-in-out; }
                                                         VerticalLayout {
                                                             padding: root.preview_paddings[index] * 1px;
                                                             if root.preview_kinds[index] == "Imagem" {
@@ -258,6 +260,7 @@ export component MainWindow inherits Window {
             }
             if root.show_inspector: Rectangle {
                 width: 280px; background: root.theme_dark ? #111722 : #ffffff;
+                animate width { duration: 180ms; easing: ease-in-out; }
                 VerticalLayout {
                     padding: 14px; spacing: 8px;
                     HorizontalLayout {
