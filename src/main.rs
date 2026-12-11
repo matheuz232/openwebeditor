@@ -835,7 +835,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 let state = state.borrow();
                 let selected = state.selected();
                 let selected_id = selected.map(|element| element.id);
-                let original_asset_path = selected.map(|element| element.asset_path.clone()).unwrap_or_default();
+                let original_asset_path = selected.map(|element| if element.original_asset_path.is_empty() { element.asset_path.clone() } else { element.original_asset_path.clone() }).unwrap_or_default();
                 let source = selected.and_then(|element| {
                     if element.kind != ElementKind::Image || element.asset_path.is_empty() {
                         None
