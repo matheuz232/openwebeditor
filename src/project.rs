@@ -71,9 +71,9 @@ pub struct Project {
 impl Default for Project {
     fn default()->Self {
         let mut home=Page::new("Início");
-        let mut title=Element::new(ElementKind::Heading);title.content="Seu próximo grande projeto começa aqui.".into();title.style.font_size=40;home.elements.push(title);
-        let mut intro=Element::new(ElementKind::Paragraph);intro.content="Crie uma experiência incrível para seus visitantes com um site moderno e responsivo.".into();intro.style.font_size=18;intro.style.color="#667085".into();home.elements.push(intro);
-        let mut button=Element::new(ElementKind::Button);button.content="Começar agora".into();button.href="#contato".into();home.elements.push(button);
+        let mut title=Element::new(ElementKind::Heading);title.content="Seu próximo grande projeto começa aqui.".into();title.style.font_size=40;title.style.position_y=0;home.elements.push(title);
+        let mut intro=Element::new(ElementKind::Paragraph);intro.content="Crie uma experiência incrível para seus visitantes com um site moderno e responsivo.".into();intro.style.font_size=18;intro.style.color="#667085".into();intro.style.position_y=120;home.elements.push(intro);
+        let mut button=Element::new(ElementKind::Button);button.content="Começar agora".into();button.href="#contato".into();button.style.position_y=240;home.elements.push(button);
         Self{schema_version:2,name:"Meu primeiro site".into(),pages:vec![home],active_page:0,assets:Vec::new(),theme:"midnight".into(),animations_enabled:true,custom_css:String::new(),custom_js:String::new()}
     }
 }
@@ -97,6 +97,11 @@ impl Project {
             Self{name:if legacy.name.is_empty(){"Meu primeiro site".into()}else{legacy.name},pages:vec![page],..Self::default()}
         };
         if project.pages.is_empty(){project.pages.push(Page::new("Início"));}
+        for page in &mut project.pages {
+            if page.elements.len() > 1 && page.elements.iter().all(|element| element.style.position_x == 0 && element.style.position_y == 0) {
+                for (index, element) in page.elements.iter_mut().enumerate() { element.style.position_y = index as i32 * 120; }
+            }
+        }
         project.active_page=project.active_page.min(project.pages.len()-1);
         let max_id=project.pages.iter().flat_map(|page|std::iter::once(page.id).chain(page.elements.iter().map(|element|element.id))).max().unwrap_or(0);
         NEXT_ID.fetch_max(max_id.saturating_add(1),Ordering::Relaxed);
