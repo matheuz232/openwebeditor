@@ -324,7 +324,7 @@ export component MainWindow inherits Window {
                     Text { text: "Nome"; color: #8290a5; font-size: 9px; }
                     TextInput { text <=> root.selected_name; color: root.theme_dark ? #c5cfdd : #344054; edited => { root.update_selected_name(self.text); } }
                     Text { text: "Conteúdo"; color: #8290a5; font-size: 9px; }
-                    TextInput { text <=> root.selected_text; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_text(self.text); } }
+                    TextEdit { text <=> root.selected_text; height: 84px; edited(text) => { root.update_selected_text(text); } }
                     Text { text: "Link / URL"; color: #8290a5; font-size: 9px; }
                     TextInput { text <=> root.selected_href; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_href(self.text); } }
                     Rectangle { height: 1px; background: root.theme_dark ? #273243 : #e1e7ef; }
