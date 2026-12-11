@@ -69,7 +69,7 @@ A interface atual já tem barra superior, painel de ferramentas, canvas, inspeto
 Implementado no código nesta etapa (ainda aguardando compilação e validação em execução):
 - Command Menu com busca filtrada no Rust, atalhos por categoria e ações reais para criação, páginas, salvar, exportar, histórico, seleção, tema, inspetor e janelas auxiliares;
 - divisórias arrastáveis para ajustar a largura dos painéis esquerdo e direito, com limites mínimos/máximos;
-- ações por camada para duplicar e excluir diretamente na lista.
+- busca na lista de camadas e ações por linha para selecionar, alternar visibilidade, duplicar e excluir.
 
 Ainda precisam de implementação e validação:
 - persistência das larguras dos painéis entre sessões;
