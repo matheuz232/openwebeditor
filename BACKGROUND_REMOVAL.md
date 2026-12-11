@@ -1,0 +1,64 @@
+# Removedor de fundo com IA
+
+O OpenWeb Editor inclui uma ferramenta de recorte local para imagens, integrada ao inspetor de elementos do tipo **Imagem**.
+
+## Como usar
+
+1. Abra um projeto e selecione um elemento de imagem.
+2. No inspetor, localize **Remoção de fundo com IA**.
+3. Escolha o modelo:
+   - **Geral — alta qualidade:** BiRefNet General, padrão para produtos, objetos, ilustrações e cenas comuns.
+   - **Retrato — cabelo:** BiRefNet Portrait, especializado em pessoas e contornos de cabelo.
+   - **Lite — rápido:** BiRefNet General Lite, menor e mais rápido, com compromisso de detalhe.
+4. Clique em **Remover fundo**.
+5. O resultado é salvo como PNG com canal alfa e substitui a imagem selecionada. O arquivo original continua preservado na pasta de assets do projeto.
+
+A opção de refinamento de bordas usa alpha matting para estimar pixels parcialmente transparentes. O modelo é executado localmente; a imagem não é enviada a um serviço externo.
+
+## Requisitos
+
+- Python 3.10 ou superior disponível no PATH.
+- Instale as dependências na raiz do repositório:
+
+```bash
+python -m pip install -r requirements-background-removal.txt
+```
+
+No Windows, se o comando `python` não funcionar, use:
+
+```powershell
+py -3 -m pip install -r requirements-background-removal.txt
+```
+
+A primeira execução baixa automaticamente o modelo escolhido e o armazena no cache do rembg. O modelo geral BiRefNet ocupa aproximadamente 1 GB; a variante Lite ocupa aproximadamente 224 MB. É necessário ter conexão com a internet apenas para instalar dependências e baixar os pesos pela primeira vez. As execuções seguintes usam o cache local.
+
+## Modelos e licenças
+
+O mecanismo usa o projeto rembg para inferência ONNX e modelos BiRefNet. O código upstream do BiRefNet é MIT, e as variantes BiRefNet publicadas para uso geral são identificadas como MIT nas distribuições de modelos consultadas. A licença dos pesos continua independente da licença do código: confira o arquivo LICENSE e a página do checkpoint específico antes de redistribuir os pesos.
+
+- [BiRefNet — implementação oficial](https://github.com/ZhengPeng7/BiRefNet)
+- [rembg — modelos e API Python](https://github.com/danielgatis/rembg)
+- [rembg — documentação de alpha matting e pós-processamento](https://github.com/danielgatis/rembg/blob/main/USAGE.md)
+
+### Por que não usar RMBG 3.0 como padrão?
+
+RMBG 3.0 é um modelo mais recente e a Bria publica um benchmark próprio em que ele supera remove.bg em um conjunto de 234 imagens difíceis. Esse resultado é uma avaliação da própria Bria, não uma garantia universal. O modelo requer GPU com cerca de 32 GB de VRAM e seus pesos são CC BY-NC 4.0; uso comercial exige licença separada. Por isso, não o embutimos como dependência padrão de um editor open source que pode ser usado comercialmente.
+
+- [RMBG 3.0 — benchmark, requisitos e licença](https://huggingface.co/briaai/RMBG-3.0)
+- [Documentação Bria — RMBG 3.0](https://docs.bria.ai/self-hosted/rmbg-3)
+
+## Limitações conhecidas
+
+- A inferência roda no processo de interface nesta primeira integração; imagens grandes e o primeiro download podem deixar a janela ocupada até a operação terminar.
+- O modelo escolhido influencia o resultado. Nenhum removedor é perfeito em todo tipo de imagem.
+- O alpha matting aumenta o tempo de processamento e pode falhar em imagens com foreground/background muito ambíguos.
+- A seleção por clique/caixa (SAM), pincel de restaurar/apagar, preview de máscara e ajuste manual de bordas ainda não fazem parte desta etapa.
+- O resultado é raster PNG; o elemento vetorial original não é convertido em vetor.
+
+## Próximas melhorias
+
+- Execução assíncrona sem bloquear a interface.
+- Pincéis de restaurar/apagar, expandir/contrair máscara, feather e suavização.
+- Comparação antes/depois em fundo quadriculado.
+- Seleção de múltiplos objetos e modelos especializados para anime, roupas e transparências.
+- Adaptador opcional para RMBG 3.0 com licença comercial/API do provedor, sem distribuir pesos não comerciais.
