@@ -98,37 +98,49 @@ impl EditorState {
         let ids = self.selected_elements.clone();
         if ids.len() < 2 { return; }
         let Some(page) = self.project.active_page() else { return; };
-        let selected: Vec<(u64, i32, i32)> = page.elements.iter()
+        let selected: Vec<(u64, i32, i32, i32, i32)> = page.elements.iter()
             .filter(|element| ids.contains(&element.id))
-            .map(|element| (element.id, element.style.position_x, element.style.position_y))
-            .collect();
-        let min_x = selected.iter().map(|entry| entry.1).min().unwrap_or(0);
-        let max_x = selected.iter().map(|entry| entry.1).max().unwrap_or(0);
-        let min_y = selected.iter().map(|entry| entry.2).min().unwrap_or(0);
-        let max_y = selected.iter().map(|entry| entry.2).max().unwrap_or(0);
-        let avg_x = selected.iter().map(|entry| entry.1).sum::<i32>() / selected.len() as i32;
-        let avg_y = selected.iter().map(|entry| entry.2).sum::<i32>() / selected.len() as i32;
+            .map(|element| {
+                let width = element.style.width.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(0);
+                let height = element.style.height.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(0);
+                (element.id, element.style.position_x, element.style.position_y, width, height)
+            }).collect();
+        if selected.len() < 2 { return; }
+        let left = selected.iter().map(|e| e.1).min().unwrap_or(0);
+        let right = selected.iter().map(|e| e.1 + e.3).max().unwrap_or(0);
+        let top = selected.iter().map(|e| e.2).min().unwrap_or(0);
+        let bottom = selected.iter().map(|e| e.2 + e.4).max().unwrap_or(0);
+        let center_x = selected.iter().map(|e| e.1 + e.3 / 2).sum::<i32>() / selected.len() as i32;
+        let center_y = selected.iter().map(|e| e.2 + e.4 / 2).sum::<i32>() / selected.len() as i32;
         let mut ordered_x = selected.clone();
         let mut ordered_y = selected.clone();
         ordered_x.sort_by_key(|entry| entry.1);
         ordered_y.sort_by_key(|entry| entry.2);
+        let total_width = ordered_x.iter().map(|entry| entry.3).sum::<i32>();
+        let total_height = ordered_y.iter().map(|entry| entry.4).sum::<i32>();
+        let gap_x = if ordered_x.len() > 1 { ((right - left - total_width) / (ordered_x.len() as i32 - 1)).max(0) } else { 0 };
+        let gap_y = if ordered_y.len() > 1 { ((bottom - top - total_height) / (ordered_y.len() as i32 - 1)).max(0) } else { 0 };
         self.checkpoint();
         if let Some(page) = self.project.active_page_mut() {
             for element in page.elements.iter_mut().filter(|element| ids.contains(&element.id)) {
+                let width = element.style.width.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(0);
+                let height = element.style.height.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(0);
                 match mode {
-                    "left" => element.style.position_x = min_x,
-                    "center-x" => element.style.position_x = avg_x,
-                    "right" => element.style.position_x = max_x,
-                    "top" => element.style.position_y = min_y,
-                    "center-y" => element.style.position_y = avg_y,
-                    "bottom" => element.style.position_y = max_y,
-                    "distribute-x" if ordered_x.len() > 2 => {
+                    "left" => element.style.position_x = left,
+                    "center-x" => element.style.position_x = center_x - width / 2,
+                    "right" => element.style.position_x = right - width,
+                    "top" => element.style.position_y = top,
+                    "center-y" => element.style.position_y = center_y - height / 2,
+                    "bottom" => element.style.position_y = bottom - height,
+                    "distribute-x" => {
                         let index = ordered_x.iter().position(|entry| entry.0 == element.id).unwrap_or(0);
-                        element.style.position_x = min_x + (max_x - min_x) * index as i32 / (ordered_x.len() - 1) as i32;
+                        let offset = ordered_x.iter().take(index).map(|entry| entry.3 + gap_x).sum::<i32>();
+                        element.style.position_x = left + offset;
                     }
-                    "distribute-y" if ordered_y.len() > 2 => {
+                    "distribute-y" => {
                         let index = ordered_y.iter().position(|entry| entry.0 == element.id).unwrap_or(0);
-                        element.style.position_y = min_y + (max_y - min_y) * index as i32 / (ordered_y.len() - 1) as i32;
+                        let offset = ordered_y.iter().take(index).map(|entry| entry.4 + gap_y).sum::<i32>();
+                        element.style.position_y = top + offset;
                     }
                     _ => {}
                 }
