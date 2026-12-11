@@ -1,9 +1,11 @@
 mod editor;
 mod export;
 mod project;
+mod plugins;
 
 use editor::EditorState;
 use project::{Element, ElementKind, Project};
+use plugins::PluginRegistry;
 use slint::{Color, Image, ModelRc, SharedString, VecModel};
 use std::{cell::RefCell, rc::Rc, path::PathBuf};
 
@@ -114,6 +116,9 @@ fn main() -> Result<(), slint::PlatformError> {
     let restored = EditorState::restore_autosave();
     let recovered = restored.is_ok();
     let state = Rc::new(RefCell::new(restored.unwrap_or_else(|_| EditorState::new(Project::default()))));
+    let plugins = Rc::new(PluginRegistry::discover());
+    let plugin_labels: Vec<SharedString> = plugins.labels().into_iter().map(Into::into).collect();
+    ui.set_plugins(ModelRc::new(VecModel::from(plugin_labels)));
     let dnd = ui.global::<EditorDnd>();
     dnd.on_string_to_transfer(|text| slint::DataTransfer::from(text));
     dnd.on_transfer_to_string(|data| {
@@ -147,6 +152,32 @@ fn main() -> Result<(), slint::PlatformError> {
             }
             autosave(&state);
             if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
+        });
+    }
+
+    {
+        let weak=ui.as_weak(); let state=state.clone(); let plugins=plugins.clone();
+        ui.on_run_plugin(move |index| {
+            let Some(command)=plugins.get(index as usize).cloned() else{return;};
+            let mut state=state.borrow_mut();
+            let kind=match command.kind.as_str() {
+                "heading"=>Some(ElementKind::Heading),"paragraph"=>Some(ElementKind::Paragraph),
+                "button"=>Some(ElementKind::Button),"section"=>Some(ElementKind::Section),
+                "link"=>Some(ElementKind::Link),"image"=>Some(ElementKind::Image),
+                "divider"=>Some(ElementKind::Divider),"spacer"=>Some(ElementKind::Spacer),
+                "list"=>Some(ElementKind::List),"container"=>Some(ElementKind::Container),_=>None,
+            };
+            if let Some(kind)=kind {
+                let mut element=Element::new(kind);
+                if !command.name.is_empty(){element.name=command.name;}
+                if !command.content.is_empty(){element.content=command.content;}
+                if !command.href.is_empty(){element.href=command.href;}
+                state.add_element(element);
+            }
+            if !command.css.is_empty(){state.project.custom_css.push_str("\n");state.project.custom_css.push_str(&command.css);state.dirty=true;}
+            if !command.js.is_empty(){state.project.custom_js.push_str("\n");state.project.custom_js.push_str(&command.js);state.dirty=true;}
+            autosave(&state);
+            if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);ui.set_status(format!("Extensão executada: {}",command.label).into());}
         });
     }
 
