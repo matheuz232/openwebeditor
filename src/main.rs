@@ -18,6 +18,9 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
     let preview_colors: Vec<Color> = visible.iter().map(|e| parse_css_color(&e.style.color)).collect();
     let preview_backgrounds: Vec<Color> = visible.iter().map(|e| parse_css_color(&e.style.background)).collect();
     let preview_font_sizes: Vec<i32> = visible.iter().map(|e| e.style.font_size as i32).collect();
+    let preview_font_weights: Vec<i32> = visible.iter().map(|e| e.style.font_weight as i32).collect();
+    let preview_paddings: Vec<i32> = visible.iter().map(|e| e.style.padding as i32).collect();
+    let preview_radii: Vec<i32> = visible.iter().map(|e| e.style.border_radius as i32).collect();
     let preview_aligns: Vec<SharedString> = visible.iter().map(|e| e.style.text_align.clone().into()).collect();
     let preview_kinds: Vec<SharedString> = visible.iter().map(|e| e.kind.label().into()).collect();
     let root_path = state.project_path.as_deref().and_then(|p| p.parent()).unwrap_or_else(|| std::path::Path::new("."));
@@ -29,6 +32,9 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
     ui.set_preview_colors(ModelRc::new(VecModel::from(preview_colors)));
     ui.set_preview_backgrounds(ModelRc::new(VecModel::from(preview_backgrounds)));
     ui.set_preview_font_sizes(ModelRc::new(VecModel::from(preview_font_sizes)));
+    ui.set_preview_font_weights(ModelRc::new(VecModel::from(preview_font_weights)));
+    ui.set_preview_paddings(ModelRc::new(VecModel::from(preview_paddings)));
+    ui.set_preview_radii(ModelRc::new(VecModel::from(preview_radii)));
     ui.set_preview_aligns(ModelRc::new(VecModel::from(preview_aligns)));
     ui.set_preview_kinds(ModelRc::new(VecModel::from(preview_kinds)));
     ui.set_preview_images(ModelRc::new(VecModel::from(preview_images)));
