@@ -509,7 +509,7 @@ fn main() -> Result<(), slint::PlatformError> {
                     } else {
                         let mut state = state.borrow_mut();
                         state.add_element(Element::new(kind));
-                        autosave(&state);
+                        autosave(&mut state);
                         if let Some(window) = weak.upgrade() { refresh_ui(&window, &state); }
                     }
                 }
@@ -526,7 +526,7 @@ fn main() -> Result<(), slint::PlatformError> {
                     if let Some(elements) = build_preset(preset_id) {
                         let mut state = state.borrow_mut();
                         state.add_elements(elements);
-                        autosave(&state);
+                        autosave(&mut state);
                         if let Some(window) = weak.upgrade() { refresh_ui(&window, &state); }
                     }
                 }
@@ -548,7 +548,7 @@ fn main() -> Result<(), slint::PlatformError> {
                     let mut state = state.borrow_mut();
                     let next = state.project.pages.len() + 1;
                     state.add_page(&format!("Página {}", next));
-                    autosave(&state);
+                    autosave(&mut state);
                     if let Some(window) = weak.upgrade() { refresh_ui(&window, &state); }
                 }
                 "Salvar projeto" | "Salvar projeto como" => {
@@ -559,7 +559,7 @@ fn main() -> Result<(), slint::PlatformError> {
                     } else { Some(state.save()) };
                     if let Some(window) = weak.upgrade() {
                         match result {
-                            Some(Ok(())) => { autosave(&state); refresh_ui(&window, &state); window.set_status("Projeto salvo pelo Command Menu".into()); }
+                            Some(Ok(())) => { autosave(&mut state); refresh_ui(&window, &state); window.set_status("Projeto salvo pelo Command Menu".into()); }
                             Some(Err(error)) => window.set_status(format!("Falha ao salvar: {error}").into()),
                             None => window.set_status("Salvamento cancelado".into()),
                         }
@@ -586,7 +586,7 @@ fn main() -> Result<(), slint::PlatformError> {
                         "Mover camada para cima" => state.move_selected(-1),
                         _ => state.move_selected(1),
                     }
-                    autosave(&state);
+                    autosave(&mut state);
                     if let Some(window) = weak.upgrade() { refresh_ui(&window, &state); }
                 }
                 "Mostrar/recolher inspetor" => {
@@ -597,7 +597,7 @@ fn main() -> Result<(), slint::PlatformError> {
                     let current = theme::get(&state.project.theme);
                     state.project.theme = if current.dark { "daylight".into() } else { "midnight".into() };
                     state.dirty = true;
-                    autosave(&state);
+                    autosave(&mut state);
                     if let Some(window) = weak.upgrade() { refresh_ui(&window, &state); }
                 }
                 "Abrir Code Studio" => { if let Some(window) = code_weak.upgrade() { let _ = window.show(); } }
@@ -613,7 +613,7 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.on_duplicate_layer(move |index| {
             let mut state = state.borrow_mut();
             let id = state.project.active_page().and_then(|page| page.elements.get(index as usize)).map(|element| element.id);
-            if let Some(id) = id { state.select(Some(id)); state.duplicate_selected(); autosave(&state); }
+            if let Some(id) = id { state.select(Some(id)); state.duplicate_selected(); autosave(&mut state); }
             if let Some(window) = weak.upgrade() { refresh_ui(&window, &state); }
         });
     }
@@ -623,7 +623,7 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.on_delete_layer(move |index| {
             let mut state = state.borrow_mut();
             let id = state.project.active_page().and_then(|page| page.elements.get(index as usize)).map(|element| element.id);
-            if let Some(id) = id { state.select(Some(id)); state.delete_selected(); autosave(&state); }
+            if let Some(id) = id { state.select(Some(id)); state.delete_selected(); autosave(&mut state); }
             if let Some(window) = weak.upgrade() { refresh_ui(&window, &state); }
         });
     }
@@ -636,7 +636,7 @@ fn main() -> Result<(), slint::PlatformError> {
             if let Some(id) = id {
                 state.select(Some(id));
                 state.update_selected(|element| element.visible = !element.visible);
-                autosave(&state);
+                autosave(&mut state);
             }
             if let Some(window) = weak.upgrade() { refresh_ui(&window, &state); }
         });
@@ -673,7 +673,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 };
                 if let Some(kind)=kind { state.add_element(Element::new(kind)); }
             }
-            autosave(&state);
+            autosave(&mut state);
             if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
         });
     }
@@ -699,7 +699,7 @@ fn main() -> Result<(), slint::PlatformError> {
             }
             if !command.css.is_empty(){state.project.custom_css.push_str("\n");state.project.custom_css.push_str(&command.css);state.dirty=true;}
             if !command.js.is_empty(){state.project.custom_js.push_str("\n");state.project.custom_js.push_str(&command.js);state.dirty=true;}
-            autosave(&state);
+            autosave(&mut state);
             if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);ui.set_status(format!("Extensão executada: {}",command.label).into());}
         });
     }
@@ -709,7 +709,7 @@ fn main() -> Result<(), slint::PlatformError> {
             let weak = ui.as_weak(); let state = state.clone();
             ui.$callback(move || {
                 let mut state = state.borrow_mut();
-                state.add_element(Element::new($kind)); autosave(&state);
+                state.add_element(Element::new($kind)); autosave(&mut state);
                 if let Some(ui) = weak.upgrade() { refresh_ui(&ui, &state); }
             });
         }};
@@ -732,7 +732,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 let mut element=Element::new(ElementKind::Image);
                 element.asset_path=path.clone();
                 element.content=PathBuf::from(&path).file_stem().and_then(|s|s.to_str()).unwrap_or("Imagem").to_string();
-                state.add_element(element);autosave(&state);
+                state.add_element(element);autosave(&mut state);
             }
             if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
         });
@@ -748,7 +748,7 @@ fn main() -> Result<(), slint::PlatformError> {
                         let mut element=Element::new(ElementKind::Image);
                         element.asset_path=relative;
                         element.content=path.file_stem().and_then(|s|s.to_str()).unwrap_or("Imagem").to_string();
-                        state.add_element(element); autosave(&state);
+                        state.add_element(element); autosave(&mut state);
                     },
                     Err(error)=>eprintln!("Importação de imagem: {error}"),
                 }
@@ -792,28 +792,28 @@ fn main() -> Result<(), slint::PlatformError> {
     {
         let weak=ui.as_weak(); let state=state.clone();
         ui.on_move_selection(move |dx,dy| {
-            let mut state=state.borrow_mut(); state.move_selection(dx,dy); autosave(&state);
+            let mut state=state.borrow_mut(); state.move_selection(dx,dy); autosave(&mut state);
             if let Some(window)=weak.upgrade(){refresh_ui(&window,&state);}
         });
     }
     {
         let weak=ui.as_weak(); let state=state.clone();
         ui.on_align_selection(move |mode| {
-            let mut state=state.borrow_mut(); state.align_selection(mode.as_str()); autosave(&state);
+            let mut state=state.borrow_mut(); state.align_selection(mode.as_str()); autosave(&mut state);
             if let Some(window)=weak.upgrade(){refresh_ui(&window,&state);}
         });
     }
     {
         let weak=ui.as_weak(); let state=state.clone();
         ui.on_delete_selection(move || {
-            let mut state=state.borrow_mut(); state.delete_selection(); autosave(&state);
+            let mut state=state.borrow_mut(); state.delete_selection(); autosave(&mut state);
             if let Some(window)=weak.upgrade(){refresh_ui(&window,&state);}
         });
     }
     {
         let weak=ui.as_weak(); let state=state.clone();
         ui.on_duplicate_selection(move || {
-            let mut state=state.borrow_mut(); state.duplicate_selection(); autosave(&state);
+            let mut state=state.borrow_mut(); state.duplicate_selection(); autosave(&mut state);
             if let Some(window)=weak.upgrade(){refresh_ui(&window,&state);}
         });
     }
@@ -822,7 +822,7 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.on_move_layer(move |index,delta| {
             let mut state=state.borrow_mut();
             let id=state.project.active_page().and_then(|p|p.elements.get(index as usize)).map(|e|e.id);
-            if let Some(id)=id { state.select(Some(id)); state.move_selected(delta as isize); autosave(&state); }
+            if let Some(id)=id { state.select(Some(id)); state.move_selected(delta as isize); autosave(&mut state); }
         });
     }
     {
@@ -846,7 +846,7 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.on_finish_drag(move || {
             let mut state=state.borrow_mut();
             state.finish_transform();
-            autosave(&state);
+            autosave(&mut state);
             if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
         });
     }
@@ -856,7 +856,7 @@ fn main() -> Result<(), slint::PlatformError> {
             ui.$callback(move |value| {
                 let mut state=state.borrow_mut();
                 state.update_selected(|e| ($body)(e,&value));
-                autosave(&state);
+                autosave(&mut state);
                 if let Some(ui)=weak.upgrade(){ refresh_ui(&ui,&state); }
             });
         }};
@@ -876,7 +876,7 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.on_toggle_selected_bold(move || {
             let mut state=state.borrow_mut();
             state.update_selected(|e| e.style.font_weight=if e.style.font_weight>=600 {400}else{700});
-            autosave(&state);
+            autosave(&mut state);
             if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
         });
     }
@@ -885,7 +885,7 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.on_toggle_selected_italic(move || {
             let mut state=state.borrow_mut();
             state.update_selected(|e| e.style.font_italic=!e.style.font_italic);
-            autosave(&state);
+            autosave(&mut state);
             if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
         });
     }
@@ -899,21 +899,21 @@ fn main() -> Result<(), slint::PlatformError> {
     {
         let weak=ui.as_weak(); let state=state.clone();
         ui.on_toggle_element_visibility(move || {
-            let mut state=state.borrow_mut(); state.update_selected(|e| e.visible=!e.visible); autosave(&state);
+            let mut state=state.borrow_mut(); state.update_selected(|e| e.visible=!e.visible); autosave(&mut state);
             if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
         });
     }
     {
         let weak=ui.as_weak(); let state=state.clone();
         ui.on_update_custom_css(move |value| {
-            let mut state=state.borrow_mut(); state.project.custom_css=value.to_string(); state.dirty=true; autosave(&state);
+            let mut state=state.borrow_mut(); state.project.custom_css=value.to_string(); state.dirty=true; autosave(&mut state);
             if let Some(ui)=weak.upgrade(){ui.set_status("CSS personalizado atualizado".into());}
         });
     }
     {
         let weak=ui.as_weak(); let state=state.clone();
         ui.on_update_custom_js(move |value| {
-            let mut state=state.borrow_mut(); state.project.custom_js=value.to_string(); state.dirty=true; autosave(&state);
+            let mut state=state.borrow_mut(); state.project.custom_js=value.to_string(); state.dirty=true; autosave(&mut state);
             if let Some(ui)=weak.upgrade(){ui.set_status("JavaScript personalizado atualizado".into());}
         });
     }
@@ -922,7 +922,7 @@ fn main() -> Result<(), slint::PlatformError> {
         ($callback:ident, $action:expr) => {{
             let weak=ui.as_weak(); let state=state.clone();
             ui.$callback(move || {
-                let mut state=state.borrow_mut(); ($action)(&mut state); autosave(&state);
+                let mut state=state.borrow_mut(); ($action)(&mut state); autosave(&mut state);
                 if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
             });
         }};
@@ -938,7 +938,7 @@ fn main() -> Result<(), slint::PlatformError> {
         let weak=ui.as_weak(); let state=state.clone();
         ui.on_add_page(move || {
             let mut state=state.borrow_mut(); let next=state.project.pages.len()+1;
-            state.add_page(&format!("Página {}",next)); autosave(&state);
+            state.add_page(&format!("Página {}",next)); autosave(&mut state);
             if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
         });
     }
@@ -946,14 +946,14 @@ fn main() -> Result<(), slint::PlatformError> {
         let weak=ui.as_weak(); let state=state.clone();
         ui.on_delete_page(move || {
             let mut state=state.borrow_mut();
-            if state.project.pages.len()>1 { state.remove_active_page(); autosave(&state); }
+            if state.project.pages.len()>1 { state.remove_active_page(); autosave(&mut state); }
             if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
         });
     }
     {
         let weak=ui.as_weak(); let state=state.clone();
         ui.on_update_page_name(move |value| {
-            let mut state=state.borrow_mut(); state.rename_active_page(value.as_str()); autosave(&state);
+            let mut state=state.borrow_mut(); state.rename_active_page(value.as_str()); autosave(&mut state);
             if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
         });
     }
@@ -970,7 +970,7 @@ fn main() -> Result<(), slint::PlatformError> {
             let mut state=state.borrow_mut();
             let current=theme::get(&state.project.theme);
             state.project.theme=if current.dark {"daylight".into()} else {"midnight".into()};
-            state.dirty=true; autosave(&state);
+            state.dirty=true; autosave(&mut state);
             if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
         });
     }
@@ -980,7 +980,7 @@ fn main() -> Result<(), slint::PlatformError> {
             let mut state=state.borrow_mut();
             let id=id.to_string();
             if theme::THEMES.iter().any(|entry| entry.id==id.as_str()) {
-                state.project.theme=id; state.dirty=true; autosave(&state);
+                state.project.theme=id; state.dirty=true; autosave(&mut state);
             }
             if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
         });
@@ -990,7 +990,7 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.on_toggle_animations(move || {
             let mut state=state.borrow_mut();
             state.project.animations_enabled=!state.project.animations_enabled;
-            state.dirty=true; autosave(&state);
+            state.dirty=true; autosave(&mut state);
             if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
         });
     }
@@ -1001,7 +1001,7 @@ fn main() -> Result<(), slint::PlatformError> {
             let result=if state.project_path.is_some(){state.save()}
                 else if let Some(path)=rfd::FileDialog::new().add_filter("Projeto OpenWeb",&["owe"]).set_file_name("meu-site.owe").save_file(){state.save_as(path)}
                 else{return;};
-            if result.is_ok(){autosave(&state);}
+            if result.is_ok(){autosave(&mut state);}
             let message=match result{Ok(())=>"Projeto salvo com sucesso".to_string(),Err(e)=>format!("Erro ao salvar: {e}")};
             if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);ui.set_status(message.into());}
         });
@@ -1011,7 +1011,7 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.on_save_project_as(move || {
             if let Some(path)=rfd::FileDialog::new().add_filter("Projeto OpenWeb",&["owe"]).set_file_name("meu-site.owe").save_file(){
                 let mut state=state.borrow_mut(); let result=state.save_as(path);
-                if result.is_ok(){autosave(&state);}
+                if result.is_ok(){autosave(&mut state);}
                 if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);ui.set_status(match result{Ok(())=>"Projeto salvo em novo local".into(),Err(e)=>format!("Erro: {e}").into()});}
             }
         });
@@ -1021,7 +1021,7 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.on_open_project(move || {
             if let Some(path)=rfd::FileDialog::new().add_filter("Projeto OpenWeb",&["owe","json"]).pick_file(){
                 let mut state=state.borrow_mut(); let result=state.open(path);
-                if result.is_ok(){autosave(&state);}
+                if result.is_ok(){autosave(&mut state);}
                 if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);if let Err(e)=result{ui.set_status(format!("Não foi possível abrir: {e}").into());}}
             }
         });
@@ -1030,14 +1030,14 @@ fn main() -> Result<(), slint::PlatformError> {
         let weak=ui.as_weak(); let state=state.clone();
         ui.on_new_project(move || {
             let mut state=state.borrow_mut(); state.project=Project::default(); state.project_path=None;
-            state.selected_element=None;state.undo.clear();state.redo.clear();state.dirty=false;autosave(&state);
+            state.selected_element=None;state.undo.clear();state.redo.clear();state.dirty=false;autosave(&mut state);
             if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
         });
     }
     {
         let weak=ui.as_weak(); let state=state.clone();
         ui.on_update_project_name(move |value| {
-            let mut state=state.borrow_mut();state.project.name=value.to_string();state.dirty=true;autosave(&state);
+            let mut state=state.borrow_mut();state.project.name=value.to_string();state.dirty=true;autosave(&mut state);
             if let Some(ui)=weak.upgrade(){ui.set_status("Nome do projeto atualizado".into());}
         });
     }
