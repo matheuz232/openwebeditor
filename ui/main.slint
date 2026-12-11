@@ -28,6 +28,15 @@ export component MainWindow inherits Window {
     background: root.theme_dark ? #0b0e14 : #f1f4f8;
     in-out property <[string]> elements: [];
     in-out property <[string]> preview_texts: [];
+    in-out property <[color]> preview_colors: [];
+    in-out property <[color]> preview_backgrounds: [];
+    in-out property <[int]> preview_font_sizes: [];
+    in-out property <[int]> preview_font_weights: [];
+    in-out property <[int]> preview_paddings: [];
+    in-out property <[int]> preview_radii: [];
+    in-out property <[string]> preview_aligns: [];
+    in-out property <[string]> preview_kinds: [];
+    in-out property <[image]> preview_images: [];
     in-out property <[string]> pages: [];
     in-out property <string> status: "Pronto para criar";
     in-out property <string> project_name: "Meu primeiro site";
@@ -188,11 +197,36 @@ export component MainWindow inherits Window {
                                                 VerticalLayout {
                                                     padding: 28px; spacing: 12px;
                                                     for text_item[index] in root.preview_texts: Rectangle {
-                                                        background: index == root.preview_selected_index ? #eef1ff : #ffffff;
+                                                        background: index == root.preview_selected_index ? #eef1ff : root.preview_backgrounds[index];
                                                         border-color: index == root.preview_selected_index ? #aab7ff : #ffffff;
-                                                        border-width: 1px; border-radius: 5px; min-height: 36px;
+                                                        border-width: 1px;
+                                                        border-radius: root.preview_radii[index] * 1px;
+                                                        min-height: 36px;
+                                                        VerticalLayout {
+                                                            padding: root.preview_paddings[index] * 1px;
+                                                            if root.preview_kinds[index] == "Imagem" {
+                                                                Image { source: root.preview_images[index]; width: 100%; height: 180px; }
+                                                            } else if root.preview_kinds[index] == "Divisor" {
+                                                                Rectangle { height: 1px; background: #d7deea; }
+                                                            } else if root.preview_kinds[index] == "Espaçador" {
+                                                                Rectangle { height: 32px; background: transparent; }
+                                                            } else if root.preview_kinds[index] == "Botão" {
+                                                                Rectangle {
+                                                                    background: #536dfe; border-radius: 7px; padding: 10px;
+                                                                    Text { text: text_item; color: #ffffff; font-size: root.preview_font_sizes[index] * 1px; font-weight: root.preview_font_weights[index]; horizontal-alignment: center; }
+                                                                }
+                                                            } else {
+                                                                Text {
+                                                                    text: text_item;
+                                                                    color: root.preview_colors[index];
+                                                                    font-size: root.preview_font_sizes[index] * 1px;
+                                                                    font-weight: root.preview_font_weights[index];
+                                                                    horizontal-alignment: root.preview_aligns[index] == "center" ? center : (root.preview_aligns[index] == "right" ? right : left);
+                                                                    wrap: word-wrap;
+                                                                }
+                                                            }
+                                                        }
                                                         TouchArea { width: 100%; height: 100%; clicked => { root.select_element(index); } }
-                                                        Text { text: text_item; color: #273449; font-size: 14px; wrap: word-wrap; }
                                                     }
                                                 }
                                             }
