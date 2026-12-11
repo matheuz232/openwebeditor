@@ -59,7 +59,7 @@ RMBG 3.0 é um modelo mais recente e a Bria publica um benchmark próprio em que
 
 - Execução assíncrona sem bloquear a interface. (Implementado.)
 - Pincéis manuais de apagar/restaurar sobre o canvas, com aplicação não destrutiva à máscara. (Implementado.)
-- Preview dedicado da máscara, histórico granular de pincel e suavização configurável do contorno do pincel.
-- Comparação antes/depois em fundo quadriculado e histórico granular de pincel.
+- Preview da transparência em fundo quadriculado e cursor circular do pincel no canvas. (Implementado.)
+- Histórico granular de pincel com desfazer/refazer por traço e comparação antes/depois.
 - Seleção de múltiplos objetos e modelos especializados para anime, roupas e transparências.
 - Adaptador opcional para RMBG 3.0 com licença comercial/API do provedor, sem distribuir pesos não comerciais.
