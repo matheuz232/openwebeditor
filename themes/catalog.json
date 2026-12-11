@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "description": "Initial built-in theme collection. Palette values are original starter palettes and can be refined against the supplied visual references.",
+  "themes": [
+    {
+      "id": "midnight",
+      "name": "Midnight",
+      "appearance": "dark",
+      "background": "#0B0E14",
+      "surface": "#111722",
+      "accent": "#7187FF"
+    },
+    {
+      "id": "daylight",
+      "name": "Daylight",
+      "appearance": "light",
+      "background": "#F4F6FA",
+      "surface": "#FFFFFF",
+      "accent": "#405FE8"
+    },
+    {
+      "id": "aurora",
+      "name": "Aurora",
+      "appearance": "dark",
+      "background": "#0B1218",
+      "surface": "#101E26",
+      "accent": "#55D6BE"
+    },
+    {
+      "id": "ocean",
+      "name": "Ocean",
+      "appearance": "dark",
+      "background": "#081521",
+      "surface": "#0D2031",
+      "accent": "#45B8F0"
+    },
+    {
+      "id": "sunset",
+      "name": "Sunset",
+      "appearance": "dark",
+      "background": "#1A1018",
+      "surface": "#251721",
+      "accent": "#FF9278"
+    },
+    {
+      "id": "forest",
+      "name": "Forest",
+      "appearance": "dark",
+      "background": "#101711",
+      "surface": "#18231A",
+      "accent": "#91C978"
+    },
+    {
+      "id": "lavender",
+      "name": "Lavender",
+      "appearance": "light",
+      "background": "#F5F2FA",
+      "surface": "#FFFFFF",
+      "accent": "#8B69D6"
+    },
+    {
+      "id": "rose",
+      "name": "Rose",
+      "appearance": "light",
+      "background": "#FFF4F5",
+      "surface": "#FFFFFF",
+      "accent": "#D85B7A"
+    }
+  ]
+}
