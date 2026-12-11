@@ -25,6 +25,7 @@ export component MainWindow inherits Window {
     in-out property <bool> selected_visible: true;
     in-out property <int> selected_font_size: 16;
     in-out property <int> selected_element_index: -1;
+    in-out property <int> preview_selected_index: -1;
     in-out property <int> active_page: 0;
     in-out property <bool> theme_dark: true;
     in-out property <string> preview_mode: "Desktop";
@@ -164,9 +165,10 @@ export component MainWindow inherits Window {
                                                 VerticalLayout {
                                                     padding: 28px; spacing: 12px;
                                                     for text_item[index] in root.preview_texts: Rectangle {
-                                                        background: index == root.selected_element_index ? #eef1ff : #ffffff;
-                                                        border-color: index == root.selected_element_index ? #aab7ff : #ffffff;
+                                                        background: index == root.preview_selected_index ? #eef1ff : #ffffff;
+                                                        border-color: index == root.preview_selected_index ? #aab7ff : #ffffff;
                                                         border-width: 1px; border-radius: 5px; min-height: 36px;
+                                                        TouchArea { width: 100%; height: 100%; clicked => { root.select_element(index); } }
                                                         Text { text: text_item; color: #273449; font-size: 14px; wrap: word-wrap; }
                                                     }
                                                 }
