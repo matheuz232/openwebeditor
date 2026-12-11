@@ -85,6 +85,16 @@ impl EditorState {
         self.project.pages.remove(index); self.project.active_page=index.min(self.project.pages.len()-1);
         self.selected_element=None;
     }
+    pub fn rename_active_page(&mut self, name: &str) {
+        if self.project.active_page().is_none() { return; }
+        self.checkpoint();
+        let index=self.project.active_page;
+        let mut slug=crate::project::slugify(name);
+        if slug.is_empty(){slug=format!("pagina-{}",index+1);}
+        let base=slug.clone();let mut suffix=2;
+        while self.project.pages.iter().enumerate().any(|(i,p)|i!=index && p.slug==slug){slug=format!("{base}-{suffix}");suffix+=1;}
+        if let Some(page)=self.project.active_page_mut(){page.name=name.to_string();page.slug=slug;}
+    }
     pub fn select_page(&mut self, index: usize) {
         if index < self.project.pages.len() { self.project.active_page = index; self.selected_element = None; }
     }
