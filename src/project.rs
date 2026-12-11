@@ -19,10 +19,10 @@ impl ElementKind {
 pub struct ElementStyle {
     pub color:String, pub background:String, pub font_size:u16, pub font_weight:u16,
     pub text_align:String, pub font_family:String, pub font_italic:bool, pub margin:u16, pub padding:u16, pub border_radius:u16,
-    pub width:String, pub height:String,
+    pub width:String, pub height:String, pub position_x:i32, pub position_y:i32,
 }
 impl Default for ElementStyle {
-    fn default()->Self { Self{color:"#202b3a".into(),background:"transparent".into(),font_size:16,font_weight:400,text_align:"left".into(),font_family:"system-ui, sans-serif".into(),font_italic:false,margin:8,padding:8,border_radius:0,width:"auto".into(),height:"auto".into()} }
+    fn default()->Self { Self{color:"#202b3a".into(),background:"transparent".into(),font_size:16,font_weight:400,text_align:"left".into(),font_family:"system-ui, sans-serif".into(),font_italic:false,margin:8,padding:8,border_radius:0,width:"auto".into(),height:"auto".into(),position_x:0,position_y:0} }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
