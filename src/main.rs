@@ -136,6 +136,7 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
         ui.set_selected_text_shadow(e.style.text_shadow.clone().into());
         ui.set_selected_visible(e.visible);
         ui.set_selected_name(e.name.clone().into());
+        ui.set_selected_original_available(!e.original_asset_path.is_empty());
         ui.set_selected_kind(e.kind.label().into());
         ui.set_selected_font_family(e.style.font_family.clone().into());
         ui.set_selected_bold(e.style.font_weight >= 600);
@@ -147,7 +148,7 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
         ui.set_selected_text("".into()); ui.set_selected_href("".into());
         ui.set_selected_color("#202b3a".into()); ui.set_selected_background("transparent".into());
         ui.set_selected_font_size(16); ui.set_selected_align("left".into());
-        ui.set_selected_name("".into()); ui.set_selected_kind("Nenhum elemento selecionado".into());
+        ui.set_selected_name("".into()); ui.set_selected_original_available(false); ui.set_selected_kind("Nenhum elemento selecionado".into());
         ui.set_selected_x(0); ui.set_selected_y(0);
         ui.set_selected_font_family("system-ui".into()); ui.set_selected_bold(false); ui.set_selected_italic(false);
     }
@@ -830,10 +831,11 @@ fn main() -> Result<(), slint::PlatformError> {
         let state = state.clone();
         let background_timer = Rc::new(RefCell::new(slint::Timer::default()));
         ui.on_remove_background(move |model: SharedString, expand: SharedString, feather: SharedString| {
-            let (source, selected_id) = {
+            let (source, selected_id, original_asset_path) = {
                 let state = state.borrow();
                 let selected = state.selected();
                 let selected_id = selected.map(|element| element.id);
+                let original_asset_path = selected.map(|element| element.asset_path.clone()).unwrap_or_default();
                 let source = selected.and_then(|element| {
                     if element.kind != ElementKind::Image || element.asset_path.is_empty() {
                         None
@@ -843,7 +845,7 @@ fn main() -> Result<(), slint::PlatformError> {
                         Some(root.join(&element.asset_path))
                     }
                 });
-                (source, selected_id)
+                (source, selected_id, original_asset_path)
             };
             let source = source.or_else(|| rfd::FileDialog::new()
                 .add_filter("Imagens", &["png", "jpg", "jpeg", "webp", "bmp", "tif", "tiff"])
@@ -874,6 +876,8 @@ fn main() -> Result<(), slint::PlatformError> {
             let result_slot = std::sync::Arc::new(std::sync::Mutex::new(None::<Result<(), String>>));
             let worker_result = result_slot.clone();
             let worker_source = source.clone();
+            let original_source = source.clone();
+            let original_asset_path = original_asset_path.clone();
             let worker_output = output.clone();
             let worker_model = model_id.to_string();
             std::thread::spawn(move || {
@@ -909,10 +913,15 @@ fn main() -> Result<(), slint::PlatformError> {
                                 }
                             } else {
                                 let project_path = state.project_path.clone();
-                                match state.project.import_asset(&result_output, project_path.as_deref()) {
+                                let preserved_original = if original_asset_path.is_empty() {
+                                    state.project.import_asset(&original_source, project_path.as_deref())
+                                } else { Ok(original_asset_path.clone()) };
+                                match preserved_original {
+                                    Ok(original_relative) => match state.project.import_asset(&result_output, project_path.as_deref()) {
                                     Ok(relative) => {
                                         state.update_selected(|element| {
                                             if element.kind == ElementKind::Image {
+                                                element.original_asset_path = original_relative;
                                                 element.asset_path = relative;
                                             }
                                         });
@@ -927,6 +936,10 @@ fn main() -> Result<(), slint::PlatformError> {
                                             window.set_status(format!("Fundo removido, mas não foi possível importar o PNG: {error}").into());
                                         }
                                     }
+                                },
+                                    Err(error) => if let Some(window) = weak_window.upgrade() {
+                                        window.set_status(format!("Não foi possível preservar a imagem original: {error}").into());
+                                    }
                                 }
                             }
                         }
@@ -940,6 +953,24 @@ fn main() -> Result<(), slint::PlatformError> {
                     let _ = fs::remove_file(&result_output);
                 },
             );
+        });
+    }
+    {
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_restore_original_background(move || {
+            let mut state=state.borrow_mut();
+            let original=state.selected().filter(|element| element.kind==ElementKind::Image)
+                .map(|element| element.original_asset_path.clone()).filter(|path| !path.is_empty());
+            if let Some(original)=original {
+                state.update_selected(|element| {
+                    if element.kind==ElementKind::Image { element.asset_path=original; }
+                });
+                autosave(&mut state);
+                if let Some(window)=weak.upgrade() {
+                    refresh_ui(&window,&state);
+                    window.set_status("Imagem original restaurada. O recorte continua salvo nos assets.".into());
+                }
+            }
         });
     }
     {
