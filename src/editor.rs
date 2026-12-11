@@ -355,7 +355,18 @@ impl EditorState {
         let ids = self.selected_elements.clone();
         if ids.is_empty() { return; }
         self.checkpoint();
-        if let Some(page) = self.project.active_page_mut() { page.elements.retain(|element| !ids.contains(&element.id)); }
+        if let Some(page) = self.project.active_page_mut() {
+            let removed_parents = page.elements.iter().filter(|element| ids.contains(&element.id))
+                .map(|element| (element.id, element.parent_id)).collect::<Vec<_>>();
+            for element in page.elements.iter_mut().filter(|element| !ids.contains(&element.id)) {
+                while let Some(parent_id) = element.parent_id {
+                    if let Some((_, grandparent_id)) = removed_parents.iter().find(|(removed_id, _)| *removed_id == parent_id) {
+                        element.parent_id = *grandparent_id;
+                    } else { break; }
+                }
+            }
+            page.elements.retain(|element| !ids.contains(&element.id));
+        }
         self.clear_selection();
     }
     pub fn duplicate_selection(&mut self) {
@@ -389,7 +400,11 @@ impl EditorState {
         if self.selected_elements.len() > 1 { self.delete_selection(); return; }
         let Some(id) = self.selected_element else { return; };
         self.checkpoint();
-        if let Some(page) = self.project.active_page_mut() { page.elements.retain(|e| e.id != id); }
+        if let Some(page) = self.project.active_page_mut() {
+            let parent_id = page.elements.iter().find(|element| element.id == id).and_then(|element| element.parent_id);
+            for child in page.elements.iter_mut().filter(|element| element.parent_id == Some(id)) { child.parent_id = parent_id; }
+            page.elements.retain(|element| element.id != id);
+        }
         self.clear_selection();
     }
     pub fn duplicate_selected(&mut self) {
