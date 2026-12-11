@@ -68,6 +68,8 @@ export component MainWindow inherits Window {
     in-out property <bool> selected_italic: false;
     in-out property <string> selected_width: "auto";
     in-out property <string> selected_height: "auto";
+    in-out property <int> selected_x: 0;
+    in-out property <int> selected_y: 0;
     in-out property <string> custom_css: "";
     in-out property <string> custom_js: "";
     in-out property <int> selected_margin: 8;
@@ -520,6 +522,20 @@ export component MainWindow inherits Window {
                     Text { text: "Dimensões (auto, 100%, 240px)"; color: #8290a5; font-size: 9px; }
                     TextInput { text <=> root.selected_width; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_width(self.text); } }
                     TextInput { text <=> root.selected_height; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_height(self.text); } }
+                    Text { text: "Posição no layout"; color: #8290a5; font-size: 9px; }
+                    HorizontalLayout {
+                        Text { text: "X  " + root.selected_x + " px"; color: root.theme_text; font-size: 10px; vertical-alignment: center; }
+                        Rectangle { horizontal-stretch: 1; }
+                        Button { text: "−"; clicked => { root.update_selected_x(root.selected_x - 10); } }
+                        Button { text: "+"; clicked => { root.update_selected_x(root.selected_x + 10); } }
+                    }
+                    HorizontalLayout {
+                        Text { text: "Y  " + root.selected_y + " px"; color: root.theme_text; font-size: 10px; vertical-alignment: center; }
+                        Rectangle { horizontal-stretch: 1; }
+                        Button { text: "−"; clicked => { root.update_selected_y(root.selected_y - 10); } }
+                        Button { text: "+"; clicked => { root.update_selected_y(root.selected_y + 10); } }
+                    }
+                    Text { text: "Deslocamento aplicado na exportação HTML/CSS."; color: #8290a5; font-size: 8px; wrap: word-wrap; }
                     Button { text: root.selected_visible ? "Ocultar elemento" : "Mostrar elemento"; clicked => { root.toggle_element_visibility(); } }
                     Rectangle { height: 1px; background: root.theme_dark ? #273243 : #e1e7ef; }
                     Text { text: "CSS PERSONALIZADO"; color: #8290a5; font-size: 9px; font-weight: 800; }
