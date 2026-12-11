@@ -126,10 +126,7 @@ export component MainWindow inherits Window {
             height: 62px; background: root.theme_dark ? #111722 : #ffffff;
             HorizontalLayout {
                 padding-left: 18px; padding-right: 18px; spacing: 10px;
-                Rectangle {
-                    width: 32px; height: 32px; border-radius: 9px; background: #536dfe;
-                    Text { text: "O"; color: #ffffff; font-size: 20px; font-weight: 900; horizontal-alignment: center; vertical-alignment: center; }
-                }
+                Image { source: @image-url("../assets/icons/brand-mark.svg"); width: 32px; height: 32px; }
                 VerticalLayout {
                     alignment: center; spacing: 0px;
                     Text { text: "OpenWeb Editor"; color: root.theme_dark ? #f4f6fb : #172234; font-size: 14px; font-weight: 800; }
