@@ -15,7 +15,7 @@ component ToolTile inherits Rectangle {
     height: 30px;
     horizontal-stretch: 1;
     background: root.dark ? #182231 : #f3f6fa;
-    animate background { duration: 120ms; easing: ease-in-out; }
+    animate background { duration: root.animations_enabled ? 120ms : 0ms; easing: ease-in-out; }
     border-radius: 6px;
     Image { source: root.icon; width: 14px; height: 14px; x: 10px; y: 8px; }
     Text { text: root.label; color: root.dark ? #c5cfdd : #344054; font-size: 11px; vertical-alignment: center; x: 32px; }
@@ -29,7 +29,7 @@ component ToolTile inherits Rectangle {
 
 export component MainWindow inherits Window {
     title: "OpenWeb Editor"; width: 1500px; height: 940px; min-width: 1100px; min-height: 700px;
-    background: root.theme_dark ? #0b0e14 : #f1f4f8;
+    background: root.theme_background;
     in-out property <[string]> elements: [];
     in-out property <[string]> preview_texts: [];
     in-out property <[bool]> preview_visibility: [];
@@ -76,6 +76,13 @@ export component MainWindow inherits Window {
     in-out property <int> preview_selected_index: -1;
     in-out property <int> active_page: 0;
     in-out property <bool> theme_dark: true;
+    in-out property <string> theme_name: "Midnight";
+    in-out property <color> theme_accent: #7187ff;
+    in-out property <color> theme_background: #0b0e14;
+    in-out property <color> theme_surface: #111722;
+    in-out property <color> theme_text: #f4f6fb;
+    in-out property <bool> animations_enabled: true;
+    in-out property <bool> show_settings: false;
     in-out property <string> preview_mode: "Desktop";
     in-out property <bool> show_inspector: true;
 
@@ -94,7 +101,7 @@ export component MainWindow inherits Window {
     callback delete_selected(); callback duplicate_selected(); callback move_up(); callback move_down();
     callback run_plugin(int); callback insert_asset(int);
     callback undo(); callback redo(); callback add_page(); callback delete_page(); callback select_page(int);
-    callback toggle_theme(); callback new_project(); callback open_project(); callback save_project();
+    callback toggle_theme(); callback select_theme(string); callback toggle_animations(); callback open_code_editor(); callback new_project(); callback open_project(); callback save_project();
     callback save_project_as(); callback export_site(); callback update_project_name(string);
 
     MenuBar {
@@ -117,6 +124,7 @@ export component MainWindow inherits Window {
         }
         Menu {
             title: "Exibir";
+            MenuItem { title: "Configurações e temas"; activated => { root.show_settings = true; } }
             MenuItem { title: "Alternar tema"; shortcut: @keys(Control + Shift + T); activated => { root.toggle_theme(); } }
             MenuItem { title: "Mostrar/recolher inspetor"; activated => { root.show_inspector = !root.show_inspector; } }
         }
@@ -124,7 +132,7 @@ export component MainWindow inherits Window {
     VerticalLayout {
         spacing: 0px;
         Rectangle {
-            height: 62px; background: root.theme_dark ? #111722 : #ffffff;
+            height: 62px; background: root.theme_surface;
             HorizontalLayout {
                 padding-left: 18px; padding-right: 18px; spacing: 10px;
                 Image { source: @image-url("../assets/icons/brand-mark.svg"); width: 32px; height: 32px; }
@@ -139,7 +147,9 @@ export component MainWindow inherits Window {
                 Button { text: "Abrir"; clicked => { root.open_project(); } }
                 Button { text: "Salvar como"; clicked => { root.save_project_as(); } }
                 Button { text: "Salvar"; clicked => { root.save_project(); } }
-                Button { text: "Exportar ↗"; clicked => { root.export_site(); } background: #536dfe; }
+                Button { text: "Código"; clicked => { root.open_code_editor(); } }
+                Button { text: "Configurações"; clicked => { root.show_settings = true; } }
+                Button { text: "Exportar ↗"; clicked => { root.export_site(); } background: root.theme_accent; }
             }
         }
         HorizontalLayout {
@@ -207,11 +217,11 @@ export component MainWindow inherits Window {
                 }
             }
             Rectangle {
-                background: root.theme_dark ? #0b0e14 : #f1f4f8; horizontal-stretch: 1;
+                background: root.theme_background; horizontal-stretch: 1;
                 VerticalLayout {
                     padding: 16px; spacing: 10px;
                     HorizontalLayout {
-                        Text { text: "Canvas"; color: root.theme_dark ? #eef2f8 : #172234; font-size: 16px; font-weight: 800; vertical-alignment: center; }
+                        Text { text: "Canvas  ·  " + root.theme_name; color: root.theme_text; font-size: 16px; font-weight: 800; vertical-alignment: center; }
                         Rectangle { horizontal-stretch: 1; }
                         Button { text: "Desfazer"; clicked => { root.undo(); } }
                         Button { text: "Refazer"; clicked => { root.redo(); } }
@@ -334,9 +344,36 @@ export component MainWindow inherits Window {
                     }
                 }
             }
-            if root.show_inspector: Rectangle {
+            if root.show_settings: Rectangle {
+                width: 280px; background: root.theme_surface;
+                VerticalLayout {
+                    padding: 14px; spacing: 9px;
+                    HorizontalLayout {
+                        Text { text: "CONFIGURAÇÕES"; color: root.theme_text; font-size: 11px; font-weight: 800; }
+                        Rectangle { horizontal-stretch: 1; }
+                        Button { text: "×"; clicked => { root.show_settings = false; } }
+                    }
+                    Text { text: "TEMAS DO APLICATIVO"; color: #8290a5; font-size: 9px; font-weight: 800; }
+                    Text { text: "Escolha uma paleta para toda a interface."; color: root.theme_text; font-size: 10px; }
+                    Button { text: (root.theme_name == "Midnight" ? "✓  " : "") + "Midnight  ·  Azul noturno"; clicked => { root.select_theme("midnight"); } }
+                    Button { text: (root.theme_name == "Daylight" ? "✓  " : "") + "Daylight  ·  Claro"; clicked => { root.select_theme("daylight"); } }
+                    Button { text: (root.theme_name == "Aurora" ? "✓  " : "") + "Aurora  ·  Verde água"; clicked => { root.select_theme("aurora"); } }
+                    Button { text: (root.theme_name == "Ocean" ? "✓  " : "") + "Ocean  ·  Azul oceano"; clicked => { root.select_theme("ocean"); } }
+                    Button { text: (root.theme_name == "Sunset" ? "✓  " : "") + "Sunset  ·  Coral"; clicked => { root.select_theme("sunset"); } }
+                    Button { text: (root.theme_name == "Forest" ? "✓  " : "") + "Forest  ·  Verde floresta"; clicked => { root.select_theme("forest"); } }
+                    Button { text: (root.theme_name == "Lavender" ? "✓  " : "") + "Lavender  ·  Lavanda"; clicked => { root.select_theme("lavender"); } }
+                    Button { text: (root.theme_name == "Rose" ? "✓  " : "") + "Rose  ·  Rosa"; clicked => { root.select_theme("rose"); } }
+                    Rectangle { height: 1px; background: root.theme_dark ? #273243 : #e1e7ef; }
+                    Text { text: "ANIMAÇÕES DA INTERFACE"; color: #8290a5; font-size: 9px; font-weight: 800; }
+                    Button { text: root.animations_enabled ? "Animações ativadas" : "Animações desativadas"; clicked => { root.toggle_animations(); } }
+                    Text { text: "Tema atual: " + root.theme_name; color: root.theme_text; font-size: 10px; }
+                    Rectangle { vertical-stretch: 1; }
+                    Button { text: "Voltar ao inspetor"; clicked => { root.show_settings = false; } }
+                }
+            }
+            if root.show_inspector && !root.show_settings: Rectangle {
                 width: 280px; background: root.theme_dark ? #111722 : #ffffff;
-                animate width { duration: 180ms; easing: ease-in-out; }
+                animate width { duration: root.animations_enabled ? 180ms : 0ms; easing: ease-in-out; }
                 VerticalLayout {
                     padding: 14px; spacing: 8px;
                     HorizontalLayout {
@@ -414,7 +451,7 @@ export component MainWindow inherits Window {
                     }
                 }
             }
-            if !root.show_inspector: Rectangle {
+            if !root.show_inspector && !root.show_settings: Rectangle {
                 width: 42px; background: root.theme_dark ? #111722 : #ffffff;
                 Button { text: "‹"; clicked => { root.show_inspector = true; } }
             }
