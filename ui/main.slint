@@ -45,6 +45,7 @@ export component MainWindow inherits Window {
     in-out property <[string]> preview_kinds: [];
     in-out property <[image]> preview_images: [];
     in-out property <[string]> pages: [];
+    in-out property <[string]> assets: [];
     in-out property <[string]> plugins: [];
     in-out property <string> status: "Pronto para criar";
     in-out property <string> project_name: "Meu primeiro site";
@@ -88,7 +89,7 @@ export component MainWindow inherits Window {
     callback update_selected_width(string); callback update_selected_height(string); callback toggle_element_visibility();
     callback update_custom_css(string); callback update_custom_js(string);
     callback delete_selected(); callback duplicate_selected(); callback move_up(); callback move_down();
-    callback run_plugin(int);
+    callback run_plugin(int); callback insert_asset(int);
     callback undo(); callback redo(); callback add_page(); callback delete_page(); callback select_page(int);
     callback toggle_theme(); callback new_project(); callback open_project(); callback save_project();
     callback save_project_as(); callback export_site(); callback update_project_name(string);
@@ -155,6 +156,14 @@ export component MainWindow inherits Window {
                         for plugin[index] in root.plugins: Button {
                             text: plugin;
                             clicked => { root.run_plugin(index); }
+                        }
+                    }
+                    Text { text: "ASSETS DO PROJETO"; color: #8290a5; font-size: 9px; font-weight: 800; }
+                    ScrollView {
+                        height: 82px;
+                        for asset[index] in root.assets: Button {
+                            text: asset;
+                            clicked => { root.insert_asset(index); }
                         }
                     }
                     Text { text: "CAMADAS / ELEMENTOS"; color: #8290a5; font-size: 9px; font-weight: 800; }
