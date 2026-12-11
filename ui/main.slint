@@ -137,7 +137,9 @@ export component MainWindow inherits Window {
             MenuItem { title: "Refazer"; shortcut: @keys(Control + Y); activated => { root.redo(); } }
             MenuSeparator {}
             MenuItem { title: "Duplicar elemento"; shortcut: @keys(Control + D); activated => { root.duplicate_selected(); } }
-            MenuItem { title: "Excluir elemento"; shortcut: @keys(Delete); activated => { root.delete_selected(); } }
+            MenuItem { title: "Excluir elemento(s)"; shortcut: @keys(Delete); activated => { root.delete_selected(); } }
+            MenuItem { title: "Selecionar tudo"; shortcut: @keys(Control + A); activated => { root.select_all_elements(); } }
+            MenuItem { title: "Limpar seleção"; shortcut: @keys(Control + Shift + A); activated => { root.clear_selection(); } }
         }
         Menu {
             title: "Exibir";
@@ -406,7 +408,7 @@ export component MainWindow inherits Window {
                                                             }
                                                             moved => {
                                                                 if (self.pressed) {
-                                                                    if (abs(self.mouse-x - self.last-x) > 1px || abs(self.mouse-y - self.last-y) > 1px) {
+                                                                    if (self.mouse-x != self.last-x || self.mouse-y != self.last-y) {
                                                                         root.move_canvas_selection(((self.mouse-x - self.last-x) / 1px) as int, ((self.mouse-y - self.last-y) / 1px) as int);
                                                                         self.last-x = self.mouse-x;
                                                                         self.last-y = self.mouse-y;
