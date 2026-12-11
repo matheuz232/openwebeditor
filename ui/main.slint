@@ -10,14 +10,15 @@ component ToolTile inherits Rectangle {
     in property <string> label;
     in property <string> kind;
     in property <image> icon;
+    in property <bool> dark: true;
     callback clicked;
     height: 30px;
     horizontal-stretch: 1;
-    background: transparent;
+    background: root.dark ? #182231 : #f3f6fa;
     animate background { duration: 120ms; easing: ease-in-out; }
     border-radius: 6px;
     Image { source: root.icon; width: 14px; height: 14px; x: 10px; y: 8px; }
-    Text { text: root.label; color: #c5cfdd; font-size: 11px; vertical-alignment: center; x: 32px; }
+    Text { text: root.label; color: root.dark ? #c5cfdd : #344054; font-size: 11px; vertical-alignment: center; x: 32px; }
     drag := DragArea {
         width: 100%; height: 100%;
         data: EditorDnd.string-to-transfer(root.kind);
@@ -148,16 +149,16 @@ export component MainWindow inherits Window {
                 VerticalLayout {
                     padding: 13px; spacing: 7px;
                     Text { text: "CONSTRUIR"; color: #8290a5; font-size: 9px; font-weight: 800; }
-                    ToolTile { label: "＋  Título"; kind: "heading"; icon: @image-url("../assets/icons/heading.svg"); clicked => { root.add_heading(); } }
-                    ToolTile { label: "≡  Parágrafo"; kind: "paragraph"; icon: @image-url("../assets/icons/paragraph.svg"); clicked => { root.add_paragraph(); } }
-                    ToolTile { label: "▣  Botão"; kind: "button"; icon: @image-url("../assets/icons/button.svg"); clicked => { root.add_button(); } }
-                    ToolTile { label: "▤  Seção"; kind: "section"; icon: @image-url("../assets/icons/section.svg"); clicked => { root.add_section(); } }
-                    ToolTile { label: "↗  Link"; kind: "link"; icon: @image-url("../assets/icons/link.svg"); clicked => { root.add_link(); } }
-                    ToolTile { label: "▧  Imagem"; kind: "image"; icon: @image-url("../assets/icons/image.svg"); clicked => { root.add_image(); } }
-                    ToolTile { label: "―  Divisor"; kind: "divider"; icon: @image-url("../assets/icons/divider.svg"); clicked => { root.add_divider(); } }
-                    ToolTile { label: "↕  Espaçador"; kind: "spacer"; icon: @image-url("../assets/icons/spacer.svg"); clicked => { root.add_spacer(); } }
-                    ToolTile { label: "☷  Lista"; kind: "list"; icon: @image-url("../assets/icons/list.svg"); clicked => { root.add_list(); } }
-                    ToolTile { label: "▢  Container"; kind: "container"; icon: @image-url("../assets/icons/container.svg"); clicked => { root.add_container(); } }
+                    ToolTile { label: "＋  Título"; kind: "heading"; dark: root.theme_dark; icon: @image-url("../assets/icons/heading.svg"); clicked => { root.add_heading(); } }
+                    ToolTile { label: "≡  Parágrafo"; kind: "paragraph"; dark: root.theme_dark; icon: @image-url("../assets/icons/paragraph.svg"); clicked => { root.add_paragraph(); } }
+                    ToolTile { label: "▣  Botão"; kind: "button"; dark: root.theme_dark; icon: @image-url("../assets/icons/button.svg"); clicked => { root.add_button(); } }
+                    ToolTile { label: "▤  Seção"; kind: "section"; dark: root.theme_dark; icon: @image-url("../assets/icons/section.svg"); clicked => { root.add_section(); } }
+                    ToolTile { label: "↗  Link"; kind: "link"; dark: root.theme_dark; icon: @image-url("../assets/icons/link.svg"); clicked => { root.add_link(); } }
+                    ToolTile { label: "▧  Imagem"; kind: "image"; dark: root.theme_dark; icon: @image-url("../assets/icons/image.svg"); clicked => { root.add_image(); } }
+                    ToolTile { label: "―  Divisor"; kind: "divider"; dark: root.theme_dark; icon: @image-url("../assets/icons/divider.svg"); clicked => { root.add_divider(); } }
+                    ToolTile { label: "↕  Espaçador"; kind: "spacer"; dark: root.theme_dark; icon: @image-url("../assets/icons/spacer.svg"); clicked => { root.add_spacer(); } }
+                    ToolTile { label: "☷  Lista"; kind: "list"; dark: root.theme_dark; icon: @image-url("../assets/icons/list.svg"); clicked => { root.add_list(); } }
+                    ToolTile { label: "▢  Container"; kind: "container"; dark: root.theme_dark; icon: @image-url("../assets/icons/container.svg"); clicked => { root.add_container(); } }
                     Rectangle { height: 1px; background: root.theme_dark ? #273243 : #e1e7ef; }
                     Text { text: "PÁGINAS"; color: #8290a5; font-size: 9px; font-weight: 800; }
                     HorizontalLayout {
