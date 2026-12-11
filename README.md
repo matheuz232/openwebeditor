@@ -28,9 +28,23 @@ OpenWeb Editor é um aplicativo desktop multiplataforma para criar páginas web 
 - Migração de arquivos JSON do formato inicial para o novo formato .owe.
 - Assets importados copiados para a pasta assets do projeto.
 
-### Design e exportação
-- Tema escuro e claro.
-- Animações de hover, seleção e transição do inspetor.
+### Design, temas e exportação
+- Central de configurações com oito paletas: Midnight, Daylight, Aurora, Ocean, Sunset, Forest, Lavender e Rose.
+- Tema escolhido salvo nas configurações do projeto e aplicado à interface em tempo real.
+- Preferência para ativar/desativar animações; transições de hover, seleção, tema e inspetor respeitam essa configuração.
+- Pré-visualização Desktop, Tablet e Mobile.
+- Campos para CSS e JavaScript personalizados.
+- Exportação de múltiplas páginas em HTML, CSS e JavaScript responsivos.
+- Cópia dos assets do projeto para a pasta exportada.
+- Sanitização básica de links, atributos e valores CSS gerados.
+
+### Code Studio integrado
+- Janela de edição manual de código, sem depender do Visual Studio Code.
+- Abrir arquivo individual ou pasta de trabalho.
+- Explorador de arquivos de texto com navegação por pastas.
+- Editar e salvar HTML, CSS, JavaScript, TypeScript, JSON, Markdown, Rust e outros formatos de texto.
+- Limite de 500 arquivos e profundidade de cinco níveis no explorador; pastas de dependências e build são ignoradas.
+- O Code Studio inicial é um editor de texto integrado: realce sintático, autocomplete, LSP, terminal, depurador, Git visual e extensões ainda são etapas futuras.
 - Pré-visualização Desktop, Tablet e Mobile.
 - Campos para CSS e JavaScript personalizados.
 - Exportação de múltiplas páginas em HTML, CSS e JavaScript responsivos.
@@ -99,8 +113,10 @@ plugins/    Pacotes de extensões locais
 
 - Sistema de design: DESIGN_SYSTEM.md
 - Formato dos plugins: plugins/README.md
+- Catálogo de temas: themes/catalog.json
 - Tema Midnight: themes/midnight.json
 - Tema Daylight: themes/daylight.json
+- Registro de paletas Rust: src/theme.rs
 
 ## Limitações e próximos passos
 
@@ -108,7 +124,10 @@ A primeira implementação funcional ainda precisa de uma rodada de compilação
 - Ajuste fino do arrastar/soltar e redimensionamento direto com alças no canvas.
 - Edição de nomes e URLs das páginas, gerenciamento visual avançado de assets.
 - Mais controles de layout e responsividade por breakpoint.
-- Atalhos de teclado, preferências persistentes e acessibilidade.
+- Redimensionamento direto com alças no canvas e controles responsivos por breakpoint.
+- Code Studio avançado com realce sintático, abas, busca, autocomplete e integração de ferramentas.
+- Atalhos de teclado, preferências globais e acessibilidade.
+- Ajuste final das paletas a partir das imagens de referência e validação visual.
 - Validação dos instaladores Windows, Linux e macOS em CI.
 
 ## Licença
