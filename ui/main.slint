@@ -138,12 +138,14 @@ export component MainWindow inherits Window {
                                             background: #f3f6fa;
                                             border-radius: 6px;
                                             min-height: 42px;
-                                            padding: 10px;
-                                            Text {
-                                                text: item;
-                                                color: #273449;
-                                                vertical-alignment: center;
-                                                wrap: word-wrap;
+                                            VerticalLayout {
+                                                padding: 10px;
+                                                Text {
+                                                    text: item;
+                                                    color: #273449;
+                                                    vertical-alignment: center;
+                                                    wrap: word-wrap;
+                                                }
                                             }
                                         }
                                     }
