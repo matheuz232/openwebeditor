@@ -975,20 +975,50 @@ fn main() -> Result<(), slint::PlatformError> {
         });
     }
     {
-        let strokes = Rc::new(RefCell::new(Vec::<(i32,i32,i32,i32,bool,bool)>::new()));
+        type MaskPoint = (i32,i32,i32,i32,bool,bool);
+        let strokes = Rc::new(RefCell::new(Vec::<Vec<MaskPoint>>::new()));
+        let redo_strokes = Rc::new(RefCell::new(Vec::<Vec<MaskPoint>>::new()));
         let stroke_buffer = strokes.clone();
+        let redo_buffer = redo_strokes.clone();
+        let weak=ui.as_weak();
         ui.on_mask_brush_point(move |x, y, brush_size, display_width, erase, start| {
-            stroke_buffer.borrow_mut().push((x.clamp(0,10000), y.clamp(0,10000), brush_size.clamp(1,240), display_width.max(1), erase, start));
+            let point=(x.clamp(0,10000), y.clamp(0,10000), brush_size.clamp(1,240), display_width.max(1), erase, start);
+            let mut history=stroke_buffer.borrow_mut();
+            if start || history.is_empty() { history.push(Vec::new()); }
+            if let Some(active)=history.last_mut(){active.push(point);}
+            redo_buffer.borrow_mut().clear();
+            if let Some(window)=weak.upgrade(){window.set_mask_undo_count(history.len() as i32);window.set_mask_redo_count(0);}
         });
         let clear_buffer = strokes.clone();
+        let clear_redo = redo_strokes.clone();
         let weak=ui.as_weak();
         ui.on_clear_mask_brush(move || {
             clear_buffer.borrow_mut().clear();
-            if let Some(window)=weak.upgrade(){window.set_status("Traços descartados.".into());}
+            clear_redo.borrow_mut().clear();
+            if let Some(window)=weak.upgrade(){window.set_mask_undo_count(0);window.set_mask_redo_count(0);window.set_status("Traços descartados.".into());}
+        });
+        let undo_buffer=strokes.clone();
+        let undo_redo=redo_strokes.clone();
+        let weak=ui.as_weak();
+        ui.on_undo_mask_stroke(move || {
+            if let Some(stroke)=undo_buffer.borrow_mut().pop(){undo_redo.borrow_mut().push(stroke);}
+            let undo_count=undo_buffer.borrow().len() as i32;
+            let redo_count=undo_redo.borrow().len() as i32;
+            if let Some(window)=weak.upgrade(){window.set_mask_undo_count(undo_count);window.set_mask_redo_count(redo_count);window.set_status("Último traço desfeito.".into());}
+        });
+        let redo_buffer_strokes=strokes.clone();
+        let redo_redo=redo_strokes.clone();
+        let weak=ui.as_weak();
+        ui.on_redo_mask_stroke(move || {
+            if let Some(stroke)=redo_redo.borrow_mut().pop(){redo_buffer_strokes.borrow_mut().push(stroke);}
+            let undo_count=redo_buffer_strokes.borrow().len() as i32;
+            let redo_count=redo_redo.borrow().len() as i32;
+            if let Some(window)=weak.upgrade(){window.set_mask_undo_count(undo_count);window.set_mask_redo_count(redo_count);window.set_status("Último traço refeito.".into());}
         });
         let weak=ui.as_weak();
         let state=state.clone();
         let apply_buffer=strokes.clone();
+        let apply_redo_buffer=redo_strokes.clone();
         let mask_timer=Rc::new(RefCell::new(slint::Timer::default()));
         ui.on_apply_mask_brush(move || {
             let (source, target_id) = {
@@ -997,7 +1027,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 let root=state.project_path.as_deref().and_then(Path::parent).unwrap_or_else(||Path::new("."));
                 (root.join(&element.asset_path), element.id)
             };
-            let pending=apply_buffer.borrow().clone();
+            let pending: Vec<MaskPoint>=apply_buffer.borrow().iter().flat_map(|stroke|stroke.iter().copied()).collect();
             if pending.is_empty() {
                 if let Some(window)=weak.upgrade(){window.set_status("Faça traços no canvas antes de aplicar.".into());}
                 return;
@@ -1036,7 +1066,10 @@ fn main() -> Result<(), slint::PlatformError> {
                                     state.update_selected(|element|if element.kind==ElementKind::Image{element.asset_path=relative;});
                                     autosave(&mut state);
                                     stroke_buffer.borrow_mut().clear();
+                                    apply_redo_buffer.borrow_mut().clear();
                                     if let Some(window)=weak_window.upgrade(){
+                                        window.set_mask_undo_count(0);
+                                        window.set_mask_redo_count(0);
                                         window.set_mask_brush_enabled(false);
                                         refresh_ui(&window,&state);
                                         window.set_status("Máscara atualizada. A imagem original continua preservada.".into());
