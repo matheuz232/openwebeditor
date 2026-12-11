@@ -111,6 +111,35 @@ impl EditorState {
         self.dirty = true;
         true
     }
+    pub fn rename_component(&mut self, component_id: u64, name: &str) -> bool {
+        let name = name.trim();
+        if name.is_empty() { return false; }
+        let Some(component) = self.project.components.iter().find(|component| component.id == component_id) else { return false; };
+        if component.name == name { return true; }
+        self.checkpoint();
+        if let Some(component) = self.project.components.iter_mut().find(|component| component.id == component_id) {
+            component.name = name.to_string();
+        }
+        self.dirty = true;
+        true
+    }
+    pub fn delete_component(&mut self, component_id: u64) -> bool {
+        if !self.project.components.iter().any(|component| component.id == component_id) { return false; }
+        self.checkpoint();
+        self.project.components.retain(|component| component.id != component_id);
+        // Existing instances remain on the page, but become independent elements.
+        for page in &mut self.project.pages {
+            for element in &mut page.elements {
+                if element.component_id == Some(component_id) {
+                    element.component_id = None;
+                    element.component_instance_id = None;
+                    element.component_part_id = None;
+                }
+            }
+        }
+        self.dirty = true;
+        true
+    }
     pub fn sync_linked_components(&mut self) {
         let Some(selected_id) = self.selected_element else { return; };
         let Some(source) = self.project.active_page().and_then(|page| page.elements.iter().find(|element| element.id == selected_id)).cloned() else { return; };
