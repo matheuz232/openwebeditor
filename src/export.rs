@@ -126,6 +126,8 @@ mod tests {
         project.pages[0].elements.clear();
         let mut paragraph=crate::project::Element::new(ElementKind::Paragraph);
         paragraph.content="<script>alert(1)</script>".into();
+        paragraph.style.position_x=36;
+        paragraph.style.position_y=-12;
         project.pages[0].elements.push(paragraph);
         let mut button=crate::project::Element::new(ElementKind::Button);
         button.href="javascript:alert(1)".into();
@@ -134,6 +136,7 @@ mod tests {
         export_site(&project,&base,&base).unwrap();
         let html=fs::read_to_string(base.join("index.html")).unwrap();
         assert!(html.contains("&lt;script&gt;"));
+        assert!(html.contains("left:36px;top:-12px"));
         assert!(html.contains("href=\"#\""));
         assert!(!html.contains("javascript:"));
         let _=fs::remove_dir_all(base);
