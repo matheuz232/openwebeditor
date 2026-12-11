@@ -8,7 +8,7 @@ use editor::EditorState;
 use project::{Element, ElementKind, Project};
 use plugins::PluginRegistry;
 use slint::{Color, Image, ModelRc, SharedString, VecModel};
-use std::{cell::RefCell, rc::Rc, path::PathBuf, fs};
+use std::{cell::RefCell, rc::Rc, path::{Path, PathBuf}, fs};
 
 slint::include_modules!();
 
@@ -135,11 +135,70 @@ fn parse_css_color(value: &str) -> Color {
 }
 fn autosave(state: &EditorState) { if let Err(error) = state.autosave() { eprintln!("Autosave: {error}"); } }
 
+fn collect_code_files(root: &Path, depth: usize, out: &mut Vec<PathBuf>) {
+    if depth > 5 || out.len() >= 500 { return; }
+    let Ok(entries)=fs::read_dir(root) else { return; };
+    let mut entries=entries.filter_map(Result::ok).collect::<Vec<_>>();
+    entries.sort_by_key(|entry| entry.file_name());
+    for entry in entries {
+        if out.len() >= 500 { break; }
+        let path=entry.path();
+        let name=entry.file_name().to_string_lossy().to_string();
+        if entry.file_type().map(|kind|kind.is_dir()).unwrap_or(false) {
+            if !name.starts_with('.') && !matches!(name.as_str(),"target"|"node_modules"|"dist"|"build"|"vendor") {
+                collect_code_files(&path,depth+1,out);
+            }
+        } else {
+            let allowed=["html","htm","css","scss","js","mjs","ts","tsx","jsx","json","md","txt","rs","toml","yaml","yml","xml","svg","sql","py","sh"];
+            if path.extension().and_then(|ext|ext.to_str()).map(|ext|allowed.contains(&ext.to_ascii_lowercase().as_str())).unwrap_or(false) {
+                out.push(path);
+            }
+        }
+    }
+}
+
 fn main() -> Result<(), slint::PlatformError> {
     let ui = MainWindow::new()?;
     let code_window = CodeEditorWindow::new()?;
     let code_path = Rc::new(RefCell::new(None::<PathBuf>));
     let code_buffer = Rc::new(RefCell::new(String::new()));
+    let code_root = Rc::new(RefCell::new(None::<PathBuf>));
+    let code_paths = Rc::new(RefCell::new(Vec::<PathBuf>::new()));
+    {
+        let weak=code_window.as_weak();
+        let root=code_root.clone();
+        let paths=code_paths.clone();
+        code_window.on_choose_code_workspace(move || {
+            if let Some(folder)=rfd::FileDialog::new().pick_folder() {
+                let mut files=Vec::new(); collect_code_files(&folder,0,&mut files);
+                let labels:Vec<SharedString>=files.iter().map(|path|path.strip_prefix(&folder).unwrap_or(path).to_string_lossy().replace('\\',"/").into()).collect();
+                *root.borrow_mut()=Some(folder);
+                *paths.borrow_mut()=files;
+                if let Some(window)=weak.upgrade(){window.set_code_files(ModelRc::new(VecModel::from(labels)));window.set_code_status("Pasta de trabalho carregada".into());}
+            }
+        });
+    }
+    {
+        let weak=code_window.as_weak();
+        let paths=code_paths.clone();
+        let path=code_path.clone();
+        let buffer=code_buffer.clone();
+        code_window.on_select_code_file(move |index| {
+            let selected=paths.borrow().get(index as usize).cloned();
+            if let Some(selected)=selected {
+                match fs::read_to_string(&selected) {
+                    Ok(contents) => {
+                        *path.borrow_mut()=Some(selected.clone()); *buffer.borrow_mut()=contents.clone();
+                        if let Some(window)=weak.upgrade(){
+                            window.set_code_file_name(selected.file_name().and_then(|s|s.to_str()).unwrap_or("Arquivo").into());
+                            window.set_code_text(contents.into()); window.set_code_status("Arquivo aberto no workspace".into());
+                        }
+                    }
+                    Err(error)=>if let Some(window)=weak.upgrade(){window.set_code_status(format!("Não foi possível abrir: {error}").into());}
+                }
+            }
+        });
+    }
     {
         let weak=code_window.as_weak();
         let main_weak=ui.as_weak();
