@@ -2,46 +2,53 @@
 
 **Um editor visual de sites, open source, construído em Rust e Slint.**
 
-OpenWeb Editor é um aplicativo desktop multiplataforma para criar páginas web visualmente, sem precisar escrever código para cada elemento.
+OpenWeb Editor é um aplicativo desktop multiplataforma para criar páginas web visualmente.
 
 ## Estado do projeto
 
 🚧 Em desenvolvimento — primeira fundação do aplicativo.
 
-Esta primeira etapa estabelece:
-- Interface desktop nativa com Slint.
-- Núcleo e lógica em Rust.
-- Modelo de documento serializável em JSON.
-- Inserção de títulos, parágrafos, botões e seções.
-- Exportação inicial para HTML e CSS.
-- Salvamento local do projeto.
+## Para quem vai usar
+
+A versão distribuída será um aplicativo pronto para abrir. O usuário final **não precisará instalar Rust, Cargo, Slint, Node.js ou ferramentas de desenvolvimento**.
+
+Os compiladores e empacotadores serão usados somente no processo de desenvolvimento e na geração dos instaladores.
+
+### Downloads planejados
+
+| Sistema | Formato |
+|---|---|
+| Windows | Instalador `.exe` (NSIS) |
+| Linux | AppImage e pacote `.deb` |
+| macOS | `.dmg` |
+
+Os pacotes serão gerados em máquinas de integração contínua separadas para cada sistema. A primeira configuração de empacotamento está em `Packager.toml` e `.github/workflows/build.yml`.
+
+**Nota sobre Linux:** o AppImage reúne o aplicativo e boa parte das bibliotecas necessárias, mas bibliotecas fundamentais fornecidas pela própria distribuição Linux ainda podem ser exigidas pelo sistema.
 
 ## Tecnologias
 
-- [Rust](https://www.rust-lang.org/)
-- [Slint](https://slint.dev/)
-- [Serde](https://serde.rs/) para serialização JSON
+- [Rust](https://www.rust-lang.org/) — núcleo e lógica.
+- [Slint](https://slint.dev/) — interface gráfica nativa.
+- [Serde](https://serde.rs/) — serialização dos projetos.
 
-O código do aplicativo não usa React, TypeScript ou JavaScript. JavaScript poderá aparecer apenas nos sites exportados futuramente, quando necessário.
+O código-fonte do aplicativo não usa React, TypeScript ou JavaScript. JavaScript poderá fazer parte dos sites exportados pelo editor.
 
-## Requisitos
+## Desenvolvimento
 
-- Rust estável e Cargo.
-- Dependências de desenvolvimento do Slint para seu sistema operacional.
-
-Instale o Rust por meio de [rustup](https://rustup.rs/).
-
-## Executar
+Para compilar a partir do código-fonte, desenvolvedores precisam instalar Rust estável e as dependências nativas exigidas pelo Slint no sistema operacional.
 
 ```bash
 cargo run
 ```
 
-## Compilar
+Compilação otimizada:
 
 ```bash
 cargo build --release
 ```
+
+Essas etapas são para desenvolvimento; **não são necessárias para quem baixar uma versão pronta**.
 
 ## Estrutura
 
