@@ -143,6 +143,8 @@ mod tests {
         assert_eq!(project.pages.len(),1);
         assert_eq!(project.pages[0].name,"Início");
         assert_eq!(project.pages[0].elements.len(),3);
+        assert_eq!(project.schema_version,3);
+        assert_eq!(project.pages[0].elements[2].style.position_y,240);
     }
     #[test]
     fn page_slugs_are_unique() {
@@ -154,10 +156,12 @@ mod tests {
     #[test]
     fn legacy_single_page_projects_are_migrated() {
         let path=std::env::temp_dir().join(format!("owe-legacy-{}.json",std::process::id()));
-        fs::write(&path,r#"{"name":"Antigo","elements":[{"id":7,"kind":"heading","name":"Título","content":"Olá"}]}"#).unwrap();
+        fs::write(&path,r#"{"name":"Antigo","elements":[{"id":7,"kind":"heading","name":"Título","content":"Olá"},{"id":8,"kind":"paragraph","name":"Parágrafo","content":"Texto"}]}"#).unwrap();
         let loaded=Project::load(&path).unwrap();
         assert_eq!(loaded.name,"Antigo");
-        assert_eq!(loaded.pages[0].elements.len(),1);
+        assert_eq!(loaded.pages[0].elements.len(),2);
+        assert_eq!(loaded.schema_version,3);
+        assert_eq!(loaded.pages[0].elements[1].style.position_y,120);
         let new_element=Element::new(ElementKind::Paragraph);
         assert!(new_element.id>7);
         let _=fs::remove_file(path);
