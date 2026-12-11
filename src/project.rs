@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 use std::{fs, io, path::Path, sync::atomic::{AtomicU64, Ordering}};
 
+const CURRENT_SCHEMA_VERSION: u32 = 7;
 static NEXT_ID: AtomicU64 = AtomicU64::new(1);
 fn next_id() -> u64 { NEXT_ID.fetch_add(1, Ordering::Relaxed) }
 
@@ -95,7 +96,7 @@ impl Default for Project {
         let mut title=Element::new(ElementKind::Heading);title.content="Seu próximo grande projeto começa aqui.".into();title.style.font_size=40;title.style.position_y=0;home.elements.push(title);
         let mut intro=Element::new(ElementKind::Paragraph);intro.content="Crie uma experiência incrível para seus visitantes com um site moderno e responsivo.".into();intro.style.font_size=18;intro.style.color="#667085".into();intro.style.position_y=120;home.elements.push(intro);
         let mut button=Element::new(ElementKind::Button);button.content="Começar agora".into();button.href="#contato".into();button.style.position_y=240;home.elements.push(button);
-        Self{schema_version:7,name:"Meu primeiro site".into(),pages:vec![home],active_page:0,assets:Vec::new(),theme:"midnight".into(),animations_enabled:true,custom_css:String::new(),custom_js:String::new(),components:Vec::new()}
+        Self{schema_version:CURRENT_SCHEMA_VERSION,name:"Meu primeiro site".into(),pages:vec![home],active_page:0,assets:Vec::new(),theme:"midnight".into(),animations_enabled:true,custom_css:String::new(),custom_js:String::new(),components:Vec::new()}
     }
 }
 impl Project {
@@ -117,6 +118,15 @@ impl Project {
             let mut page=Page::new("Início");page.elements=legacy.elements;
             Self{schema_version:2,name:if legacy.name.is_empty(){"Meu primeiro site".into()}else{legacy.name},pages:vec![page],..Self::default()}
         };
+        if project.schema_version > CURRENT_SCHEMA_VERSION {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                format!(
+                    "Este projeto usa o formato {} e foi criado por uma versão mais nova do OpenWeb Editor (suportado: {}). Abra-o em uma versão compatível para evitar perda de dados.",
+                    project.schema_version, CURRENT_SCHEMA_VERSION
+                ),
+            ));
+        }
         if project.pages.is_empty(){project.pages.push(Page::new("Início"));}
         if project.schema_version < 3 {
             for page in &mut project.pages {
@@ -215,6 +225,17 @@ mod tests {
         assert!(new_element.id>7);
         let _=fs::remove_file(path);
     }
+    #[test]
+    fn newer_project_schema_is_rejected_without_downgrading() {
+        let path = std::env::temp_dir().join(format!("owe-future-schema-{}.owe", std::process::id()));
+        let mut project = Project::default();
+        project.schema_version = CURRENT_SCHEMA_VERSION + 1;
+        project.save(&path).unwrap();
+        let error = Project::load(&path).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::InvalidData);
+        let _ = fs::remove_file(path);
+    }
+
     #[test]
     fn loading_reserves_ids_used_by_component_instance_references() {
         let path = std::env::temp_dir().join(format!("owe-id-reservation-{}.owe", std::process::id()));
