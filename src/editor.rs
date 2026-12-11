@@ -1,5 +1,5 @@
 use crate::project::{Element, Project};
-use std::{io, path::PathBuf};
+use std::{fs, io, path::PathBuf, time::{SystemTime, UNIX_EPOCH}};
 
 #[derive(Default)]
 pub struct EditorState {
@@ -90,9 +90,11 @@ impl EditorState {
     }
     pub fn save(&mut self) -> io::Result<()> {
         let path = self.project_path.clone().unwrap_or_else(|| PathBuf::from("openwebeditor-project.owe"));
+        backup_existing(&path)?;
         self.project.save(&path)?; self.project_path = Some(path); self.dirty = false; Ok(())
     }
     pub fn save_as(&mut self, path: PathBuf) -> io::Result<()> {
+        backup_existing(&path)?;
         self.project.save(&path)?; self.project_path = Some(path); self.dirty = false; Ok(())
     }
     pub fn open(&mut self, path: PathBuf) -> io::Result<()> {
@@ -100,12 +102,11 @@ impl EditorState {
         self.project = loaded; self.project_path = Some(path); self.selected_element = None;
         self.undo.clear(); self.redo.clear(); self.dirty = false; Ok(())
     }
-    pub fn autosave(&self) -> io::Result<()> {
-        let base = if let Some(path) = std::env::var_os("APPDATA") { PathBuf::from(path) }
-            else if let Some(path) = std::env::var_os("HOME") { PathBuf::from(path).join(".local").join("share") }
-            else { std::env::temp_dir() };
-        let path = base.join("OpenWebEditor").join("autosave.owe");
-        self.project.save(path)
+    pub fn autosave(&self) -> io::Result<()> { self.project.save(autosave_path()) }
+    pub fn restore_autosave() -> io::Result<Self> {
+        let path=autosave_path();
+        if path.is_file() { let project=Project::load(path)?; Ok(Self::new(project)) }
+        else { Err(io::Error::new(io::ErrorKind::NotFound,"Nenhum autosave disponível")) }
     }
 }
 
@@ -140,4 +141,21 @@ mod tests {
         state.select(Some(id));state.move_selected(1);
         assert_eq!(state.project.active_page().unwrap().elements[1].id,id);
     }
+}
+
+fn autosave_path() -> PathBuf {
+    let base=if let Some(path)=std::env::var_os("APPDATA"){PathBuf::from(path)}
+        else if let Some(path)=std::env::var_os("HOME"){PathBuf::from(path).join(".local").join("share")}
+        else{std::env::temp_dir()};
+    base.join("OpenWebEditor").join("autosave.owe")
+}
+fn backup_existing(path:&PathBuf)->io::Result<()> {
+    if !path.is_file(){return Ok(());}
+    let parent=path.parent().unwrap_or_else(||std::path::Path::new("."));
+    let backup_dir=parent.join("backups");fs::create_dir_all(&backup_dir)?;
+    let filename=path.file_stem().and_then(|s|s.to_str()).unwrap_or("project");
+    let extension=path.extension().and_then(|s|s.to_str()).unwrap_or("owe");
+    let stamp=SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs();
+    fs::copy(path,backup_dir.join(format!("{filename}-{stamp}.{extension}")))?;
+    Ok(())
 }
