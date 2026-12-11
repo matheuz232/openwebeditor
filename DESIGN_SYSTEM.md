@@ -39,6 +39,19 @@ A focused, professional creative tool: dark graphite surfaces, restrained indigo
 - Canvas selection and resize feedback: target 120 ms.
 - Avoid continuous decorative motion in the editing workspace.
 
+## Theme system
+
+- Settings panel exposes eight built-in palettes: Midnight, Daylight, Aurora, Ocean, Sunset, Forest, Lavender and Rose.
+- Theme choice is saved in the project and updates the main workbench palette live.
+- Animation preference is saved with the project and controls key interface transitions.
+- Palette definitions live in `src/theme.rs`; `themes/catalog.json` is the human-readable catalog.
+
+## Code Studio
+
+- A separate native window opens individual code files or a workspace folder.
+- The file explorer browses common text/code extensions, with depth and file-count limits.
+- The initial editor supports manual text editing and saving; syntax highlighting, LSP, terminal, debugging and Git UI remain future work. See `CODE_STUDIO.md`.
+
 ## Functional UI currently wired
 
 - The left palette inserts ten element types and supports internal drag-and-drop into the canvas.
