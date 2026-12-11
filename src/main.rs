@@ -284,7 +284,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 let diagnostics: Vec<SharedString> = refreshed.diagnostics.iter().map(|d| {
                     format!("{} — {}", if d.plugin_id.is_empty() { "Pacote".to_string() } else { d.plugin_id.clone() }, d.message).into()
                 }).collect();
-                if let Some(manager) = manager_weak.upgrade() {
+                if let Some(manager) = manager_for_import.upgrade() {
                     manager.set_installed_plugins(ModelRc::new(VecModel::from(installed)));
                     manager.set_plugin_diagnostics(ModelRc::new(VecModel::from(diagnostics)));
                     manager.set_plugin_summary(format!("{} extensões · {} ações disponíveis", refreshed.plugin_count(), refreshed.action_count()).into());
@@ -333,11 +333,12 @@ fn main() -> Result<(), slint::PlatformError> {
 
     {
         let market_weak = marketplace_window.as_weak();
-        let manager_weak = plugin_manager.as_weak();
+        let manager_for_open = plugin_manager.as_weak();
+        let manager_for_import = plugin_manager.as_weak();
         let ui_weak = ui.as_weak();
         let registry = plugins.clone();
         marketplace_window.on_open_plugin_manager(move || {
-            if let Some(manager) = manager_weak.upgrade() { let _ = manager.show(); }
+            if let Some(manager) = manager_for_open.upgrade() { let _ = manager.show(); }
         });
         marketplace_window.on_import_plugin(move || {
             if let Some(folder) = rfd::FileDialog::new().pick_folder() {
