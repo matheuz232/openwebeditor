@@ -120,7 +120,11 @@ impl EditorState {
         if ids.is_empty() { return false; }
         let Some(page) = self.project.active_page() else { return false; };
         let mut templates = page.elements.iter().filter(|element| ids.contains(&element.id)).cloned().collect::<Vec<_>>();
-        for template in &mut templates { template.component_id = None; template.component_instance_id = None; template.component_part_id = None; }
+        let template_ids = templates.iter().map(|element| element.id).collect::<Vec<_>>();
+        for template in &mut templates {
+            if template.parent_id.is_some_and(|parent_id| !template_ids.contains(&parent_id)) { template.parent_id = None; }
+            template.component_id = None; template.component_instance_id = None; template.component_part_id = None;
+        }
         if templates.is_empty() { return false; }
         self.checkpoint();
         let name = format!("Componente {}", self.project.components.len() + 1);
@@ -151,11 +155,13 @@ impl EditorState {
         }).max().unwrap_or(-100).saturating_add(80).max(0)) else { return false; };
         self.checkpoint();
         let instance_id = crate::project::generate_id();
+        let id_map = component.elements.iter().map(|template| (template.id, crate::project::generate_id())).collect::<std::collections::HashMap<_,_>>();
         let mut inserted = Vec::with_capacity(component.elements.len());
         for template in component.elements {
             let part_id = template.id;
             let mut element = template;
-            element.id = crate::project::generate_id();
+            element.id = id_map[&part_id];
+            element.parent_id = element.parent_id.and_then(|parent_id| id_map.get(&parent_id).copied());
             element.style.position_y = element.style.position_y.saturating_add(base_y);
             element.component_id = Some(component_id);
             element.component_instance_id = Some(instance_id);
