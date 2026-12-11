@@ -10,7 +10,7 @@ component ToolTile inherits Rectangle {
     in property <string> label;
     in property <string> kind;
     callback clicked;
-    height: 34px;
+    height: 30px;
     horizontal-stretch: 1;
     background: transparent;
     animate background { duration: 120ms; easing: ease-in-out; }
@@ -142,7 +142,7 @@ export component MainWindow inherits Window {
                         Button { text: "Excluir"; clicked => { root.delete_page(); } }
                     }
                     ScrollView {
-                        height: 110px;
+                        height: 60px;
                         for page[index] in root.pages: Button {
                             text: (index == root.active_page ? "● " : "  ") + page;
                             clicked => { root.select_page(index); }
@@ -152,7 +152,7 @@ export component MainWindow inherits Window {
                     Rectangle { height: 1px; background: root.theme_dark ? #273243 : #e1e7ef; }
                     Text { text: "EXTENSÕES"; color: #8290a5; font-size: 9px; font-weight: 800; }
                     ScrollView {
-                        height: 78px;
+                        height: 50px;
                         for plugin[index] in root.plugins: Button {
                             text: plugin;
                             clicked => { root.run_plugin(index); }
@@ -160,7 +160,7 @@ export component MainWindow inherits Window {
                     }
                     Text { text: "ASSETS DO PROJETO"; color: #8290a5; font-size: 9px; font-weight: 800; }
                     ScrollView {
-                        height: 82px;
+                        height: 50px;
                         for asset[index] in root.assets: Button {
                             text: asset;
                             clicked => { root.insert_asset(index); }
