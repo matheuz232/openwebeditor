@@ -40,6 +40,7 @@ export component MainWindow inherits Window {
     in-out property <[bool]> preview_selected: [];
     in-out property <[int]> preview_x: [];
     in-out property <[int]> preview_y: [];
+    in-out property <int> preview_canvas_height: 1800;
     in-out property <[color]> preview_colors: [];
     in-out property <[color]> preview_backgrounds: [];
     in-out property <[int]> preview_font_sizes: [];
@@ -347,7 +348,7 @@ export component MainWindow inherits Window {
                                             ScrollView {
                                                 vertical-stretch: 1;
                                                 Rectangle {
-                                                    width: 100%; height: 1800px;
+                                                    width: 100%; height: root.preview_canvas_height * 1px;
                                                     for text_item[index] in root.preview_texts: if root.preview_visibility[index]: Rectangle {
                                                         x: 28px + root.preview_x[index] * 1px;
                                                         y: 28px + root.preview_y[index] * 1px;
