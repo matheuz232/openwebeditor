@@ -102,11 +102,20 @@ impl EditorState {
         self.project = loaded; self.project_path = Some(path); self.selected_element = None;
         self.undo.clear(); self.redo.clear(); self.dirty = false; Ok(())
     }
-    pub fn autosave(&self) -> io::Result<()> { self.project.save(autosave_path()) }
+    pub fn autosave(&self) -> io::Result<()> {
+        let path=autosave_path(); self.project.save(&path)?;
+        let mut sidecar=path.clone(); sidecar.set_extension("path");
+        if let Some(project_path)=&self.project_path { fs::write(sidecar,project_path.to_string_lossy().as_bytes())?; }
+        Ok(())
+    }
     pub fn restore_autosave() -> io::Result<Self> {
         let path=autosave_path();
-        if path.is_file() { let project=Project::load(path)?; Ok(Self::new(project)) }
-        else { Err(io::Error::new(io::ErrorKind::NotFound,"Nenhum autosave disponível")) }
+        if path.is_file() {
+            let project=Project::load(&path)?; let mut state=Self::new(project);
+            let mut sidecar=path; sidecar.set_extension("path");
+            if let Ok(saved_path)=fs::read_to_string(sidecar) { let candidate=PathBuf::from(saved_path); if candidate.is_file(){state.project_path=Some(candidate);} }
+            Ok(state)
+        } else { Err(io::Error::new(io::ErrorKind::NotFound,"Nenhum autosave disponível")) }
     }
 }
 
