@@ -473,11 +473,12 @@ mod tests {
         let second_instance = state.project.active_page().unwrap().elements.iter().filter(|element| element.component_id == Some(component_id)).map(|element| element.id).collect::<Vec<_>>();
         assert_eq!(second_instance.len(), 2);
         let second_y = state.project.active_page().unwrap().elements.iter().find(|element| element.id == second_instance[0]).unwrap().style.position_y;
+        let part_id = state.project.pages[1].elements.iter().find(|element| element.id == second_instance[0]).unwrap().component_part_id.unwrap();
         state.select(Some(second_instance[0]));
         state.update_selected(|element| element.content = "Conteúdo sincronizado".into());
         state.sync_linked_components();
-        assert!(state.project.pages[0].elements.iter().filter(|element| element.component_id == Some(component_id)).all(|element| element.content == "Conteúdo sincronizado"));
-        assert!(state.project.pages[1].elements.iter().filter(|element| element.component_id == Some(component_id)).all(|element| element.content == "Conteúdo sincronizado"));
+        assert!(state.project.pages[0].elements.iter().filter(|element| element.component_id == Some(component_id) && element.component_part_id == Some(part_id)).all(|element| element.content == "Conteúdo sincronizado"));
+        assert!(state.project.pages[1].elements.iter().filter(|element| element.component_id == Some(component_id) && element.component_part_id == Some(part_id)).all(|element| element.content == "Conteúdo sincronizado"));
         assert_eq!(state.project.pages[1].elements.iter().find(|element| element.id == second_instance[0]).unwrap().style.position_y, second_y);
     }
     #[test]
