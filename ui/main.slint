@@ -99,7 +99,7 @@ export component MainWindow inherits Window {
     callback update_selected_width(string); callback update_selected_height(string); callback toggle_element_visibility();
     callback update_custom_css(string); callback update_custom_js(string);
     callback delete_selected(); callback duplicate_selected(); callback move_up(); callback move_down();
-    callback run_plugin(int); callback insert_asset(int); callback open_plugin_manager();
+    callback run_plugin(int); callback insert_asset(int); callback open_plugin_manager(); callback open_marketplace();
     callback undo(); callback redo(); callback add_page(); callback delete_page(); callback select_page(int);
     callback toggle_theme(); callback select_theme(string); callback toggle_animations(); callback open_code_editor(); callback new_project(); callback open_project(); callback save_project();
     callback save_project_as(); callback export_site(); callback update_project_name(string);
@@ -147,6 +147,7 @@ export component MainWindow inherits Window {
                 Button { text: "Abrir"; clicked => { root.open_project(); } }
                 Button { text: "Salvar como"; clicked => { root.save_project_as(); } }
                 Button { text: "Salvar"; clicked => { root.save_project(); } }
+                Button { text: "Marketplace"; clicked => { root.open_marketplace(); } }
                 Button { text: "Código"; clicked => { root.open_code_editor(); } }
                 Button { text: "Configurações"; clicked => { root.show_settings = true; } }
                 Button { text: "Exportar ↗"; clicked => { root.export_site(); } background: root.theme_accent; }
@@ -646,6 +647,157 @@ export component PluginManagerWindow inherits Window {
             HorizontalLayout {
                 padding-left: 12px;
                 Text { text: root.plugin_status; color: #ffffff; font-size: 10px; vertical-alignment: center; }
+            }
+        }
+    }
+}
+
+
+export component MarketplaceWindow inherits Window {
+    title: "OpenWeb Editor · Marketplace";
+    width: 920px;
+    height: 760px;
+    min-width: 680px;
+    min-height: 560px;
+    background: #0d121b;
+    in-out property <string> market_status: "Catálogo de descoberta · pacotes locais e comunitários";
+    callback import_plugin();
+    callback open_plugin_manager();
+    VerticalLayout {
+        spacing: 0px;
+        Rectangle {
+            height: 92px;
+            background: #151e2b;
+            HorizontalLayout {
+                padding-left: 26px;
+                padding-right: 26px;
+                spacing: 14px;
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 4px;
+                    Text { text: "OPENWEB / MARKETPLACE"; color: #f4f6fb; font-size: 18px; font-weight: 900; }
+                    Text { text: "Descubra extensões, kits e ferramentas para ampliar seu fluxo."; color: #9aa8ba; font-size: 11px; }
+                }
+                Rectangle { horizontal-stretch: 1; }
+                Button { text: "Meus plugins"; clicked => { root.open_plugin_manager(); } }
+                Button { text: "Importar pacote"; clicked => { root.import_plugin(); } background: #6478f7; }
+            }
+        }
+        Rectangle {
+            height: 46px;
+            background: #101824;
+            HorizontalLayout {
+                padding-left: 26px;
+                spacing: 8px;
+                Text { text: "CATÁLOGO LOCAL"; color: #8290a5; font-size: 10px; font-weight: 800; vertical-alignment: center; }
+                Rectangle { horizontal-stretch: 1; }
+                Text { text: "A instalação valida o manifesto antes de copiar o pacote."; color: #91a0b4; font-size: 10px; vertical-alignment: center; }
+            }
+        }
+        ScrollView {
+            vertical-stretch: 1;
+            VerticalLayout {
+                padding: 22px;
+                spacing: 12px;
+                HorizontalLayout {
+                    spacing: 12px;
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        height: 148px;
+                        background: #182536;
+                        border-radius: 10px;
+                        VerticalLayout {
+                            padding: 16px;
+                            spacing: 8px;
+                            Text { text: "01  /  DESIGN SYSTEMS"; color: #9eb0ff; font-size: 9px; font-weight: 800; }
+                            Text { text: "Tokens, componentes e padrões visuais"; color: #f1f5fb; font-size: 15px; font-weight: 800; }
+                            Text { text: "Kits de interface, escalas tipográficas, paletas, grids e bibliotecas reutilizáveis."; color: #9aa8ba; font-size: 10px; wrap: word-wrap; }
+                        }
+                    }
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        height: 148px;
+                        background: #202331;
+                        border-radius: 10px;
+                        VerticalLayout {
+                            padding: 16px;
+                            spacing: 8px;
+                            Text { text: "02  /  CONTENT"; color: #e5b58c; font-size: 9px; font-weight: 800; }
+                            Text { text: "Blocos e estruturas de conteúdo"; color: #f1f5fb; font-size: 15px; font-weight: 800; }
+                            Text { text: "Hero sections, FAQs, depoimentos, tabelas, pricing, formulários e navegação."; color: #a9aebb; font-size: 10px; wrap: word-wrap; }
+                        }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 12px;
+                    Rectangle {
+                        horizontal-stretch: 1px;
+                        height: 148px;
+                        background: #192b2b;
+                        border-radius: 10px;
+                        VerticalLayout {
+                            padding: 16px;
+                            spacing: 8px;
+                            Text { text: "03  /  WORKFLOW"; color: #86d6bd; font-size: 9px; font-weight: 800; }
+                            Text { text: "Automação e produtividade"; color: #f1f5fb; font-size: 15px; font-weight: 800; }
+                            Text { text: "Ações de editor, atalhos, importadores, validadores e rotinas repetitivas."; color: #9db8b3; font-size: 10px; wrap: word-wrap; }
+                        }
+                    }
+                    Rectangle {
+                        horizontal-stretch: 1px;
+                        height: 148px;
+                        background: #2b2433;
+                        border-radius: 10px;
+                        VerticalLayout {
+                            padding: 16px;
+                            spacing: 8px;
+                            Text { text: "04  /  INTEGRATIONS"; color: #d4a9f0; font-size: 9px; font-weight: 800; }
+                            Text { text: "Integrações e serviços"; color: #f1f5fb; font-size: 15px; font-weight: 800; }
+                            Text { text: "Conectores de conteúdo, analytics, publicação, armazenamento e APIs externas."; color: #b8a9c4; font-size: 10px; wrap: word-wrap; }
+                        }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 12px;
+                    Rectangle {
+                        horizontal-stretch: 1px;
+                        height: 148px;
+                        background: #30271e;
+                        border-radius: 10px;
+                        VerticalLayout {
+                            padding: 16px;
+                            spacing: 8px;
+                            Text { text: "05  /  QUALITY"; color: #edc27d; font-size: 9px; font-weight: 800; }
+                            Text { text: "Qualidade, SEO e acessibilidade"; color: #f1f5fb; font-size: 15px; font-weight: 800; }
+                            Text { text: "Auditorias, verificações semânticas, metadados, performance e boas práticas."; color: #c3b29c; font-size: 10px; wrap: word-wrap; }
+                        }
+                    }
+                    Rectangle {
+                        horizontal-stretch: 1px;
+                        height: 148px;
+                        background: #1e2a36;
+                        border-radius: 10px;
+                        VerticalLayout {
+                            padding: 16px;
+                            spacing: 8px;
+                            Text { text: "06  /  DEVELOPER TOOLS"; color: #8cc8e8; font-size: 9px; font-weight: 800; }
+                            Text { text: "Ferramentas para desenvolvedores"; color: #f1f5fb; font-size: 15px; font-weight: 800; }
+                            Text { text: "Snippets, templates, linters, formatadores e ferramentas de inspeção."; color: #a8b9c6; font-size: 10px; wrap: word-wrap; }
+                        }
+                    }
+                }
+                Rectangle { height: 1px; background: #293548; }
+                Text { text: "COMO INSTALAR"; color: #aab7c8; font-size: 10px; font-weight: 800; }
+                Text { text: "Escolha Importar pacote e selecione uma pasta que contenha plugin.json. O editor valida ID, API, versão mínima, ações e limites do pacote antes da instalação."; color: #91a0b4; font-size: 11px; wrap: word-wrap; }
+                Text { text: "O catálogo remoto, contas de publicadores, avaliações, pagamentos e atualizações automáticas ainda não estão conectados. Esta versão é um hub local de descoberta e importação, não uma loja online."; color: #e4b77c; font-size: 10px; wrap: word-wrap; }
+            }
+        }
+        Rectangle {
+            height: 34px;
+            background: #536dfe;
+            HorizontalLayout {
+                padding-left: 14px;
+                Text { text: root.market_status; color: #ffffff; font-size: 10px; vertical-alignment: center; }
             }
         }
     }
