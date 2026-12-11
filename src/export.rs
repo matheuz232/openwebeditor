@@ -10,7 +10,8 @@ pub fn export_site(project: &Project, destination: impl AsRef<Path>, project_roo
         let target = destination.join(asset);
         if source.is_file() {
             if let Some(parent) = target.parent() { fs::create_dir_all(parent)?; }
-            fs::copy(source, target)?;
+            let same_file=source.canonicalize().ok().zip(target.canonicalize().ok()).map(|(a,b)|a==b).unwrap_or(false);
+            if !same_file { fs::copy(source, target)?; }
         }
     }
     let mut nav = String::new();
