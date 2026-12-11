@@ -113,7 +113,18 @@ fn main() -> Result<(), slint::PlatformError> {
                 let mut state=state.borrow_mut();
                 state.update_selected(|e| ($body)(e,&value));
                 autosave(&state);
-                if let Some(ui)=weak.upgrade(){ui.set_status("Alteração aplicada".into());}
+                if let Some(ui)=weak.upgrade(){
+                    if let Some(e)=state.selected() {
+                        ui.set_selected_font_size(e.style.font_size as i32);
+                        ui.set_selected_margin(e.style.margin as i32);
+                        ui.set_selected_padding(e.style.padding as i32);
+                        ui.set_selected_radius(e.style.border_radius as i32);
+                        ui.set_selected_width(e.style.width.clone().into());
+                        ui.set_selected_height(e.style.height.clone().into());
+                        ui.set_selected_align(e.style.text_align.clone().into());
+                    }
+                    ui.set_status("Alteração aplicada".into());
+                }
             });
         }};
     }
@@ -172,7 +183,7 @@ fn main() -> Result<(), slint::PlatformError> {
         let weak=ui.as_weak(); let state=state.clone();
         ui.on_add_page(move || {
             let mut state=state.borrow_mut(); let next=state.project.pages.len()+1;
-            state.project.add_page(&format!("Página {}",next)); state.dirty=true; autosave(&state);
+            state.add_page(&format!("Página {}",next)); autosave(&state);
             if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
         });
     }
@@ -180,11 +191,7 @@ fn main() -> Result<(), slint::PlatformError> {
         let weak=ui.as_weak(); let state=state.clone();
         ui.on_delete_page(move || {
             let mut state=state.borrow_mut();
-            if state.project.pages.len()>1 {
-                let index=state.project.active_page; state.project.pages.remove(index);
-                state.project.active_page=index.min(state.project.pages.len()-1);
-                state.selected_element=None; state.dirty=true; autosave(&state);
-            }
+            if state.project.pages.len()>1 { state.remove_active_page(); autosave(&state); }
             if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
         });
     }
