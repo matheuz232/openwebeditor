@@ -82,12 +82,6 @@ OpenWeb Editor é um aplicativo desktop multiplataforma para criar páginas web 
 - Editar e salvar HTML, CSS, JavaScript, TypeScript, JSON, Markdown, Rust e outros formatos de texto.
 - Limite de 500 arquivos e profundidade de cinco níveis no explorador; pastas de dependências e build são ignoradas.
 - O Code Studio inicial é um editor de texto integrado: realce sintático, autocomplete, LSP, terminal, depurador, Git visual e extensões ainda são etapas futuras.
-- Pré-visualização Desktop, Tablet e Mobile.
-- Campos para CSS e JavaScript personalizados.
-- Exportação de múltiplas páginas em HTML, CSS e JavaScript responsivos.
-- Cópia dos assets do projeto para a pasta exportada.
-- Sanitização básica de links, atributos e valores CSS gerados.
-
 ### Extensões
 - Sistema de plugins locais declarativos via plugin.json, com metadados e compatibilidade de API.
 - Gerenciador nativo de plugins com inventário, diagnósticos, instalação de uma pasta local e recarga do catálogo.
@@ -181,6 +175,7 @@ As mudanças recentes do Command Menu e dos painéis foram adicionadas ao códig
 - Controles responsivos independentes por breakpoint (Desktop, Tablet e Mobile).
 - Code Studio avançado com realce sintático, abas, busca, autocomplete e integração de ferramentas.
 - Atalhos de teclado, preferências globais e acessibilidade.
+- Revisão contínua de segurança, integridade dos arquivos de projeto, recuperação e compatibilidade entre versões.
 - Pré-visualização dos filtros e shaders em tempo real no canvas; nesta etapa os novos efeitos são configurados no inspetor e aplicados na exportação HTML/CSS.
 - Renderizador WebGL/GLSL e editor visual de pipelines SVG para efeitos avançados.
 - Ajuste final das paletas a partir das imagens de referência e validação visual.
@@ -188,4 +183,4 @@ As mudanças recentes do Command Menu e dos painéis foram adicionadas ao códig
 
 ## Licença
 
-A licença ainda será definida pelos mantenedores.
+O projeto ainda não contém um arquivo `LICENSE`. A intenção é desenvolver o OpenWeb Editor como software livre, mas os termos legais de uso, modificação e redistribuição precisam ser definidos pelos mantenedores antes de anunciar uma licença específica. Não presuma permissões de reutilização enquanto essa decisão não estiver publicada.
