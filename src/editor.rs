@@ -105,7 +105,8 @@ impl EditorState {
     pub fn autosave(&self) -> io::Result<()> {
         let path=autosave_path(); self.project.save(&path)?;
         let mut sidecar=path.clone(); sidecar.set_extension("path");
-        if let Some(project_path)=&self.project_path { fs::write(sidecar,project_path.to_string_lossy().as_bytes())?; }
+        if let Some(project_path)=&self.project_path { fs::write(&sidecar,project_path.to_string_lossy().as_bytes())?; }
+        else { let _=fs::remove_file(&sidecar); }
         Ok(())
     }
     pub fn restore_autosave() -> io::Result<Self> {
@@ -164,7 +165,7 @@ fn backup_existing(path:&PathBuf)->io::Result<()> {
     let backup_dir=parent.join("backups");fs::create_dir_all(&backup_dir)?;
     let filename=path.file_stem().and_then(|s|s.to_str()).unwrap_or("project");
     let extension=path.extension().and_then(|s|s.to_str()).unwrap_or("owe");
-    let stamp=SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs();
+    let stamp=SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_nanos();
     fs::copy(path,backup_dir.join(format!("{filename}-{stamp}.{extension}")))?;
     Ok(())
 }
