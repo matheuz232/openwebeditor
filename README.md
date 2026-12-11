@@ -152,8 +152,11 @@ themes/     Tokens dos temas
 plugins/    Pacotes de extensões locais
 \`\`\`
 
-## Documentação
+## Documentação e governança
 
+- Como contribuir: CONTRIBUTING.md
+- Política de segurança e reporte responsável: SECURITY.md
+- Modelos para relatar bugs e sugerir melhorias: .github/ISSUE_TEMPLATE/
 - Removedor de fundo com IA local baseado em BiRefNet, com variantes Geral/Retrato/Lite, refinamento de bordas, restauração não destrutiva e pincéis manuais para editar a máscara: BACKGROUND_REMOVAL.md
 - Catálogo de filtros, shaders, efeitos de camada e ferramentas vetoriais: VISUAL_EFFECTS_CATALOG.md
 - Sistema de design: DESIGN_SYSTEM.md
