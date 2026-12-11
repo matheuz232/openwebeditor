@@ -1,114 +1,226 @@
+mod editor;
 mod export;
 mod project;
 
+use editor::EditorState;
 use project::{Element, ElementKind, Project};
 use slint::{Model, ModelRc, SharedString, VecModel};
-use std::{cell::RefCell, rc::Rc};
+use std::{cell::RefCell, rc::Rc, path::PathBuf};
 
 slint::include_modules!();
 
-fn refresh_elements(ui: &MainWindow, project: &Project) {
-    let labels: Vec<SharedString> = project
-        .elements
-        .iter()
-        .map(|element| element.label().into())
-        .collect();
-    ui.set_elements(ModelRc::new(VecModel::from(labels)));
-    ui.set_status(format!("{} elemento(s) no projeto", project.elements.len()).into());
+fn refresh_ui(ui: &MainWindow, state: &EditorState) {
+    let elements: Vec<SharedString> = state.project.active_page()
+        .map(|p| p.elements.iter().map(|e| e.label().into()).collect()).unwrap_or_default();
+    ui.set_elements(ModelRc::new(VecModel::from(elements)));
+    let pages: Vec<SharedString> = state.project.pages.iter().map(|p| p.name.clone().into()).collect();
+    ui.set_pages(ModelRc::new(VecModel::from(pages)));
+    ui.set_active_page(state.project.active_page as i32);
+    ui.set_project_name(state.project.name.clone().into());
+    ui.set_theme_dark(state.project.theme != "daylight");
+    if let Some(e) = state.selected() {
+        let index = state.project.active_page().and_then(|p| p.elements.iter().position(|x| x.id == e.id)).unwrap_or(0);
+        ui.set_selected_element_index(index as i32);
+        ui.set_selected_text(e.content.clone().into());
+        ui.set_selected_href(e.href.clone().into());
+        ui.set_selected_color(e.style.color.clone().into());
+        ui.set_selected_background(e.style.background.clone().into());
+        ui.set_selected_font_size(e.style.font_size as i32);
+        ui.set_selected_align(e.style.text_align.clone().into());
+        ui.set_selected_name(e.name.clone().into());
+        ui.set_selected_kind(e.kind.label().into());
+    } else {
+        ui.set_selected_element_index(-1);
+        ui.set_selected_text("".into()); ui.set_selected_href("".into());
+        ui.set_selected_color("#202b3a".into()); ui.set_selected_background("transparent".into());
+        ui.set_selected_font_size(16); ui.set_selected_align("left".into());
+        ui.set_selected_name("".into()); ui.set_selected_kind("Nenhum elemento selecionado".into());
+    }
+    let page_name = state.project.active_page().map(|p| p.name.as_str()).unwrap_or("Sem página");
+    ui.set_status(format!("{}  •  {} elemento(s)  •  {}",
+        if state.dirty { "Alterações não salvas" } else { "Tudo salvo" },
+        state.project.active_page().map(|p| p.elements.len()).unwrap_or(0), page_name).into());
 }
+fn autosave(state: &EditorState) { if let Err(error) = state.autosave() { eprintln!("Autosave: {error}"); } }
 
 fn main() -> Result<(), slint::PlatformError> {
     let ui = MainWindow::new()?;
-    let project = Rc::new(RefCell::new(Project::default()));
+    let state = Rc::new(RefCell::new(EditorState::new(Project::default())));
+
+    macro_rules! add_element_callback {
+        ($callback:ident, $kind:expr) => {{
+            let weak = ui.as_weak(); let state = state.clone();
+            ui.$callback(move || {
+                let mut state = state.borrow_mut();
+                state.add_element(Element::new($kind)); autosave(&state);
+                if let Some(ui) = weak.upgrade() { refresh_ui(&ui, &state); }
+            });
+        }};
+    }
+    add_element_callback!(on_add_heading, ElementKind::Heading);
+    add_element_callback!(on_add_paragraph, ElementKind::Paragraph);
+    add_element_callback!(on_add_button, ElementKind::Button);
+    add_element_callback!(on_add_section, ElementKind::Section);
+    add_element_callback!(on_add_link, ElementKind::Link);
+    add_element_callback!(on_add_divider, ElementKind::Divider);
+    add_element_callback!(on_add_spacer, ElementKind::Spacer);
+    add_element_callback!(on_add_list, ElementKind::List);
+    add_element_callback!(on_add_container, ElementKind::Container);
 
     {
-        let ui_weak = ui.as_weak();
-        let project = project.clone();
-        ui.on_add_heading(move || {
-            project.borrow_mut().elements.push(Element::new(
-                ElementKind::Heading,
-                "Meu título",
-                "Crie algo incrível",
-            ));
-            if let Some(ui) = ui_weak.upgrade() {
-                refresh_elements(&ui, &project.borrow());
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_add_image(move || {
+            if let Some(path)=rfd::FileDialog::new().add_filter("Imagens",&["png","jpg","jpeg","gif","webp","svg"]).pick_file() {
+                let mut state=state.borrow_mut();
+                let project_path=state.project_path.clone();
+                match state.project.import_asset(&path,project_path.as_deref()) {
+                    Ok(relative) => {
+                        let mut element=Element::new(ElementKind::Image);
+                        element.asset_path=relative;
+                        element.content=path.file_stem().and_then(|s|s.to_str()).unwrap_or("Imagem").to_string();
+                        state.add_element(element); autosave(&state);
+                    },
+                    Err(error)=>eprintln!("Importação de imagem: {error}"),
+                }
+                if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
             }
         });
     }
-
     {
-        let ui_weak = ui.as_weak();
-        let project = project.clone();
-        ui.on_add_paragraph(move || {
-            project.borrow_mut().elements.push(Element::new(
-                ElementKind::Paragraph,
-                "Meu parágrafo",
-                "Clique para editar este texto.",
-            ));
-            if let Some(ui) = ui_weak.upgrade() {
-                refresh_elements(&ui, &project.borrow());
-            }
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_select_element(move |index| {
+            let mut state=state.borrow_mut();
+            let id=state.project.active_page().and_then(|p|p.elements.get(index as usize)).map(|e|e.id);
+            state.select(id);
+            if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
         });
     }
 
-    {
-        let ui_weak = ui.as_weak();
-        let project = project.clone();
-        ui.on_add_button(move || {
-            project.borrow_mut().elements.push(Element::new(
-                ElementKind::Button,
-                "Botão",
-                "Saiba mais",
-            ));
-            if let Some(ui) = ui_weak.upgrade() {
-                refresh_elements(&ui, &project.borrow());
-            }
-        });
+    macro_rules! update_selected {
+        ($callback:ident, $body:expr) => {{
+            let weak=ui.as_weak(); let state=state.clone();
+            ui.$callback(move |value| {
+                let mut state=state.borrow_mut();
+                state.update_selected(|e| ($body)(e,&value));
+                autosave(&state);
+                if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
+            });
+        }};
     }
+    update_selected!(on_update_selected_text, |e: &mut Element, v: &SharedString| e.content=v.to_string());
+    update_selected!(on_update_selected_href, |e: &mut Element, v: &SharedString| e.href=v.to_string());
+    update_selected!(on_update_selected_color, |e: &mut Element, v: &SharedString| e.style.color=v.to_string());
+    update_selected!(on_update_selected_background, |e: &mut Element, v: &SharedString| e.style.background=v.to_string());
+    update_selected!(on_update_selected_font_size, |e: &mut Element, v: &i32| e.style.font_size=(*v).clamp(8,120) as u16);
+    update_selected!(on_update_selected_align, |e: &mut Element, v: &SharedString| {
+        e.style.text_align=match v.as_str(){"center"|"right"|"justify"=>v.to_string(),_=>"left".into()};
+    });
+
+    macro_rules! state_action {
+        ($callback:ident, $action:expr) => {{
+            let weak=ui.as_weak(); let state=state.clone();
+            ui.$callback(move || {
+                let mut state=state.borrow_mut(); ($action)(&mut state); autosave(&state);
+                if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
+            });
+        }};
+    }
+    state_action!(on_delete_selected, |s: &mut EditorState| s.delete_selected());
+    state_action!(on_duplicate_selected, |s: &mut EditorState| s.duplicate_selected());
+    state_action!(on_move_up, |s: &mut EditorState| s.move_selected(-1));
+    state_action!(on_move_down, |s: &mut EditorState| s.move_selected(1));
+    state_action!(on_undo, |s: &mut EditorState| { s.undo(); });
+    state_action!(on_redo, |s: &mut EditorState| { s.redo(); });
 
     {
-        let ui_weak = ui.as_weak();
-        let project = project.clone();
-        ui.on_add_section(move || {
-            project.borrow_mut().elements.push(Element::new(
-                ElementKind::Section,
-                "Seção",
-                "Nova seção",
-            ));
-            if let Some(ui) = ui_weak.upgrade() {
-                refresh_elements(&ui, &project.borrow());
-            }
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_add_page(move || {
+            let mut state=state.borrow_mut(); let next=state.project.pages.len()+1;
+            state.project.add_page(&format!("Página {}",next)); state.dirty=true; autosave(&state);
+            if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
         });
     }
-
     {
-        let ui_weak = ui.as_weak();
-        let project = project.clone();
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_delete_page(move || {
+            let mut state=state.borrow_mut();
+            if state.project.pages.len()>1 {
+                let index=state.project.active_page; state.project.pages.remove(index);
+                state.project.active_page=index.min(state.project.pages.len()-1);
+                state.selected_element=None; state.dirty=true; autosave(&state);
+            }
+            if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
+        });
+    }
+    {
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_select_page(move |index| {
+            let mut state=state.borrow_mut(); state.select_page(index as usize);
+            if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
+        });
+    }
+    {
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_toggle_theme(move || {
+            let mut state=state.borrow_mut();
+            state.project.theme=if state.project.theme=="midnight"{"daylight".into()}else{"midnight".into()};
+            state.dirty=true; autosave(&state);
+            if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
+        });
+    }
+    {
+        let weak=ui.as_weak(); let state=state.clone();
         ui.on_save_project(move || {
-            let result = project.borrow().save("openwebeditor-project.json");
-            if let Some(ui) = ui_weak.upgrade() {
-                ui.set_status(match result {
-                    Ok(()) => "Projeto salvo em openwebeditor-project.json".into(),
-                    Err(error) => format!("Erro ao salvar: {error}").into(),
-                });
-            }
+            let mut state=state.borrow_mut();
+            let result=if state.project_path.is_some(){state.save()}
+                else if let Some(path)=rfd::FileDialog::new().add_filter("Projeto OpenWeb",&["owe"]).set_file_name("meu-site.owe").save_file(){state.save_as(path)}
+                else{return;};
+            let message=match result{Ok(())=>"Projeto salvo com sucesso".to_string(),Err(e)=>format!("Erro ao salvar: {e}")};
+            if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);ui.set_status(message.into());}
         });
     }
-
     {
-        let ui_weak = ui.as_weak();
-        let project = project.clone();
-        ui.on_export_site(move || {
-            let result = export::export_site(&project.borrow(), "site-export");
-            if let Some(ui) = ui_weak.upgrade() {
-                ui.set_status(match result {
-                    Ok(()) => "Site exportado para a pasta site-export".into(),
-                    Err(error) => format!("Erro na exportação: {error}").into(),
-                });
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_save_project_as(move || {
+            if let Some(path)=rfd::FileDialog::new().add_filter("Projeto OpenWeb",&["owe"]).set_file_name("meu-site.owe").save_file(){
+                let mut state=state.borrow_mut(); let result=state.save_as(path);
+                if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);ui.set_status(match result{Ok(())=>"Projeto salvo em novo local".into(),Err(e)=>format!("Erro: {e}").into()});}
             }
         });
     }
-
-    refresh_elements(&ui, &project.borrow());
+    {
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_open_project(move || {
+            if let Some(path)=rfd::FileDialog::new().add_filter("Projeto OpenWeb",&["owe","json"]).pick_file(){
+                let mut state=state.borrow_mut(); let result=state.open(path);
+                if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);if let Err(e)=result{ui.set_status(format!("Não foi possível abrir: {e}").into());}}
+            }
+        });
+    }
+    {
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_new_project(move || {
+            let mut state=state.borrow_mut(); state.project=Project::default(); state.project_path=None;
+            state.selected_element=None;state.undo.clear();state.redo.clear();state.dirty=false;autosave(&state);
+            if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
+        });
+    }
+    {
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_update_project_name(move |value| {
+            let mut state=state.borrow_mut();state.project.name=value.to_string();state.dirty=true;autosave(&state);
+            if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
+        });
+    }
+    {
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_export_site(move || {
+            if let Some(path)=rfd::FileDialog::new().set_directory(".").pick_folder(){
+                let state=state.borrow();let result=export::export_site(&state.project,path);
+                if let Some(ui)=weak.upgrade(){ui.set_status(match result{Ok(())=>"Site exportado com HTML, CSS e JavaScript".into(),Err(e)=>format!("Erro na exportação: {e}").into()});}
+            }
+        });
+    }
+    refresh_ui(&ui,&state.borrow());
     ui.run()
 }
