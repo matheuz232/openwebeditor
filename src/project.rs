@@ -66,7 +66,7 @@ impl Page { pub fn new(name:&str)->Self { Self{id:next_id(),name:name.into(),slu
 #[serde(default)]
 pub struct Project {
     pub schema_version:u32, pub name:String, pub pages:Vec<Page>, pub active_page:usize,
-    pub assets:Vec<String>, pub theme:String, pub custom_css:String, pub custom_js:String,
+    pub assets:Vec<String>, pub theme:String, pub animations_enabled:bool, pub custom_css:String, pub custom_js:String,
 }
 impl Default for Project {
     fn default()->Self {
@@ -74,7 +74,7 @@ impl Default for Project {
         let mut title=Element::new(ElementKind::Heading);title.content="Seu próximo grande projeto começa aqui.".into();title.style.font_size=40;home.elements.push(title);
         let mut intro=Element::new(ElementKind::Paragraph);intro.content="Crie uma experiência incrível para seus visitantes com um site moderno e responsivo.".into();intro.style.font_size=18;intro.style.color="#667085".into();home.elements.push(intro);
         let mut button=Element::new(ElementKind::Button);button.content="Começar agora".into();button.href="#contato".into();home.elements.push(button);
-        Self{schema_version:2,name:"Meu primeiro site".into(),pages:vec![home],active_page:0,assets:Vec::new(),theme:"midnight".into(),custom_css:String::new(),custom_js:String::new()}
+        Self{schema_version:2,name:"Meu primeiro site".into(),pages:vec![home],active_page:0,assets:Vec::new(),theme:"midnight".into(),animations_enabled:true,custom_css:String::new(),custom_js:String::new()}
     }
 }
 impl Project {
