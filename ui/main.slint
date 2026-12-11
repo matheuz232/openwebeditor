@@ -99,7 +99,7 @@ export component MainWindow inherits Window {
     callback update_selected_width(string); callback update_selected_height(string); callback toggle_element_visibility();
     callback update_custom_css(string); callback update_custom_js(string);
     callback delete_selected(); callback duplicate_selected(); callback move_up(); callback move_down();
-    callback run_plugin(int); callback insert_asset(int);
+    callback run_plugin(int); callback insert_asset(int); callback open_plugin_manager();
     callback undo(); callback redo(); callback add_page(); callback delete_page(); callback select_page(int);
     callback toggle_theme(); callback select_theme(string); callback toggle_animations(); callback open_code_editor(); callback new_project(); callback open_project(); callback save_project();
     callback save_project_as(); callback export_site(); callback update_project_name(string);
@@ -185,6 +185,7 @@ export component MainWindow inherits Window {
                     TextInput { text <=> root.active_page_name; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_page_name(self.text); } }
                     Rectangle { height: 1px; background: root.theme_dark ? #273243 : #e1e7ef; }
                     Text { text: "EXTENSÕES"; color: #8290a5; font-size: 9px; font-weight: 800; }
+                    Button { text: "Gerenciar plugins  ↗"; clicked => { root.open_plugin_manager(); } }
                     ScrollView {
                         height: 50px;
                         for plugin[index] in root.plugins: Button {
@@ -559,6 +560,92 @@ export component CodeEditorWindow inherits Window {
                 Rectangle { horizontal-stretch: 1; }
                 Text { text: "OPENWEB EDITOR · CODE STUDIO"; color: #ffffff; font-size: 8px; vertical-alignment: center; }
                 Rectangle { width: 10px; }
+            }
+        }
+    }
+}
+
+
+export component PluginManagerWindow inherits Window {
+    title: "OpenWeb Editor · Gerenciador de plugins";
+    width: 760px;
+    height: 680px;
+    min-width: 560px;
+    min-height: 480px;
+    background: #111722;
+    in-out property <[string]> installed_plugins: [];
+    in-out property <[string]> plugin_diagnostics: [];
+    in-out property <string> plugin_summary: "Carregando catálogo...";
+    in-out property <string> plugin_status: "Pronto";
+    callback install_plugin();
+    callback reload_plugins();
+    VerticalLayout {
+        spacing: 0px;
+        Rectangle {
+            height: 72px;
+            background: #171f2c;
+            HorizontalLayout {
+                padding-left: 22px;
+                padding-right: 22px;
+                spacing: 12px;
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 3px;
+                    Text { text: "PLUGIN MANAGER"; color: #f4f6fb; font-size: 15px; font-weight: 800; }
+                    Text { text: root.plugin_summary; color: #94a3b8; font-size: 10px; }
+                }
+                Rectangle { horizontal-stretch: 1; }
+                Button { text: "Recarregar"; clicked => { root.reload_plugins(); } }
+                Button { text: "Instalar pasta"; clicked => { root.install_plugin(); } }
+            }
+        }
+        Rectangle {
+            background: #111722;
+            vertical-stretch: 1;
+            HorizontalLayout {
+                padding: 18px;
+                spacing: 14px;
+                Rectangle {
+                    width: 1px;
+                    background: #283447;
+                }
+                VerticalLayout {
+                    spacing: 8px;
+                    Text { text: "EXTENSÕES INSTALADAS"; color: #94a3b8; font-size: 10px; font-weight: 800; }
+                    ScrollView {
+                        vertical-stretch: 1;
+                        VerticalLayout {
+                            spacing: 6px;
+                            for plugin in root.installed_plugins: Rectangle {
+                                height: 44px;
+                                background: #1a2534;
+                                border-radius: 6px;
+                                Text { text: plugin; color: #e2e8f0; font-size: 11px; vertical-alignment: center; x: 12px; }
+                            }
+                        }
+                    }
+                    Text { text: "DIAGNÓSTICOS"; color: #94a3b8; font-size: 10px; font-weight: 800; }
+                    ScrollView {
+                        height: 130px;
+                        VerticalLayout {
+                            spacing: 4px;
+                            for issue in root.plugin_diagnostics: Text {
+                                text: issue;
+                                color: #f0b879;
+                                font-size: 10px;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Rectangle {
+            height: 32px;
+            background: #536dfe;
+            HorizontalLayout {
+                padding-left: 12px;
+                Text { text: root.plugin_status; color: #ffffff; font-size: 10px; vertical-alignment: center; }
             }
         }
     }
