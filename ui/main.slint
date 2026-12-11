@@ -85,7 +85,6 @@ export component MainWindow inherits Window {
                     text: "Exportar site  ↗";
                     clicked => { root.export_site(); }
                     background: #536dfe;
-                    foreground: #ffffff;
                 }
             }
         }
@@ -161,8 +160,8 @@ export component MainWindow inherits Window {
                     Rectangle {
                         background: #182231;
                         border-radius: 9px;
-                        padding: 11px;
                         VerticalLayout {
+                            padding: 11px;
                             spacing: 5px;
                             Text { text: "DICA RÁPIDA"; color: #9eafff; font-size: 8px; font-weight: 800; }
                             Text {
@@ -339,8 +338,8 @@ export component MainWindow inherits Window {
                     Rectangle {
                         background: #182231;
                         border-radius: 8px;
-                        padding: 11px;
                         VerticalLayout {
+                            padding: 11px;
                             spacing: 5px;
                             Text { text: "SELEÇÃO"; color: #728198; font-size: 8px; font-weight: 800; }
                             Text { text: "Nenhum elemento"; color: #dce3ed; font-size: 12px; font-weight: 700; }
