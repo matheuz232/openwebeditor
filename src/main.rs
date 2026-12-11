@@ -24,8 +24,20 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
     let mut element_selected: Vec<bool> = Vec::new();
     if let Some(page) = state.project.active_page() {
         for (index, element) in page.elements.iter().enumerate() {
-            let label = if element.parent_id.is_some() { format!("↳ {}", element.label()) } else { element.label() };
-            if query.is_empty() || label.to_lowercase().contains(&query) {
+            let preview = element.content.lines().next().unwrap_or("").trim();
+            let label = if element.name.trim().is_empty() {
+                element.label()
+            } else if preview.is_empty() || preview == element.name {
+                element.name.clone()
+            } else {
+                format!("{} · {}", element.name, preview.chars().take(32).collect::<String>())
+            };
+            let label = if element.parent_id.is_some() { format!("↳ {label}") } else { label };
+            let matches_query = query.is_empty()
+                || label.to_lowercase().contains(&query)
+                || element.name.to_lowercase().contains(&query)
+                || element.content.to_lowercase().contains(&query);
+            if matches_query {
                 elements.push(label.into());
                 element_indices.push(index as i32);
                 element_visibility.push(element.visible);
