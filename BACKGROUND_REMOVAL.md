@@ -49,7 +49,7 @@ RMBG 3.0 é um modelo mais recente e a Bria publica um benchmark próprio em que
 
 ## Limitações conhecidas
 
-- A inferência roda no processo de interface nesta primeira integração; imagens grandes e o primeiro download podem deixar a janela ocupada até a operação terminar.
+- A inferência roda em uma thread de trabalho separada; a interface permanece responsiva durante o processamento. O botão fica bloqueado até a conclusão para evitar operações duplicadas.
 - O modelo escolhido influencia o resultado. Nenhum removedor é perfeito em todo tipo de imagem.
 - O alpha matting aumenta o tempo de processamento e pode falhar em imagens com foreground/background muito ambíguos.
 - A seleção por clique/caixa (SAM), pincel de restaurar/apagar, preview de máscara e ajuste manual de bordas ainda não fazem parte desta etapa.
@@ -57,7 +57,7 @@ RMBG 3.0 é um modelo mais recente e a Bria publica um benchmark próprio em que
 
 ## Próximas melhorias
 
-- Execução assíncrona sem bloquear a interface.
+- Execução assíncrona sem bloquear a interface. (Implementado.)
 - Pincéis de restaurar/apagar, expandir/contrair máscara, feather e suavização.
 - Comparação antes/depois em fundo quadriculado.
 - Seleção de múltiplos objetos e modelos especializados para anime, roupas e transparências.
