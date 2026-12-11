@@ -158,6 +158,7 @@ plugins/    Pacotes de extensões locais
 
 ## Documentação
 
+- Catálogo de filtros, shaders, efeitos de camada e ferramentas vetoriais: VISUAL_EFFECTS_CATALOG.md
 - Sistema de design: DESIGN_SYSTEM.md
 - Formato dos plugins: plugins/README.md
 - Schema JSON dos plugins: plugins/plugin.schema.json
