@@ -829,7 +829,7 @@ fn main() -> Result<(), slint::PlatformError> {
         let weak = ui.as_weak();
         let state = state.clone();
         let background_timer = Rc::new(RefCell::new(slint::Timer::default()));
-        ui.on_remove_background(move |model: SharedString| {
+        ui.on_remove_background(move |model: SharedString, expand: SharedString, feather: SharedString| {
             let (source, selected_id) = {
                 let state = state.borrow();
                 let selected = state.selected();
@@ -856,6 +856,8 @@ fn main() -> Result<(), slint::PlatformError> {
                 std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
                     .map(|duration| duration.as_nanos()).unwrap_or(0)
             ));
+            let mask_expand = expand.parse::<i32>().unwrap_or(0).clamp(-40, 40);
+            let mask_feather = feather.parse::<i32>().unwrap_or(0).clamp(0, 20);
             let model_id = match model.as_str() {
                 "Retrato • cabelo" => "birefnet-portrait",
                 "Lite • rápido" => "birefnet-general-lite",
@@ -875,7 +877,7 @@ fn main() -> Result<(), slint::PlatformError> {
             let worker_output = output.clone();
             let worker_model = model_id.to_string();
             std::thread::spawn(move || {
-                let result = run_background_removal(&worker_source, &worker_output, &worker_model, true);
+                let result = run_background_removal(&worker_source, &worker_output, &worker_model, true, mask_expand, mask_feather);
                 if let Ok(mut slot) = worker_result.lock() {
                     *slot = Some(result);
                 }
