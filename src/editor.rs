@@ -6,20 +6,17 @@ pub struct EditorState {
     pub project: Project,
     pub selected_element: Option<u64>,
     pub project_path: Option<PathBuf>,
-    undo: Vec<Project>,
-    redo: Vec<Project>,
+    pub undo: Vec<Project>,
+    pub redo: Vec<Project>,
     pub dirty: bool,
 }
 
 impl EditorState {
-    pub fn new(project: Project) -> Self {
-        Self { project, ..Self::default() }
-    }
+    pub fn new(project: Project) -> Self { Self { project, ..Self::default() } }
     fn checkpoint(&mut self) {
         self.undo.push(self.project.clone());
         if self.undo.len() > 100 { self.undo.remove(0); }
-        self.redo.clear();
-        self.dirty = true;
+        self.redo.clear(); self.dirty = true;
     }
     pub fn undo(&mut self) -> bool {
         if let Some(previous) = self.undo.pop() {
@@ -47,6 +44,7 @@ impl EditorState {
     }
     pub fn select(&mut self, id: Option<u64>) { self.selected_element = id; }
     pub fn update_selected(&mut self, edit: impl FnOnce(&mut Element)) {
+        if self.selected().is_none() { return; }
         self.checkpoint();
         if let Some(element) = self.selected_mut() { edit(element); }
     }
@@ -77,21 +75,29 @@ impl EditorState {
         if from == to { return; }
         self.checkpoint();
         if let Some(page) = self.project.active_page_mut() {
-            let element = page.elements.remove(from);
-            page.elements.insert(to, element);
+            let element = page.elements.remove(from); page.elements.insert(to, element);
         }
+    }
+    pub fn select_page(&mut self, index: usize) {
+        if index < self.project.pages.len() { self.project.active_page = index; self.selected_element = None; }
     }
     pub fn save(&mut self) -> io::Result<()> {
         let path = self.project_path.clone().unwrap_or_else(|| PathBuf::from("openwebeditor-project.owe"));
-        self.project.save(&path)?;
-        self.project_path = Some(path); self.dirty = false; Ok(())
+        self.project.save(&path)?; self.project_path = Some(path); self.dirty = false; Ok(())
     }
     pub fn save_as(&mut self, path: PathBuf) -> io::Result<()> {
         self.project.save(&path)?; self.project_path = Some(path); self.dirty = false; Ok(())
     }
     pub fn open(&mut self, path: PathBuf) -> io::Result<()> {
         let loaded = Project::load(&path)?;
-        self.project = loaded; self.project_path = Some(path);
-        self.selected_element = None; self.undo.clear(); self.redo.clear(); self.dirty = false; Ok(())
+        self.project = loaded; self.project_path = Some(path); self.selected_element = None;
+        self.undo.clear(); self.redo.clear(); self.dirty = false; Ok(())
+    }
+    pub fn autosave(&self) -> io::Result<()> {
+        let base = if let Some(path) = std::env::var_os("APPDATA") { PathBuf::from(path) }
+            else if let Some(path) = std::env::var_os("HOME") { PathBuf::from(path).join(".local").join("share") }
+            else { std::env::temp_dir() };
+        let path = base.join("OpenWebEditor").join("autosave.owe");
+        self.project.save(path)
     }
 }
