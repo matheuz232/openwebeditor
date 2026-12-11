@@ -160,7 +160,7 @@ plugins/    Pacotes de extensões locais
 
 ## Documentação
 
-- Removedor de fundo com IA local baseado em BiRefNet, com variantes Geral/Retrato/Lite, refinamento de bordas e restauração não destrutiva da imagem original: BACKGROUND_REMOVAL.md
+- Removedor de fundo com IA local baseado em BiRefNet, com variantes Geral/Retrato/Lite, refinamento de bordas, restauração não destrutiva e pincéis manuais para editar a máscara: BACKGROUND_REMOVAL.md
 - Catálogo de filtros, shaders, efeitos de camada e ferramentas vetoriais: VISUAL_EFFECTS_CATALOG.md
 - Sistema de design: DESIGN_SYSTEM.md
 - Formato dos plugins: plugins/README.md
