@@ -128,6 +128,10 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
         ui.set_selected_flex_direction(e.style.flex_direction.clone().into());
         ui.set_selected_layout_gap(e.style.layout_gap as i32);
         ui.set_selected_grid_columns(e.style.grid_columns as i32);
+        ui.set_selected_filter_css(e.style.filter_css.clone().into());
+        ui.set_selected_blend_mode(e.style.blend_mode.clone().into());
+        ui.set_selected_box_shadow(e.style.box_shadow.clone().into());
+        ui.set_selected_text_shadow(e.style.text_shadow.clone().into());
         ui.set_selected_visible(e.visible);
         ui.set_selected_name(e.name.clone().into());
         ui.set_selected_kind(e.kind.label().into());
@@ -136,6 +140,8 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
         ui.set_selected_italic(e.style.font_italic);
     } else {
         ui.set_selected_element_index(-1);
+        ui.set_selected_filter_css("".into()); ui.set_selected_blend_mode("normal".into());
+        ui.set_selected_box_shadow("".into()); ui.set_selected_text_shadow("".into());
         ui.set_selected_text("".into()); ui.set_selected_href("".into());
         ui.set_selected_color("#202b3a".into()); ui.set_selected_background("transparent".into());
         ui.set_selected_font_size(16); ui.set_selected_align("left".into());
@@ -972,6 +978,10 @@ fn main() -> Result<(), slint::PlatformError> {
     update_selected!(on_update_selected_margin, |e: &mut Element, v: &i32| e.style.margin=(*v).clamp(0,200) as u16);
     update_selected!(on_update_selected_padding, |e: &mut Element, v: &i32| e.style.padding=(*v).clamp(0,200) as u16);
     update_selected!(on_update_selected_radius, |e: &mut Element, v: &i32| e.style.border_radius=(*v).clamp(0,100) as u16);
+    update_selected!(on_update_selected_filter, |e: &mut Element, v: &SharedString| e.style.filter_css=v.to_string());
+    update_selected!(on_update_selected_blend_mode, |e: &mut Element, v: &SharedString| e.style.blend_mode=v.to_string());
+    update_selected!(on_update_selected_box_shadow, |e: &mut Element, v: &SharedString| e.style.box_shadow=v.to_string());
+    update_selected!(on_update_selected_text_shadow, |e: &mut Element, v: &SharedString| e.style.text_shadow=v.to_string());
     update_selected!(on_update_selected_width, |e: &mut Element, v: &SharedString| e.style.width=v.to_string());
     update_selected!(on_update_selected_height, |e: &mut Element, v: &SharedString| e.style.height=v.to_string());
     update_selected!(on_update_selected_x, |e: &mut Element, v: &i32| e.style.position_x=(*v).clamp(-4000,4000));
