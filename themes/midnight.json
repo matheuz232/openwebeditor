@@ -1,0 +1,21 @@
+{
+  "name": "OpenWeb Midnight",
+  "appearance": "dark",
+  "colors": {
+    "background": "#0B0E14",
+    "surface": "#111722",
+    "surface-elevated": "#182231",
+    "surface-hover": "#202C3D",
+    "border": "#273243",
+    "text-primary": "#F4F6FB",
+    "text-secondary": "#AEB9CA",
+    "text-muted": "#728198",
+    "accent": "#536DFE",
+    "accent-hover": "#6F83FF",
+    "success": "#59C58B",
+    "warning": "#EAB85D",
+    "danger": "#F16F75"
+  },
+  "radius": { "small": 6, "medium": 9, "large": 12 },
+  "motion": { "fast_ms": 120, "normal_ms": 180, "slow_ms": 260 }
+}
