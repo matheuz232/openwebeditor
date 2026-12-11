@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openwebeditor.dev/schemas/plugin-v1.json",
+  "title": "OpenWeb Editor Plugin Manifest",
+  "type": "object",
+  "required": ["id", "name", "version", "actions"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", "maxLength": 64 },
+    "name": { "type": "string", "maxLength": 120 },
+    "version": { "type": "string", "maxLength": 64 },
+    "description": { "type": "string", "maxLength": 1000 },
+    "author": { "type": "string", "maxLength": 120 },
+    "license": { "type": "string", "maxLength": 64 },
+    "homepage": { "type": "string", "format": "uri" },
+    "enabled": { "type": "boolean", "default": true },
+    "api_version": { "type": "integer", "minimum": 1 },
+    "min_editor_version": { "type": "string", "maxLength": 64 },
+    "categories": { "type": "array", "items": { "type": "string", "maxLength": 40 }, "maxItems": 20 },
+    "tags": { "type": "array", "items": { "type": "string", "maxLength": 40 }, "maxItems": 50 },
+    "permissions": { "type": "array", "items": { "type": "string", "maxLength": 80 }, "maxItems": 30 },
+    "actions": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": ["label", "kind"],
+        "properties": {
+          "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "description": { "type": "string", "maxLength": 500 },
+          "kind": { "enum": ["heading", "paragraph", "button", "section", "link", "image", "divider", "spacer", "list", "container", "css", "js"] },
+          "name": { "type": "string", "maxLength": 131072 },
+          "content": { "type": "string", "maxLength": 131072 },
+          "href": { "type": "string", "maxLength": 131072 },
+          "css": { "type": "string", "maxLength": 131072 },
+          "js": { "type": "string", "maxLength": 131072 }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
