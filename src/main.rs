@@ -284,7 +284,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 let diagnostics: Vec<SharedString> = refreshed.diagnostics.iter().map(|d| {
                     format!("{} — {}", if d.plugin_id.is_empty() { "Pacote".to_string() } else { d.plugin_id.clone() }, d.message).into()
                 }).collect();
-                if let Some(manager) = manager_for_import.upgrade() {
+                if let Some(manager) = manager_weak.upgrade() {
                     manager.set_installed_plugins(ModelRc::new(VecModel::from(installed)));
                     manager.set_plugin_diagnostics(ModelRc::new(VecModel::from(diagnostics)));
                     manager.set_plugin_summary(format!("{} extensões · {} ações disponíveis", refreshed.plugin_count(), refreshed.action_count()).into());
@@ -356,7 +356,7 @@ fn main() -> Result<(), slint::PlatformError> {
                     Err(error) => format!("Instalação não concluída: {error}"),
                 };
                 if let Some(market) = market_weak.upgrade() { market.set_market_status(status.clone().into()); }
-                if let Some(manager) = manager_weak.upgrade() {
+                if let Some(manager) = manager_for_import.upgrade() {
                     manager.set_installed_plugins(ModelRc::new(VecModel::from(installed)));
                     manager.set_plugin_diagnostics(ModelRc::new(VecModel::from(diagnostics)));
                     manager.set_plugin_summary(format!("{} extensões · {} ações disponíveis", refreshed.plugin_count(), refreshed.action_count()).into());
