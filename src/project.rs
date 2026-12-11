@@ -126,7 +126,7 @@ impl Project {
         }
         if project.schema_version < 4 { project.components = Vec::new(); project.schema_version = 4; }
         project.active_page=project.active_page.min(project.pages.len()-1);
-        let max_id=project.pages.iter().flat_map(|page|std::iter::once(page.id).chain(page.elements.iter().map(|element|element.id))).max().unwrap_or(0);
+        let max_id=project.pages.iter().flat_map(|page|std::iter::once(page.id).chain(page.elements.iter().map(|element|element.id))).chain(project.components.iter().flat_map(|component|std::iter::once(component.id).chain(component.elements.iter().map(|element|element.id)))).max().unwrap_or(0);
         NEXT_ID.fetch_max(max_id.saturating_add(1),Ordering::Relaxed);
         Ok(project)
     }
