@@ -425,7 +425,7 @@ fn main() -> Result<(), slint::PlatformError> {
                         "Adicionar lista" => ElementKind::List,
                         _ => ElementKind::Container,
                     };
-                    if kind == ElementKind::Image {
+                    if label == "Adicionar imagem" {
                         if let Some(path) = rfd::FileDialog::new().add_filter("Imagens", &["png","jpg","jpeg","gif","webp","svg"]).pick_file() {
                             let mut state = state.borrow_mut();
                             let project_path = state.project_path.clone();
