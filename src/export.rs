@@ -104,14 +104,17 @@ mod tests {
     fn export_generates_pages_css_and_js() {
         let base=std::env::temp_dir().join(format!("owe-export-{}",std::process::id()));
         let output=base.join("public");let root=base.join("project");
-        fs::create_dir_all(&root).unwrap();
+        fs::create_dir_all(root.join("assets")).unwrap();
+        fs::write(root.join("assets/demo.svg"),"<svg></svg>").unwrap();
         let mut project=Project::default();
+        project.assets.push("assets/demo.svg".into());
         project.custom_css=".custom { color: red; }".into();
         project.custom_js="console.log('ready');".into();
         project.add_page("Contato");
         export_site(&project,&output,&root).unwrap();
         assert!(output.join("index.html").is_file());
         assert!(output.join("contato.html").is_file());
+        assert!(output.join("assets/demo.svg").is_file());
         assert!(fs::read_to_string(output.join("style.css")).unwrap().contains(".custom"));
         assert!(fs::read_to_string(output.join("script.js")).unwrap().contains("console.log"));
         let _=fs::remove_dir_all(base);
@@ -123,10 +126,15 @@ mod tests {
         let mut paragraph=crate::project::Element::new(ElementKind::Paragraph);
         paragraph.content="<script>alert(1)</script>".into();
         project.pages[0].elements.push(paragraph);
+        let mut button=crate::project::Element::new(ElementKind::Button);
+        button.href="javascript:alert(1)".into();
+        project.pages[0].elements.push(button);
         let base=std::env::temp_dir().join(format!("owe-escape-{}",std::process::id()));
         export_site(&project,&base,&base).unwrap();
         let html=fs::read_to_string(base.join("index.html")).unwrap();
         assert!(html.contains("&lt;script&gt;"));
+        assert!(html.contains("href=\"#\""));
+        assert!(!html.contains("javascript:"));
         let _=fs::remove_dir_all(base);
     }
 }
