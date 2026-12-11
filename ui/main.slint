@@ -88,8 +88,8 @@ export component MainWindow inherits Window {
     in-out property <bool> show_command_menu: false;
     in-out property <string> command_query: "";
     in-out property <[string]> command_results: [];
-    in-out property <int> left_panel_width: 230;
-    in-out property <int> inspector_panel_width: 280;
+    in-out property <length> left_panel_width: 230px;
+    in-out property <length> inspector_panel_width: 280px;
 
     callback add_heading(); callback add_paragraph(); callback add_button(); callback add_section();
     callback add_link(); callback add_image(); callback add_divider(); callback add_spacer();
@@ -174,7 +174,7 @@ export component MainWindow inherits Window {
                 HorizontalLayout {
                     Text { text: "COMMAND MENU"; color: root.theme_dark ? #aebcff : #536dfe; font-size: 9px; font-weight: 800; vertical-alignment: center; }
                     Rectangle { horizontal-stretch: 1; }
-                    Text { text: "ESC  ·  FECHAR"; color: #8290a5; font-size: 8px; vertical-alignment: center; }
+                    Text { text: "FECHAR  ·  ×"; color: #8290a5; font-size: 8px; vertical-alignment: center; }
                     Button { text: "×"; clicked => { root.show_command_menu = false; } }
                 }
                 TextInput { text <=> root.command_query; placeholder-text: "Buscar ação, ferramenta ou fluxo..."; edited => { root.search_commands(self.text); } }
@@ -194,7 +194,7 @@ export component MainWindow inherits Window {
         HorizontalLayout {
             spacing: 0px;
             Rectangle {
-                width: root.left_panel_width * 1px; background: root.theme_surface;
+                width: root.left_panel_width; background: root.theme_surface;
                 VerticalLayout {
                     padding: 13px; spacing: 7px;
                     Text { text: "CONSTRUIR"; color: #8290a5; font-size: 9px; font-weight: 800; }
@@ -266,13 +266,13 @@ export component MainWindow inherits Window {
                 width: 7px; background: root.theme_dark ? #0d131d : #e7ecf3;
                 TouchArea {
                     width: 100%; height: 100%;
-                    property <int> drag-start-width: 230;
+                    property <length> drag-start-width: 230px;
                     pointer-event(event) => { if (event.kind == PointerEventKind.down) { self.drag-start-width = root.left_panel_width; } }
                     moved => {
                         if (self.pressed) {
-                            if (self.drag-start-width + (self.mouse-x - self.pressed-x) / 1px < 180) { root.left_panel_width = 180; }
-                            else if (self.drag-start-width + (self.mouse-x - self.pressed-x) / 1px > 360) { root.left_panel_width = 360; }
-                            else { root.left_panel_width = self.drag-start-width + (self.mouse-x - self.pressed-x) / 1px; }
+                            if (self.drag-start-width + (self.mouse-x - self.pressed-x) < 180px) { root.left_panel_width = 180px; }
+                            else if (self.drag-start-width + (self.mouse-x - self.pressed-x) > 360px) { root.left_panel_width = 360px; }
+                            else { root.left_panel_width = self.drag-start-width + (self.mouse-x - self.pressed-x); }
                         }
                     }
                 }
@@ -409,19 +409,19 @@ export component MainWindow inherits Window {
                 width: 7px; background: root.theme_dark ? #0d131d : #e7ecf3;
                 TouchArea {
                     width: 100%; height: 100%;
-                    property <int> drag-start-width: 280;
+                    property <length> drag-start-width: 280px;
                     pointer-event(event) => { if (event.kind == PointerEventKind.down) { self.drag-start-width = root.inspector_panel_width; } }
                     moved => {
                         if (self.pressed) {
-                            if (self.drag-start-width - (self.mouse-x - self.pressed-x) / 1px < 220) { root.inspector_panel_width = 220; }
-                            else if (self.drag-start-width - (self.mouse-x - self.pressed-x) / 1px > 420) { root.inspector_panel_width = 420; }
-                            else { root.inspector_panel_width = self.drag-start-width - (self.mouse-x - self.pressed-x) / 1px; }
+                            if (self.drag-start-width - (self.mouse-x - self.pressed-x) < 220px) { root.inspector_panel_width = 220px; }
+                            else if (self.drag-start-width - (self.mouse-x - self.pressed-x) > 420px) { root.inspector_panel_width = 420px; }
+                            else { root.inspector_panel_width = self.drag-start-width - (self.mouse-x - self.pressed-x); }
                         }
                     }
                 }
             }
             if root.show_settings: Rectangle {
-                width: root.inspector_panel_width * 1px; background: root.theme_surface;
+                width: root.inspector_panel_width; background: root.theme_surface;
                 VerticalLayout {
                     padding: 14px; spacing: 9px;
                     HorizontalLayout {
@@ -448,7 +448,7 @@ export component MainWindow inherits Window {
                 }
             }
             if root.show_inspector && !root.show_settings: Rectangle {
-                width: root.inspector_panel_width * 1px; background: root.theme_dark ? #111722 : #ffffff;
+                width: root.inspector_panel_width; background: root.theme_dark ? #111722 : #ffffff;
                 animate width { duration: root.animations_enabled ? 180ms : 0ms; easing: ease-in-out; }
                 VerticalLayout {
                     padding: 14px; spacing: 8px;
