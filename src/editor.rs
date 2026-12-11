@@ -1,0 +1,97 @@
+use crate::project::{Element, Project};
+use std::{io, path::PathBuf};
+
+#[derive(Default)]
+pub struct EditorState {
+    pub project: Project,
+    pub selected_element: Option<u64>,
+    pub project_path: Option<PathBuf>,
+    undo: Vec<Project>,
+    redo: Vec<Project>,
+    pub dirty: bool,
+}
+
+impl EditorState {
+    pub fn new(project: Project) -> Self {
+        Self { project, ..Self::default() }
+    }
+    fn checkpoint(&mut self) {
+        self.undo.push(self.project.clone());
+        if self.undo.len() > 100 { self.undo.remove(0); }
+        self.redo.clear();
+        self.dirty = true;
+    }
+    pub fn undo(&mut self) -> bool {
+        if let Some(previous) = self.undo.pop() {
+            self.redo.push(self.project.clone()); self.project = previous;
+            self.selected_element = None; self.dirty = true; true
+        } else { false }
+    }
+    pub fn redo(&mut self) -> bool {
+        if let Some(next) = self.redo.pop() {
+            self.undo.push(self.project.clone()); self.project = next;
+            self.selected_element = None; self.dirty = true; true
+        } else { false }
+    }
+    pub fn add_element(&mut self, element: Element) {
+        self.checkpoint();
+        if let Some(page) = self.project.active_page_mut() { let id = element.id; page.elements.push(element); self.selected_element = Some(id); }
+    }
+    pub fn selected(&self) -> Option<&Element> {
+        let id = self.selected_element?;
+        self.project.active_page()?.elements.iter().find(|e| e.id == id)
+    }
+    pub fn selected_mut(&mut self) -> Option<&mut Element> {
+        let id = self.selected_element?;
+        self.project.active_page_mut()?.elements.iter_mut().find(|e| e.id == id)
+    }
+    pub fn select(&mut self, id: Option<u64>) { self.selected_element = id; }
+    pub fn update_selected(&mut self, edit: impl FnOnce(&mut Element)) {
+        self.checkpoint();
+        if let Some(element) = self.selected_mut() { edit(element); }
+    }
+    pub fn delete_selected(&mut self) {
+        let Some(id) = self.selected_element else { return; };
+        self.checkpoint();
+        if let Some(page) = self.project.active_page_mut() { page.elements.retain(|e| e.id != id); }
+        self.selected_element = None;
+    }
+    pub fn duplicate_selected(&mut self) {
+        let Some(id) = self.selected_element else { return; };
+        let Some(original) = self.project.active_page().and_then(|p| p.elements.iter().find(|e| e.id == id)).cloned() else { return; };
+        self.checkpoint();
+        let mut copy = original;
+        copy.id = crate::project::Page::new("temporary").id;
+        copy.name.push_str(" (cópia)");
+        if let Some(page) = self.project.active_page_mut() {
+            let at = page.elements.iter().position(|e| e.id == id).unwrap_or(page.elements.len());
+            page.elements.insert(at + 1, copy.clone());
+        }
+        self.selected_element = Some(copy.id);
+    }
+    pub fn move_selected(&mut self, delta: isize) {
+        let Some(id) = self.selected_element else { return; };
+        let Some(page) = self.project.active_page() else { return; };
+        let Some(from) = page.elements.iter().position(|e| e.id == id) else { return; };
+        let to = (from as isize + delta).clamp(0, page.elements.len().saturating_sub(1) as isize) as usize;
+        if from == to { return; }
+        self.checkpoint();
+        if let Some(page) = self.project.active_page_mut() {
+            let element = page.elements.remove(from);
+            page.elements.insert(to, element);
+        }
+    }
+    pub fn save(&mut self) -> io::Result<()> {
+        let path = self.project_path.clone().unwrap_or_else(|| PathBuf::from("openwebeditor-project.owe"));
+        self.project.save(&path)?;
+        self.project_path = Some(path); self.dirty = false; Ok(())
+    }
+    pub fn save_as(&mut self, path: PathBuf) -> io::Result<()> {
+        self.project.save(&path)?; self.project_path = Some(path); self.dirty = false; Ok(())
+    }
+    pub fn open(&mut self, path: PathBuf) -> io::Result<()> {
+        let loaded = Project::load(&path)?;
+        self.project = loaded; self.project_path = Some(path);
+        self.selected_element = None; self.undo.clear(); self.redo.clear(); self.dirty = false; Ok(())
+    }
+}
