@@ -46,6 +46,7 @@ export component MainWindow inherits Window {
     in-out property <[string]> plugins: [];
     in-out property <string> status: "Pronto para criar";
     in-out property <string> project_name: "Meu primeiro site";
+    in-out property <string> active_page_name: "Início";
     in-out property <string> selected_text: "";
     in-out property <string> selected_href: "";
     in-out property <string> selected_color: "#202b3a";
@@ -75,6 +76,7 @@ export component MainWindow inherits Window {
     callback add_heading(); callback add_paragraph(); callback add_button(); callback add_section();
     callback add_link(); callback add_image(); callback add_divider(); callback add_spacer();
     callback add_list(); callback add_container(); callback drop_tool(string); callback select_element(int);
+    callback update_selected_name(string); callback update_page_name(string);
     callback update_selected_text(string); callback update_selected_href(string);
     callback update_selected_color(string); callback update_selected_background(string);
     callback update_selected_font_size(int); callback update_selected_align(string);
@@ -142,6 +144,7 @@ export component MainWindow inherits Window {
                             clicked => { root.select_page(index); }
                         }
                     }
+                    TextInput { text <=> root.active_page_name; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_page_name(self.text); } }
                     Rectangle { height: 1px; background: root.theme_dark ? #273243 : #e1e7ef; }
                     Text { text: "EXTENSÕES"; color: #8290a5; font-size: 9px; font-weight: 800; }
                     ScrollView {
@@ -286,7 +289,7 @@ export component MainWindow inherits Window {
                     }
                     Text { text: root.selected_kind; color: root.theme_dark ? #e6ebf3 : #172234; font-size: 13px; font-weight: 700; }
                     Text { text: "Nome"; color: #8290a5; font-size: 9px; }
-                    Text { text: root.selected_name; color: root.theme_dark ? #c5cfdd : #344054; font-size: 11px; }
+                    TextInput { text <=> root.selected_name; color: root.theme_dark ? #c5cfdd : #344054; edited => { root.update_selected_name(self.text); } }
                     Text { text: "Conteúdo"; color: #8290a5; font-size: 9px; }
                     TextInput { text <=> root.selected_text; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_text(self.text); } }
                     Text { text: "Link / URL"; color: #8290a5; font-size: 9px; }
