@@ -52,13 +52,14 @@ RMBG 3.0 é um modelo mais recente e a Bria publica um benchmark próprio em que
 - A inferência roda em uma thread de trabalho separada; a interface permanece responsiva durante o processamento. O botão fica bloqueado até a conclusão para evitar operações duplicadas.
 - O modelo escolhido influencia o resultado. Nenhum removedor é perfeito em todo tipo de imagem.
 - O alpha matting aumenta o tempo de processamento e pode falhar em imagens com foreground/background muito ambíguos.
-- A restauração da imagem original é não destrutiva, mas ainda não há pincéis de restaurar/apagar nem preview interativo da máscara.
+- A restauração da imagem original é não destrutiva. Para corrigir o recorte, ative **Editar máscara no canvas**, escolha **Apagar** ou **Restaurar**, pinte sobre a imagem e clique em **Aplicar traços**. Os pincéis editam somente o canal alfa do PNG atual e não executam a IA novamente.
 - O resultado é raster PNG; o elemento vetorial original não é convertido em vetor.
 
 ## Próximas melhorias
 
 - Execução assíncrona sem bloquear a interface. (Implementado.)
-- Pincéis de restaurar/apagar e preview interativo da máscara. (Expansão/contração e feather já implementados.)
-- Comparação antes/depois em fundo quadriculado e edição manual da máscara com pincéis.
+- Pincéis manuais de apagar/restaurar sobre o canvas, com aplicação não destrutiva à máscara. (Implementado.)
+- Preview dedicado da máscara, histórico granular de pincel e suavização configurável do contorno do pincel.
+- Comparação antes/depois em fundo quadriculado e histórico granular de pincel.
 - Seleção de múltiplos objetos e modelos especializados para anime, roupas e transparências.
 - Adaptador opcional para RMBG 3.0 com licença comercial/API do provedor, sem distribuir pesos não comerciais.
