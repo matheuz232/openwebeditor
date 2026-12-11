@@ -252,7 +252,9 @@ fn main() -> Result<(), slint::PlatformError> {
         let weak=ui.as_weak(); let state=state.clone();
         ui.on_export_site(move || {
             if let Some(path)=rfd::FileDialog::new().set_directory(".").pick_folder(){
-                let state=state.borrow();let result=export::export_site(&state.project,path);
+                let state=state.borrow();
+                let root=state.project_path.as_deref().and_then(|p|p.parent()).unwrap_or_else(||std::path::Path::new("."));
+                let result=export::export_site(&state.project,path,root);
                 if let Some(ui)=weak.upgrade(){ui.set_status(match result{Ok(())=>"Site exportado com HTML, CSS e JavaScript".into(),Err(e)=>format!("Erro na exportação: {e}").into()});}
             }
         });
