@@ -155,7 +155,7 @@ export component MainWindow inherits Window {
         HorizontalLayout {
             spacing: 0px;
             Rectangle {
-                width: 230px; background: root.theme_dark ? #111722 : #ffffff;
+                width: 230px; background: root.theme_surface;
                 VerticalLayout {
                     padding: 13px; spacing: 7px;
                     Text { text: "CONSTRUIR"; color: #8290a5; font-size: 9px; font-weight: 800; }
@@ -231,7 +231,7 @@ export component MainWindow inherits Window {
                         Button { text: root.theme_dark ? "☼ Claro" : "☾ Escuro"; clicked => { root.toggle_theme(); } }
                     }
                     Rectangle {
-                        background: root.theme_dark ? #151c28 : #e4eaf2; border-radius: 12px; vertical-stretch: 1; clip: true;
+                        background: root.theme_background; border-radius: 12px; vertical-stretch: 1; clip: true;
                         VerticalLayout {
                             padding: 14px; spacing: 9px;
                             HorizontalLayout {
@@ -266,13 +266,13 @@ export component MainWindow inherits Window {
                                                     padding: 28px; spacing: 12px;
                                                     for text_item[index] in root.preview_texts: if root.preview_visibility[index]: Rectangle {
                                                         background: root.preview_backgrounds[index];
-                                                        border-color: index == root.preview_selected_index ? #aab7ff : #ffffff;
+                                                        border-color: index == root.preview_selected_index ? root.theme_accent : #ffffff;
                                                         border-width: 1px;
                                                         border-radius: root.preview_radii[index] * 1px;
                                                         clip: true;
                                                         min-height: 36px;
                                                         width: root.preview_widths[index] > 0 ? root.preview_widths[index] * 1px : 100%;
-                                                        animate background { duration: 120ms; easing: ease-in-out; }
+                                                        animate background { duration: root.animations_enabled ? 120ms : 0ms; easing: ease-in-out; }
                                                         VerticalLayout {
                                                             padding: root.preview_paddings[index] * 1px;
                                                             Rectangle { height: root.preview_margins[index] * 1px; background: transparent; }
@@ -284,7 +284,7 @@ export component MainWindow inherits Window {
                                                                 Rectangle { height: 32px; background: transparent; }
                                                             } else if root.preview_kinds[index] == "Botão" {
                                                                 Rectangle {
-                                                                    background: #536dfe; border-radius: 7px;
+                                                                    background: root.theme_accent; border-radius: 7px;
                                                                     VerticalLayout {
                                                                         padding: 10px;
                                                                         Text { text: text_item; horizontal-stretch: 1; color: #ffffff; font-size: root.preview_font_sizes[index] * 1px; font-weight: root.preview_font_weights[index]; font-family: root.preview_font_families[index]; font-italic: root.preview_italics[index]; horizontal-alignment: center; }
