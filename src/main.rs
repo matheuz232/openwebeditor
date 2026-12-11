@@ -242,6 +242,21 @@ fn main() -> Result<(), slint::PlatformError> {
         });
     }
 
+    {
+        let state=state.clone();
+        ui.on_move_layer(move |index,delta| {
+            let mut state=state.borrow_mut();
+            let id=state.project.active_page().and_then(|p|p.elements.iter().filter(|e|e.visible).nth(index as usize)).map(|e|e.id);
+            if let Some(id)=id { state.select(Some(id)); state.move_selected(delta as isize); autosave(&state); }
+        });
+    }
+    {
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_finish_drag(move || {
+            let state=state.borrow();
+            if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
+        });
+    }
     macro_rules! update_selected {
         ($callback:ident, $body:expr) => {{
             let weak=ui.as_weak(); let state=state.clone();
