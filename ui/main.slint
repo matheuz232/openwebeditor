@@ -419,6 +419,7 @@ export component MainWindow inherits Window {
                                                                 property <length> last-y: 0px;
                                                                 pointer-event(event) => {
                                                                     if (event.kind == PointerEventKind.down) { self.last-x = self.mouse-x; self.last-y = self.mouse-y; }
+                                                                    if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) { root.finish_drag(); }
                                                                 }
                                                                 moved => {
                                                                     if (self.pressed) {
