@@ -4,7 +4,7 @@ mod project;
 
 use editor::EditorState;
 use project::{Element, ElementKind, Project};
-use slint::{Model, ModelRc, SharedString, VecModel};
+use slint::{ModelRc, SharedString, VecModel};
 use std::{cell::RefCell, rc::Rc, path::PathBuf};
 
 slint::include_modules!();
@@ -57,7 +57,9 @@ fn autosave(state: &EditorState) { if let Err(error) = state.autosave() { eprint
 
 fn main() -> Result<(), slint::PlatformError> {
     let ui = MainWindow::new()?;
-    let state = Rc::new(RefCell::new(EditorState::new(Project::default())));
+    let restored = EditorState::restore_autosave();
+    let recovered = restored.is_ok();
+    let state = Rc::new(RefCell::new(restored.unwrap_or_else(|_| EditorState::new(Project::default()))));
     let dnd = ui.global::<EditorDnd>();
     dnd.on_string_to_transfer(|text| slint::DataTransfer::from(text));
     dnd.on_transfer_to_string(|data| data.plain_text().unwrap_or_default());
@@ -275,7 +277,7 @@ fn main() -> Result<(), slint::PlatformError> {
         let weak=ui.as_weak(); let state=state.clone();
         ui.on_update_project_name(move |value| {
             let mut state=state.borrow_mut();state.project.name=value.to_string();state.dirty=true;autosave(&state);
-            if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
+            if let Some(ui)=weak.upgrade(){ui.set_status("Nome do projeto atualizado".into());}
         });
     }
     {
@@ -290,5 +292,6 @@ fn main() -> Result<(), slint::PlatformError> {
         });
     }
     refresh_ui(&ui,&state.borrow());
+    if recovered { ui.set_status("Projeto recuperado do salvamento automático".into()); }
     ui.run()
 }
