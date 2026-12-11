@@ -29,12 +29,18 @@ impl EditorState {
     pub fn redo(&mut self) -> bool {
         if let Some(next) = self.redo.pop() {
             self.undo.push(self.project.clone()); self.project = next;
-            self.selected_element = None; self.dirty = true; true
+            self.selected_element = None; self.selected_elements.clear(); self.dirty = true; true
         } else { false }
     }
     pub fn add_element(&mut self, element: Element) {
         self.checkpoint();
-        if let Some(page) = self.project.active_page_mut() { let id = element.id; page.elements.push(element); self.selected_element = Some(id); }
+        if let Some(page) = self.project.active_page_mut() {
+            let mut element = element;
+            if element.style.position_x == 0 && element.style.position_y == 0 && !page.elements.is_empty() {
+                element.style.position_y = page.elements.iter().map(|item| item.style.position_y).max().unwrap_or(0).saturating_add(120);
+            }
+            let id = element.id; page.elements.push(element); self.selected_element = Some(id); self.selected_elements = vec![id];
+        }
     }
     pub fn selected(&self) -> Option<&Element> {
         let id = self.selected_element?;
@@ -139,16 +145,6 @@ impl EditorState {
             element.style.height = format!("{}px", current_height.saturating_add(height_delta).clamp(24, 4000));
         }
     }
-    pub fn resize_selected(&mut self, width_delta: i32, height_delta: i32) {
-        if self.selected().is_none() { return; }
-        self.checkpoint();
-        if let Some(element) = self.selected_mut() {
-            let current_width = element.style.width.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(320);
-            let current_height = element.style.height.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(160);
-            element.style.width = format!("{}px", current_width.saturating_add(width_delta).clamp(24, 4000));
-            element.style.height = format!("{}px", current_height.saturating_add(height_delta).clamp(24, 4000));
-        }
-    }
     pub fn delete_selection(&mut self) {
         let ids = self.selected_elements.clone();
         if ids.is_empty() { return; }
@@ -187,7 +183,7 @@ impl EditorState {
         let Some(id) = self.selected_element else { return; };
         self.checkpoint();
         if let Some(page) = self.project.active_page_mut() { page.elements.retain(|e| e.id != id); }
-        self.selected_element = None;
+        self.clear_selection();
     }
     pub fn duplicate_selected(&mut self) {
         let Some(id) = self.selected_element else { return; };
@@ -201,6 +197,7 @@ impl EditorState {
             page.elements.insert(at + 1, copy.clone());
         }
         self.selected_element = Some(copy.id);
+        self.selected_elements = vec![copy.id];
     }
     pub fn move_selected(&mut self, delta: isize) {
         let Some(id) = self.selected_element else { return; };
