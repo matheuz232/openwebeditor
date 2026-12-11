@@ -23,6 +23,9 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
     let preview_font_weights: Vec<i32> = visible.iter().map(|e| e.style.font_weight as i32).collect();
     let preview_font_families: Vec<SharedString> = visible.iter().map(|e| e.style.font_family.clone().into()).collect();
     let preview_paddings: Vec<i32> = visible.iter().map(|e| e.style.padding as i32).collect();
+    let preview_margins: Vec<i32> = visible.iter().map(|e| e.style.margin as i32).collect();
+    let preview_widths: Vec<i32> = visible.iter().map(|e| dimension_px(&e.style.width)).collect();
+    let preview_heights: Vec<i32> = visible.iter().map(|e| dimension_px(&e.style.height)).collect();
     let preview_radii: Vec<i32> = visible.iter().map(|e| e.style.border_radius as i32).collect();
     let preview_aligns: Vec<SharedString> = visible.iter().map(|e| e.style.text_align.clone().into()).collect();
     let preview_kinds: Vec<SharedString> = visible.iter().map(|e| e.kind.label().into()).collect();
@@ -38,6 +41,9 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
     ui.set_preview_font_weights(ModelRc::new(VecModel::from(preview_font_weights)));
     ui.set_preview_font_families(ModelRc::new(VecModel::from(preview_font_families)));
     ui.set_preview_paddings(ModelRc::new(VecModel::from(preview_paddings)));
+    ui.set_preview_margins(ModelRc::new(VecModel::from(preview_margins)));
+    ui.set_preview_widths(ModelRc::new(VecModel::from(preview_widths)));
+    ui.set_preview_heights(ModelRc::new(VecModel::from(preview_heights)));
     ui.set_preview_radii(ModelRc::new(VecModel::from(preview_radii)));
     ui.set_preview_aligns(ModelRc::new(VecModel::from(preview_aligns)));
     ui.set_preview_kinds(ModelRc::new(VecModel::from(preview_kinds)));
@@ -83,6 +89,9 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
     ui.set_status(format!("{}  •  {} elemento(s)  •  {}",
         if state.dirty { "Alterações não salvas" } else { "Tudo salvo" },
         state.project.active_page().map(|p| p.elements.len()).unwrap_or(0), page_name).into());
+}
+fn dimension_px(value: &str) -> i32 {
+    value.trim().strip_suffix("px").and_then(|v|v.trim().parse::<i32>().ok()).unwrap_or(0).clamp(0,4000)
 }
 fn parse_css_color(value: &str) -> Color {
     let value=value.trim();
