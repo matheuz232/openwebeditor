@@ -62,7 +62,7 @@ OpenWeb Editor é um aplicativo desktop multiplataforma para criar páginas web 
 - Plugins não executam binários nem código arbitrário durante a descoberta.
 - Assinatura de pacotes, marketplace remoto, permissões efetivas e runtime WASM ainda não estão implementados; consulte PLUGIN_PLATFORM.md.
 
-## Tecnologias
+## Marketplace e expansão 10K+\n\n- Janela Marketplace nativa para descobrir categorias de extensões e abrir o gerenciador.\n- Importação local de pacotes por pasta, com validação do manifesto e limites de segurança.\n- O Marketplace atual não é uma loja online: catálogo remoto, contas, avaliações, pagamentos e atualizações automáticas ainda não estão disponíveis.\n- O programa 10K+ define 10.240 blueprints combinatórios de recursos para priorização. Eles são propostas de desenvolvimento, não 10.240 funcionalidades prontas. Gere o catálogo com `python3 tools/generate_feature_catalog.py --output feature-catalog/blueprints.json`.\n\n## Tecnologias
 
 - Rust — núcleo, modelo de projeto, edição, histórico, arquivos e exportação.
 - Slint — interface gráfica nativa, canvas e animações.
