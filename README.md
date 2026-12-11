@@ -14,6 +14,9 @@ OpenWeb Editor é um aplicativo desktop multiplataforma para criar páginas web 
 - Importar imagens por diálogo nativo, copiá-las para a pasta de assets e reutilizá-las na biblioteca do projeto.
 - O arrastar arquivos do sistema operacional para o app depende do suporte externo de drag-and-drop do backend Slint; por enquanto, use o seletor de arquivos.
 - Seleção de elementos pelo canvas ou pela lista de camadas.
+- Command Menu pesquisável (Ctrl+K) com execução de ações nativas para criar elementos/páginas, salvar, exportar, navegar no histórico, ajustar tema e abrir ferramentas.
+- Painéis laterais redimensionáveis por divisórias arrastáveis, com limites de largura para preservar a área de trabalho.
+- Ações rápidas de duplicar e excluir em cada linha da lista de camadas.
 - Editar conteúdo, links, cores, fundo, família tipográfica, tamanho, negrito, itálico e alinhamento.
 - Ajustar largura, altura, margem, padding e raio de borda, com prévia de dimensões de imagem.
 - Ocultar/mostrar, duplicar, excluir e reordenar elementos.
@@ -23,7 +26,7 @@ OpenWeb Editor é um aplicativo desktop multiplataforma para criar páginas web 
 - Projetos com múltiplas páginas e URLs/slug exclusivos.
 - Criar, abrir, salvar e salvar como.
 - Salvamento automático e recuperação ao iniciar.
-- Histórico de desfazer/refazer em memória e atalhos de teclado (Ctrl+Z/Ctrl+Y, Ctrl+S, Ctrl+O, Ctrl+N, Ctrl+D e Delete).
+- Histórico de desfazer/refazer em memória e atalhos de teclado (Ctrl+Z/Ctrl+Y, Ctrl+S, Ctrl+O, Ctrl+N, Ctrl+D, Ctrl+K e Delete).
 - Backups automáticos antes de sobrescrever um arquivo salvo.
 - Migração de arquivos JSON do formato inicial para o novo formato .owe.
 - Assets importados copiados para a pasta assets do projeto.
@@ -135,7 +138,7 @@ plugins/    Pacotes de extensões locais
 
 ## Limitações e próximos passos
 
-A primeira implementação funcional ainda precisa de uma rodada de compilação, correções e testes. Entre os próximos aprimoramentos estão:
+As mudanças recentes do Command Menu e dos painéis foram adicionadas ao código, mas ainda precisam de compilação e validação em execução. Entre os próximos aprimoramentos estão:
 - Ajuste fino do arrastar/soltar e redimensionamento direto com alças no canvas.
 - Edição de nomes e URLs das páginas, gerenciamento visual avançado de assets.
 - Mais controles de layout e responsividade por breakpoint.
