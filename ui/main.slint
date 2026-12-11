@@ -31,6 +31,9 @@ export component MainWindow inherits Window {
     title: "OpenWeb Editor"; width: 1500px; height: 940px; min-width: 1100px; min-height: 700px;
     background: root.theme_background;
     in-out property <[string]> elements: [];
+    in-out property <[int]> element_indices: [];
+    in-out property <[bool]> element_visibility: [];
+    in-out property <string> layer_query: "";
     in-out property <[string]> preview_texts: [];
     in-out property <[bool]> preview_visibility: [];
     in-out property <[color]> preview_colors: [];
@@ -109,7 +112,7 @@ export component MainWindow inherits Window {
     callback toggle_theme(); callback select_theme(string); callback toggle_animations(); callback open_code_editor(); callback new_project(); callback open_project(); callback save_project();
     callback save_project_as(); callback export_site(); callback update_project_name(string);
     callback search_commands(string); callback run_command(string);
-    callback duplicate_layer(int); callback delete_layer(int);
+    callback duplicate_layer(int); callback delete_layer(int); callback toggle_layer_visibility(int); callback search_layers(string);
 
     MenuBar {
         Menu {
@@ -241,17 +244,19 @@ export component MainWindow inherits Window {
                         }
                     }
                     Text { text: "CAMADAS / ELEMENTOS"; color: #8290a5; font-size: 9px; font-weight: 800; }
+                    TextInput { text <=> root.layer_query; placeholder-text: "Buscar camada..."; edited => { root.search_layers(self.text); } }
                     ScrollView {
                         vertical-stretch: 1;
                         for item[index] in root.elements: HorizontalLayout {
                             spacing: 3px;
                             Button {
-                                text: (index == root.selected_element_index ? "◆ " : "◇ ") + item;
+                                text: (root.element_indices[index] == root.selected_element_index ? "◆ " : "◇ ") + item;
                                 horizontal-stretch: 1;
-                                clicked => { root.select_element(index); }
+                                clicked => { root.select_element(root.element_indices[index]); }
                             }
-                            Button { text: "⧉"; clicked => { root.duplicate_layer(index); } }
-                            Button { text: "×"; clicked => { root.delete_layer(index); } }
+                            Button { text: root.element_visibility[index] ? "◉" : "○"; clicked => { root.toggle_layer_visibility(root.element_indices[index]); } }
+                            Button { text: "⧉"; clicked => { root.duplicate_layer(root.element_indices[index]); } }
+                            Button { text: "×"; clicked => { root.delete_layer(root.element_indices[index]); } }
                         }
                     }
                     HorizontalLayout {
