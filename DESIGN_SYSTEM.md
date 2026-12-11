@@ -1,70 +1,89 @@
 # OpenWeb Editor — Design System
 
-This document defines the visual language for the desktop application.
+## Direção visual
 
-## Direction
+O OpenWeb Editor é uma ferramenta desktop profissional para criação visual de sites. A interface deve parecer uma suíte criativa nativa: densa quando necessário, silenciosa quando possível, com hierarquia tipográfica forte, superfícies em camadas e feedback preciso.
 
-A focused, professional creative tool: dark graphite surfaces, restrained indigo accents, clear hierarchy, compact controls, and generous canvas space. The interface should feel closer to a professional creative suite than a generic settings window.
+**Referência de interação:** affectUI (https://www.affectui.com/). A referência é usada para estudar padrões de interface, não para copiar código, componentes React, identidade visual ou ativos proprietários.
 
-## Foundations
+## Fundamentos
 
-- **Primary font:** system UI sans-serif fallback. Bundle a redistributable font only after its license and packaging are verified.
-- **Dark theme:** `themes/midnight.json`.
-- **Light theme:** `themes/daylight.json`.
-- **Icon assets:** `assets/icons/` (SVG, 24 × 24 viewBox, stroke-based).
-- **Motion:** 120 ms for feedback, 180 ms for ordinary transitions, 260 ms for larger panel transitions.
-- **Corner radii:** 6 px small, 9 px medium, 12 px large.
+- **Tema escuro:** grafite profundo, superfícies ligeiramente elevadas e bordas discretas.
+- **Tema claro:** superfícies neutras, contraste tipográfico alto e divisórias suaves.
+- **Acento:** índigo/azul reservado para ação primária, foco e seleção; cores semânticas para sucesso, aviso e erro.
+- **Tipografia:** sistema sans-serif com escala consistente; títulos de painel compactos e labels em caixa alta apenas para metadados.
+- **Ícones:** SVG locais, traço consistente e significado reconhecível; evitar misturar glifos Unicode decorativos com ícones de estilos diferentes.
+- **Raios:** 6 px para controles compactos, 8 px para itens, 10–12 px para painéis.
+- **Movimento:** 100–140 ms para feedback; 160–220 ms para menus e painéis; sem animação contínua decorativa no canvas.
 
-## Layout
+## Arquitetura da interface
 
-1. Application bar: product identity, project name, save and export actions.
-2. Left tool rail: element creation and asset libraries.
-3. Center canvas: primary work surface and viewport controls.
-4. Right inspector: selected element properties.
-5. Bottom status bar: local state and application status.
+1. **Barra superior:** identidade, nome do projeto, estado de salvamento e ações de arquivo/exportação.
+2. **Painel esquerdo:** ferramentas de criação, páginas, assets e hierarquia.
+3. **Canvas central:** superfície principal, com viewport e controles contextuais.
+4. **Inspetor direito:** propriedades do elemento selecionado, agrupadas por intenção.
+5. **Barra inferior:** estado do projeto, autosave e informações do ambiente.
 
-## Interaction principles
+O canvas deve receber a maior área útil. Painéis laterais não devem competir visualmente com o documento.
 
-- Use motion to explain state changes, not as decoration.
-- Keep important actions visible and label icon-only actions with tooltips when supported.
-- Provide clear empty, selected, disabled, loading, success, and error states.
-- Preserve keyboard access and visible focus states as interactive controls are implemented.
-- Respect operating-system reduced-motion preferences when supported by the target Slint version.
+## Padrões inspirados no affectUI
 
-## Animation inventory
+### 1. Command Menu
+Uma única superfície de busca para encontrar ações do editor, ferramentas, páginas e comandos. Deve priorizar correspondência por nome, agrupar resultados por contexto, mostrar atalhos e permitir navegação por teclado. Não deve ser apenas uma caixa de busca decorativa: cada resultado precisa executar uma ação real.
 
-- Inspector collapse/expand: 180 ms width transition.
-- Hover/pressed feedback: target 120 ms.
-- Dialog and popover transitions: target 180 ms.
-- Canvas selection and resize feedback: target 120 ms.
-- Avoid continuous decorative motion in the editing workspace.
+### 2. Painéis redimensionáveis
+Divisórias com área de pega clara, limites mínimo/máximo e feedback durante o arraste. A largura dos painéis deve ser independente; recolher e restaurar um painel não pode perder o estado do outro. A implementação deve manter o canvas utilizável em janelas menores.
 
-## Theme system
+### 3. Hierarquia e listas
+Árvore de camadas com indentação, ícones por tipo, seleção persistente, visibilidade e ações contextuais. Listas longas devem ter estados vazios, rolagem previsível e seleção evidente, sem transformar cada linha em um cartão pesado.
 
-- Settings panel exposes eight built-in palettes: Midnight, Daylight, Aurora, Ocean, Sunset, Forest, Lavender and Rose.
-- Theme choice is saved in the project and updates the main workbench palette live.
-- Animation preference is saved with the project and controls key interface transitions.
-- Palette definitions live in `src/theme.rs`; `themes/catalog.json` is the human-readable catalog.
+### 4. Estados de interface
+Todo fluxo assíncrono ou potencialmente destrutivo precisa de estados claros:
+- vazio: explicar o que falta e oferecer uma ação inicial;
+- carregando: indicar o que está acontecendo sem bloquear áreas não relacionadas;
+- sucesso: confirmação discreta e curta;
+- erro: explicar o problema e oferecer recuperação;
+- confirmação: mostrar consequência antes de excluir, substituir ou publicar;
+- desfazer: preservar reversibilidade sempre que possível.
+
+### 5. Controles e microinterações
+Campos, seletores, menus, alternadores, botões e abas devem compartilhar altura, tipografia, foco e estados hover/pressed/disabled. Atalhos devem aparecer junto das ações. Tooltips devem esclarecer controles icon-only. A animação deve explicar mudança de estado, não ornamentar.
+
+### 6. Fluxos compostos
+Operações maiores — importação, auditoria, publicação e configuração — devem ser divididas em etapas com progresso, validação por etapa e resumo final. A pessoa deve conseguir entender o que já foi concluído e o que ainda depende dela.
+
+## Princípios de interação
+
+- Ação principal evidente; ações secundárias discretas.
+- Feedback imediato para seleção, arraste, edição e salvamento.
+- Teclado como caminho de primeira classe, não como complemento.
+- Menus contextuais próximos ao objeto que os originou.
+- Evitar modais para tarefas simples; preferir popovers ou painéis locais quando apropriado.
+- Não esconder ações importantes exclusivamente em hover.
+- Respeitar preferência de movimento reduzido quando suportada pela versão-alvo do Slint.
+
+## Estado atual e limites
+
+A interface atual já tem barra superior, painel de ferramentas, canvas, inspetor, camadas, temas e janelas auxiliares. A referência affectUI orienta a evolução; não significa que todos os padrões abaixo já estejam implementados.
+
+Ainda precisam de implementação e validação no aplicativo:
+- command menu pesquisável com execução real e atalhos;
+- painéis com divisórias redimensionáveis e larguras persistidas;
+- árvore de camadas com grupos, recolhimento e ações contextuais;
+- estados vazios/carregamento/erro/sucesso consistentes;
+- componentes nativos reutilizáveis para controles e feedback;
+- navegação por teclado e foco visível em todos os fluxos.
 
 ## Code Studio
 
-- A separate native window opens individual code files or a workspace folder.
-- The file explorer browses common text/code extensions, with depth and file-count limits.
-- The initial editor supports manual text editing and saving; syntax highlighting, LSP, terminal, debugging and Git UI remain future work. See `CODE_STUDIO.md`.
+O Code Studio é uma janela nativa separada. A primeira versão permite abrir arquivos ou uma pasta de trabalho, editar texto e salvar. Syntax highlighting, LSP, terminal, depuração e Git UI permanecem no roadmap. Ver `CODE_STUDIO.md`.
 
-## Functional UI currently wired
+## Critério de qualidade
 
-- The left palette inserts ten element types and supports internal drag-and-drop into the canvas.
-- The layer list selects, duplicates, deletes, and reorders elements; canvas touch areas support one-step drag reordering.
-- The asset panel lists imported files and inserts reusable images into the active page.
-- The canvas previews content, images, text color, background, typography, padding, margin, radius, and configured widths.
-- The inspector edits names, content, links, typography, colors, spacing, dimensions, and visibility.
-- Page creation, deletion, selection, and renaming are connected to the project model.
-- Desktop, Tablet, and Mobile controls change the preview viewport width.
-- Dark/light theme state is stored in the project and updates the main workspace surfaces.
-- CSS and JavaScript editor fields are included in the project export.
-- Local declarative plugins can add element presets or append project CSS/JavaScript.
-
-## Known boundaries before first compile
-
-Direct mouse resize handles, freeform positioning, native external-file drag-and-drop, keyboard shortcuts, and advanced breakpoint-specific layout controls are not complete yet. Images can be imported with the native file picker; internal palette drag-and-drop is implemented. The first build and UI validation are still pending.
+Uma melhoria visual só é considerada concluída quando:
+1. existe comportamento funcional por trás do controle;
+2. estados normal, hover, foco, pressionado, desabilitado e erro foram considerados;
+3. funciona com mouse e teclado quando aplicável;
+4. respeita tema claro/escuro;
+5. não reduz desnecessariamente o espaço do canvas;
+6. foi validada em execução no Windows, Linux e macOS quando aplicável.
