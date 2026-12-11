@@ -78,6 +78,13 @@ impl EditorState {
             let element = page.elements.remove(from); page.elements.insert(to, element);
         }
     }
+    pub fn add_page(&mut self, name: &str) { self.checkpoint(); self.project.add_page(name); }
+    pub fn remove_active_page(&mut self) {
+        if self.project.pages.len() <= 1 { return; }
+        self.checkpoint(); let index=self.project.active_page;
+        self.project.pages.remove(index); self.project.active_page=index.min(self.project.pages.len()-1);
+        self.selected_element=None;
+    }
     pub fn select_page(&mut self, index: usize) {
         if index < self.project.pages.len() { self.project.active_page = index; self.selected_element = None; }
     }
