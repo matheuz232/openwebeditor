@@ -260,6 +260,15 @@ fn main() -> Result<(), slint::PlatformError> {
     let plugins = Rc::new(RefCell::new(PluginRegistry::discover()));
     let plugin_labels: Vec<SharedString> = plugins.borrow().labels().into_iter().map(Into::into).collect();
     ui.set_plugins(ModelRc::new(VecModel::from(plugin_labels)));
+    let initial_plugins: Vec<SharedString> = plugins.borrow().installed.iter().map(|p| {
+        format!("{}  ·  v{}  ·  {}", p.name, p.version, if p.enabled { "Ativo" } else { "Desativado" }).into()
+    }).collect();
+    let initial_diagnostics: Vec<SharedString> = plugins.borrow().diagnostics.iter().map(|d| {
+        format!("{} — {}", if d.plugin_id.is_empty() { "Pacote".to_string() } else { d.plugin_id.clone() }, d.message).into()
+    }).collect();
+    plugin_manager.set_installed_plugins(ModelRc::new(VecModel::from(initial_plugins)));
+    plugin_manager.set_plugin_diagnostics(ModelRc::new(VecModel::from(initial_diagnostics)));
+    plugin_manager.set_plugin_summary(format!("{} extensões · {} ações disponíveis", plugins.borrow().plugin_count(), plugins.borrow().action_count()).into());
     {
         let manager_weak = plugin_manager.as_weak();
         let registry = plugins.clone();
