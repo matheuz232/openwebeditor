@@ -22,7 +22,7 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
     let mut element_selected: Vec<bool> = Vec::new();
     if let Some(page) = state.project.active_page() {
         for (index, element) in page.elements.iter().enumerate() {
-            let label = element.label();
+            let label = if element.parent_id.is_some() { format!("↳ {}", element.label()) } else { element.label() };
             if query.is_empty() || label.to_lowercase().contains(&query) {
                 elements.push(label.into());
                 element_indices.push(index as i32);
