@@ -479,6 +479,9 @@ export component CodeEditorWindow inherits Window {
     in-out property <string> code_text: "";
     in-out property <string> code_file_name: "Nenhum arquivo aberto";
     in-out property <string> code_status: "Pronto";
+    in-out property <[string]> code_files: [];
+    callback choose_code_workspace();
+    callback select_code_file(int);
     callback open_code_file();
     callback save_code_file();
     callback update_code_text(string);
@@ -511,8 +514,18 @@ export component CodeEditorWindow inherits Window {
                         padding: 12px;
                         spacing: 8px;
                         Text { text: "EXPLORADOR"; color: #8290a5; font-size: 9px; font-weight: 800; }
-                        Text { text: "Abra arquivos HTML, CSS, JS, JSON, Rust e outros formatos de texto pelo botão acima."; color: #aeb9ca; font-size: 10px; wrap: word-wrap; }
-                        Rectangle { vertical-stretch: 1; }
+                        Button { text: "Abrir pasta"; clicked => { root.choose_code_workspace(); } }
+                        Button { text: "Abrir arquivo"; clicked => { root.open_code_file(); } }
+                        ScrollView {
+                            vertical-stretch: 1;
+                            VerticalLayout {
+                                spacing: 3px;
+                                for file[index] in root.code_files: Button {
+                                    text: file;
+                                    clicked => { root.select_code_file(index); }
+                                }
+                            }
+                        }
                         Text { text: "Editor integrado · Sem VS Code"; color: #7187ff; font-size: 9px; }
                     }
                 }
