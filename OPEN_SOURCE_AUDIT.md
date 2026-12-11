@@ -38,3 +38,12 @@ Esta etapa contém código novo do OpenWeb Editor inspirado em padrões gerais d
 ## Validação
 
 As alterações foram gravadas no repositório, mas não foram compiladas nem testadas nesta execução. Execute cargo fmt --check, cargo test e cargo build antes de considerar a integração validada.
+
+## Sistema de componentes vinculados (implementação nativa)
+
+A versão atual do projeto adiciona um registro `Project.components` persistido no formato .owe e metadados de vínculo em cada elemento (`component_id`, `component_instance_id`, `component_part_id`). Um componente pode ser criado a partir da seleção de um ou vários elementos; novas instâncias são inseridas em outra posição/página mantendo as coordenadas locais de cada instância. Durante o autosave, o elemento vinculado selecionado atualiza a definição e propaga conteúdo, link, visibilidade e estilo para as instâncias do mesmo componente, preservando X/Y local.
+
+Limitações desta primeira entrega: o Command Menu insere o componente mais recente; ainda não há janela visual para escolher entre componentes, renomear, apagar ou criar overrides por instância. Não foi incorporado código externo.
+
+O schema do projeto foi elevado para a versão 4. Projetos antigos recebem uma biblioteca vazia durante a migração.
+
