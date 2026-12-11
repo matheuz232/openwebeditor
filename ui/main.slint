@@ -29,6 +29,7 @@ export component MainWindow inherits Window {
     background: root.theme_dark ? #0b0e14 : #f1f4f8;
     in-out property <[string]> elements: [];
     in-out property <[string]> preview_texts: [];
+    in-out property <[bool]> preview_visibility: [];
     in-out property <[color]> preview_colors: [];
     in-out property <[color]> preview_backgrounds: [];
     in-out property <[int]> preview_font_sizes: [];
@@ -221,6 +222,7 @@ export component MainWindow inherits Window {
                                                 VerticalLayout {
                                                     padding: 28px; spacing: 12px;
                                                     for text_item[index] in root.preview_texts: Rectangle {
+                                                        visible: root.preview_visibility[index];
                                                         background: index == root.preview_selected_index ? #eef1ff : root.preview_backgrounds[index];
                                                         border-color: index == root.preview_selected_index ? #aab7ff : #ffffff;
                                                         border-width: 1px;
