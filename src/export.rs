@@ -188,6 +188,13 @@ mod tests {
         let _ = fs::remove_dir_all(output);
     }
     #[test]
+    fn visual_effect_values_are_restricted_to_supported_css() {
+        assert_eq!(safe_filter("blur(4px) saturate(140%)"), "blur(4px) saturate(140%)");
+        assert_eq!(safe_filter("url(javascript:alert(1))"), "none");
+        assert_eq!(safe_blend_mode("multiply"), "multiply");
+        assert_eq!(safe_blend_mode("expression"), "normal");
+    }
+    #[test]
     fn export_escapes_text_content() {
         let mut project=Project::default();
         project.pages[0].elements.clear();
