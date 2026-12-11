@@ -35,7 +35,15 @@ OpenWeb Editor é um aplicativo desktop multiplataforma para criar páginas web 
 - A biblioteca de componentes é salva dentro do projeto .owe e sobrevive ao fechamento/reabertura.
 - Alterações no conteúdo, links, visibilidade e estilos do elemento selecionado são sincronizadas com as demais instâncias durante o autosave.
 - A posição X/Y permanece independente em cada instância, permitindo reutilizar o mesmo componente em diferentes regiões e páginas.
-- Nesta primeira versão, a inserção pelo comando usa o componente mais recentemente criado; a janela visual de biblioteca, renomeação e edição isolada de overrides ficam para uma próxima etapa.
+- A biblioteca visual permite selecionar, inserir, renomear e excluir componentes; excluir a definição preserva instâncias existentes como elementos independentes.
+
+### Containers, Flexbox e CSS Grid
+- Agrupe elementos selecionados em um container hierárquico pelo inspetor.
+- Configure containers com Flexbox em linha/coluna ou CSS Grid com 1 a 12 colunas.
+- Ajuste o espaçamento (gap) entre os itens.
+- A hierarquia é persistida no projeto .owe e exportada como HTML aninhado, com estilos Flexbox/Grid reais.
+- Na exportação mobile, containers passam automaticamente para uma coluna para evitar overflow.
+- O canvas de edição ainda usa as coordenadas visuais existentes; a reordenação e o reflow Flex/Grid em tempo real no canvas, assim como breakpoints independentes por elemento, permanecem em desenvolvimento.
 
 ### Biblioteca nativa de blocos
 - Dez seções prontas: Hero, recursos, indicadores, depoimentos, planos, FAQ, chamada para ação, contato, newsletter e rodapé.
