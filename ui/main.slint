@@ -94,6 +94,30 @@ export component MainWindow inherits Window {
     callback toggle_theme(); callback new_project(); callback open_project(); callback save_project();
     callback save_project_as(); callback export_site(); callback update_project_name(string);
 
+    MenuBar {
+        Menu {
+            title: "Arquivo";
+            MenuItem { title: "Novo projeto"; shortcut: @keys(Control + N); activated => { root.new_project(); } }
+            MenuItem { title: "Abrir projeto..."; shortcut: @keys(Control + O); activated => { root.open_project(); } }
+            MenuItem { title: "Salvar"; shortcut: @keys(Control + S); activated => { root.save_project(); } }
+            MenuItem { title: "Salvar como..."; shortcut: @keys(Control + Shift + S); activated => { root.save_project_as(); } }
+            MenuSeparator {}
+            MenuItem { title: "Exportar site..."; shortcut: @keys(Control + E); activated => { root.export_site(); } }
+        }
+        Menu {
+            title: "Editar";
+            MenuItem { title: "Desfazer"; shortcut: @keys(Control + Z); activated => { root.undo(); } }
+            MenuItem { title: "Refazer"; shortcut: @keys(Control + Y); activated => { root.redo(); } }
+            MenuSeparator {}
+            MenuItem { title: "Duplicar elemento"; shortcut: @keys(Control + D); activated => { root.duplicate_selected(); } }
+            MenuItem { title: "Excluir elemento"; shortcut: @keys(Delete); activated => { root.delete_selected(); } }
+        }
+        Menu {
+            title: "Exibir";
+            MenuItem { title: "Alternar tema"; shortcut: @keys(Control + Shift + T); activated => { root.toggle_theme(); } }
+            MenuItem { title: "Mostrar/recolher inspetor"; activated => { root.show_inspector = !root.show_inspector; } }
+        }
+    }
     VerticalLayout {
         spacing: 0px;
         Rectangle {
