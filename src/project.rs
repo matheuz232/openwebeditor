@@ -92,7 +92,13 @@ impl Project {
         if project.pages.is_empty(){project.pages.push(Page::new("Início"));}
         project.active_page=project.active_page.min(project.pages.len()-1);Ok(project)
     }
-    pub fn add_page(&mut self,name:&str){self.pages.push(Page::new(name));self.active_page=self.pages.len()-1;}
+    pub fn add_page(&mut self,name:&str){
+        let mut page=Page::new(name);
+        let base=if page.slug.is_empty(){"pagina".to_string()}else{page.slug.clone()};
+        let mut candidate=base.clone();let mut suffix=2;
+        while self.pages.iter().any(|p|p.slug==candidate){candidate=format!("{base}-{suffix}");suffix+=1;}
+        page.slug=candidate;self.pages.push(page);self.active_page=self.pages.len()-1;
+    }
     pub fn import_asset(&mut self,source:&Path,project_file:Option<&Path>)->io::Result<String>{
         let base=project_file.and_then(Path::parent).unwrap_or_else(||Path::new("."));
         let dir=base.join("assets");fs::create_dir_all(&dir)?;
@@ -107,4 +113,42 @@ impl Project {
 pub fn slugify(value:&str)->String {
     let slug=value.to_lowercase().chars().map(|c|if c.is_ascii_alphanumeric(){c}else if c.is_whitespace()||c=='-'||c=='_'{'-'}else{' '}).collect::<String>();
     slug.split('-').filter(|p|!p.is_empty()).collect::<Vec<_>>().join("-")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn default_project_has_home_page_and_starter_content() {
+        let project=Project::default();
+        assert_eq!(project.pages.len(),1);
+        assert_eq!(project.pages[0].name,"Início");
+        assert_eq!(project.pages[0].elements.len(),3);
+    }
+    #[test]
+    fn page_slugs_are_unique() {
+        let mut project=Project::default();
+        project.add_page("Contato");project.add_page("Contato");
+        assert_eq!(project.pages[1].slug,"contato");
+        assert_eq!(project.pages[2].slug,"contato-2");
+    }
+    #[test]
+    fn legacy_single_page_projects_are_migrated() {
+        let path=std::env::temp_dir().join(format!("owe-legacy-{}.json",std::process::id()));
+        fs::write(&path,r#"{"name":"Antigo","elements":[{"id":7,"kind":"heading","name":"Título","content":"Olá"}]}"#).unwrap();
+        let loaded=Project::load(&path).unwrap();
+        assert_eq!(loaded.name,"Antigo");
+        assert_eq!(loaded.pages[0].elements.len(),1);
+        let _=fs::remove_file(path);
+    }
+    #[test]
+    fn project_round_trip_preserves_pages() {
+        let path=std::env::temp_dir().join(format!("owe-roundtrip-{}.owe",std::process::id()));
+        let mut project=Project::default();project.add_page("Contato");
+        project.save(&path).unwrap();
+        let loaded=Project::load(&path).unwrap();
+        assert_eq!(loaded.pages.len(),2);
+        assert_eq!(loaded.pages[1].slug,"contato");
+        let _=fs::remove_file(path);
+    }
 }
