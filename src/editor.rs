@@ -79,17 +79,20 @@ impl EditorState {
         let ids = self.selected_elements.clone();
         if ids.len() < 2 { return; }
         let Some(page) = self.project.active_page() else { return; };
-        let selected: Vec<_> = page.elements.iter().filter(|element| ids.contains(&element.id)).collect();
-        let min_x = selected.iter().map(|e| e.style.position_x).min().unwrap_or(0);
-        let max_x = selected.iter().map(|e| e.style.position_x).max().unwrap_or(0);
-        let min_y = selected.iter().map(|e| e.style.position_y).min().unwrap_or(0);
-        let max_y = selected.iter().map(|e| e.style.position_y).max().unwrap_or(0);
-        let avg_x = selected.iter().map(|e| e.style.position_x).sum::<i32>() / selected.len() as i32;
-        let avg_y = selected.iter().map(|e| e.style.position_y).sum::<i32>() / selected.len() as i32;
-        let mut ordered_x: Vec<_> = selected.iter().map(|e| (e.id, e.style.position_x)).collect();
-        let mut ordered_y: Vec<_> = selected.iter().map(|e| (e.id, e.style.position_y)).collect();
+        let selected: Vec<(u64, i32, i32)> = page.elements.iter()
+            .filter(|element| ids.contains(&element.id))
+            .map(|element| (element.id, element.style.position_x, element.style.position_y))
+            .collect();
+        let min_x = selected.iter().map(|entry| entry.1).min().unwrap_or(0);
+        let max_x = selected.iter().map(|entry| entry.1).max().unwrap_or(0);
+        let min_y = selected.iter().map(|entry| entry.2).min().unwrap_or(0);
+        let max_y = selected.iter().map(|entry| entry.2).max().unwrap_or(0);
+        let avg_x = selected.iter().map(|entry| entry.1).sum::<i32>() / selected.len() as i32;
+        let avg_y = selected.iter().map(|entry| entry.2).sum::<i32>() / selected.len() as i32;
+        let mut ordered_x = selected.clone();
+        let mut ordered_y = selected.clone();
         ordered_x.sort_by_key(|entry| entry.1);
-        ordered_y.sort_by_key(|entry| entry.1);
+        ordered_y.sort_by_key(|entry| entry.2);
         self.checkpoint();
         if let Some(page) = self.project.active_page_mut() {
             for element in page.elements.iter_mut().filter(|element| ids.contains(&element.id)) {
@@ -208,7 +211,7 @@ impl EditorState {
     }
     pub fn open(&mut self, path: PathBuf) -> io::Result<()> {
         let loaded = Project::load(&path)?;
-        self.project = loaded; self.project_path = Some(path); self.selected_element = None;
+        self.project = loaded; self.project_path = Some(path); self.clear_selection();
         self.undo.clear(); self.redo.clear(); self.dirty = false; Ok(())
     }
     pub fn autosave(&self) -> io::Result<()> {
@@ -251,6 +254,32 @@ mod tests {
         state.select(Some(id));state.duplicate_selected();
         assert_eq!(state.project.active_page().unwrap().elements.len(),4);
         state.delete_selected();
+        assert_eq!(state.project.active_page().unwrap().elements.len(),3);
+    }
+    #[test]
+    fn multi_selection_moves_and_aligns_elements() {
+        let mut state=EditorState::new(Project::default());
+        let ids=state.project.active_page().unwrap().elements.iter().map(|e|e.id).collect::<Vec<_>>();
+        state.select(Some(ids[0]));
+        state.toggle_selection(ids[1]);
+        state.move_selection(20, 30);
+        let page=state.project.active_page().unwrap();
+        assert_eq!(page.elements[0].style.position_x,20);
+        assert_eq!(page.elements[1].style.position_y,30);
+        state.align_selection("left");
+        let page=state.project.active_page().unwrap();
+        assert_eq!(page.elements[0].style.position_x,page.elements[1].style.position_x);
+    }
+    #[test]
+    fn multi_selection_duplicates_and_deletes_as_a_group() {
+        let mut state=EditorState::new(Project::default());
+        let ids=state.project.active_page().unwrap().elements.iter().map(|e|e.id).take(2).collect::<Vec<_>>();
+        state.select(Some(ids[0]));
+        state.toggle_selection(ids[1]);
+        state.duplicate_selection();
+        assert_eq!(state.selected_elements.len(),2);
+        assert_eq!(state.project.active_page().unwrap().elements.len(),5);
+        state.delete_selection();
         assert_eq!(state.project.active_page().unwrap().elements.len(),3);
     }
     #[test]
