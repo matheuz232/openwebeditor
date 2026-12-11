@@ -45,7 +45,7 @@ Referência estudada: https://www.affectui.com/
 **Já conectado ao código (compilação ainda não verificada):**
 - Command Menu com pesquisa por nome e execução de comandos nativos;
 - divisórias arrastáveis para redimensionar os painéis laterais;
-- ações de duplicar e excluir por linha na lista de camadas.
+- busca da lista de camadas, alternância de visibilidade e ações por linha para duplicar/excluir.
 
 **Ainda pendente:** persistência do layout, árvore hierárquica de camadas, menus contextuais dedicados, estados de feedback padronizados e navegação completa por teclado.
 
