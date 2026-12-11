@@ -13,6 +13,8 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
     let elements: Vec<SharedString> = state.project.active_page()
         .map(|p| p.elements.iter().map(|e| e.label().into()).collect()).unwrap_or_default();
     ui.set_elements(ModelRc::new(VecModel::from(elements)));
+    let preview_texts: Vec<SharedString> = state.project.active_page().map(|p| p.elements.iter().filter(|e| e.visible).map(|e| e.content.clone().into()).collect()).unwrap_or_default();
+    ui.set_preview_texts(ModelRc::new(VecModel::from(preview_texts)));
     let pages: Vec<SharedString> = state.project.pages.iter().map(|p| p.name.clone().into()).collect();
     ui.set_pages(ModelRc::new(VecModel::from(pages)));
     ui.set_active_page(state.project.active_page as i32);
