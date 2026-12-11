@@ -137,7 +137,7 @@ mod tests {
         export_site(&project,&base,&base).unwrap();
         let html=fs::read_to_string(base.join("index.html")).unwrap();
         assert!(html.contains("&lt;script&gt;"));
-        assert!(html.contains("left:36px;top:-12px"));
+        assert!(html.contains("position:absolute;left:36px;top:-12px"));
         assert!(html.contains("href=\"#\""));
         assert!(!html.contains("javascript:"));
         let _=fs::remove_dir_all(base);
