@@ -86,6 +86,15 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
     ui.set_pages(ModelRc::new(VecModel::from(pages)));
     let assets: Vec<SharedString> = state.project.assets.iter().cloned().map(Into::into).collect();
     ui.set_assets(ModelRc::new(VecModel::from(assets)));
+    let reusable_components: Vec<SharedString> = state.project.components.iter().map(|component| component.name.clone().into()).collect();
+    ui.set_reusable_components(ModelRc::new(VecModel::from(reusable_components)));
+    let selected_component_index = ui.get_selected_component_index();
+    if let Some(component) = state.project.components.get(selected_component_index.max(0) as usize).filter(|_| selected_component_index >= 0) {
+        ui.set_selected_component_name(component.name.clone().into());
+    } else {
+        ui.set_selected_component_index(-1);
+        ui.set_selected_component_name("".into());
+    }
     ui.set_active_page(state.project.active_page as i32);
     ui.set_project_name(state.project.name.clone().into());
     ui.set_active_page_name(state.project.active_page().map(|p|p.name.clone()).unwrap_or_default().into());
@@ -469,6 +478,73 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.on_search_layers(move |_query| {
             if let Some(window) = weak.upgrade() {
                 refresh_ui(&window, &state.borrow());
+            }
+        });
+    }
+    {
+        let weak = ui.as_weak();
+        let state = state.clone();
+        ui.on_select_component(move |index| {
+            if let Some(window) = weak.upgrade() {
+                let state = state.borrow();
+                if let Some(component) = state.project.components.get(index as usize) {
+                    window.set_selected_component_index(index);
+                    window.set_selected_component_name(component.name.clone().into());
+                }
+            }
+        });
+    }
+    {
+        let weak = ui.as_weak();
+        let state = state.clone();
+        ui.on_update_component_name(move |name| {
+            if let Some(window) = weak.upgrade() {
+                let mut state = state.borrow_mut();
+                let index = window.get_selected_component_index();
+                let component_id = state.project.components.get(index.max(0) as usize)
+                    .filter(|_| index >= 0).map(|component| component.id);
+                if let Some(id) = component_id {
+                    if state.rename_component(id, name.as_str()) {
+                        autosave(&mut state);
+                        refresh_ui(&window, &state);
+                        window.set_status("Componente renomeado".into());
+                    }
+                }
+            }
+        });
+    }
+    {
+        let weak = ui.as_weak();
+        let state = state.clone();
+        ui.on_insert_component(move |index| {
+            let mut state = state.borrow_mut();
+            let component_id = state.project.components.get(index as usize).map(|component| component.id);
+            if let Some(id) = component_id {
+                if state.insert_component(id) {
+                    autosave(&mut state);
+                    if let Some(window) = weak.upgrade() {
+                        refresh_ui(&window, &state);
+                        window.set_status("Instância vinculada inserida".into());
+                    }
+                }
+            }
+        });
+    }
+    {
+        let weak = ui.as_weak();
+        let state = state.clone();
+        ui.on_delete_component(move |index| {
+            let mut state = state.borrow_mut();
+            let component_id = state.project.components.get(index as usize).map(|component| component.id);
+            if let Some(id) = component_id {
+                if state.delete_component(id) {
+                    autosave(&mut state);
+                    if let Some(window) = weak.upgrade() {
+                        window.set_selected_component_index(-1);
+                        refresh_ui(&window, &state);
+                        window.set_status("Componente removido; instâncias existentes foram preservadas".into());
+                    }
+                }
             }
         });
     }
