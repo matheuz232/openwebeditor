@@ -43,13 +43,13 @@ def main() -> int:
             radius = max(1, round(radius_ratio / 10000 * source.width / 2))
             fill = 0 if bool(stroke["erase"]) else 255
             current = (x, y, radius, fill)
-            if previous is not None and previous[3] == fill:
+            if previous is not None and not bool(stroke.get("start", False)) and previous[3] == fill:
                 draw.line((previous[0], previous[1], x, y), fill=fill,
                           width=max(1, radius + radius), joint="curve")
             draw.ellipse((x-radius, y-radius, x+radius, y+radius), fill=fill)
             previous = current
         result = source.copy()
-        result.putalpha(alpha.filter(ImageFilter.GaussianBlur(radius=0.65)))
+        result.putalpha(alpha)
     else:
         # The first invocation downloads the selected ONNX weights. They are cached
         # by rembg and reused for subsequent images.
