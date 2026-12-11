@@ -39,8 +39,9 @@ def main() -> int:
         for stroke in strokes:
             x = round(max(0, min(10000, int(stroke["x"]))) / 10000 * source.width)
             y = round(max(0, min(10000, int(stroke["y"]))) / 10000 * source.height)
-            radius_ratio = max(1, min(2500, int(stroke["radius"])))
-            radius = max(1, round(radius_ratio / 10000 * source.width / 2))
+            brush_size = max(1, min(240, int(stroke["brush_size"])))
+            display_width = max(1, int(stroke["display_width"]))
+            radius = max(1, round(brush_size * source.width / display_width / 2))
             fill = 0 if bool(stroke["erase"]) else 255
             current = (x, y, radius, fill)
             if previous is not None and not bool(stroke.get("start", False)) and previous[3] == fill:
