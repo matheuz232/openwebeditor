@@ -11,11 +11,11 @@ OpenWeb Editor é um aplicativo desktop multiplataforma para criar páginas web 
 ### Edição visual
 - Painel de ferramentas com títulos, parágrafos, botões, seções, links, imagens, divisores, espaçadores, listas e containers.
 - Arrastar elementos da paleta para o canvas.
-- Importar imagens por diálogo nativo e copiá-las para a pasta de assets do projeto.
+- Importar imagens por diálogo nativo, copiá-las para a pasta de assets e reutilizá-las na biblioteca do projeto.
 - O arrastar arquivos do sistema operacional para o app depende do suporte externo de drag-and-drop do backend Slint; por enquanto, use o seletor de arquivos.
 - Seleção de elementos pelo canvas ou pela lista de camadas.
 - Editar conteúdo, links, cores, fundo, família tipográfica, tamanho, negrito, itálico e alinhamento.
-- Ajustar largura, altura, margem, padding e raio de borda.
+- Ajustar largura, altura, margem, padding e raio de borda, com prévia de dimensões de imagem.
 - Ocultar/mostrar, duplicar, excluir e reordenar elementos.
 - Pré-visualização de texto, imagens e estilos no canvas.
 
