@@ -56,7 +56,7 @@ fn render_element(element: &crate::project::Element) -> String {
         ElementKind::Heading => format!("<h1 style=\"{}\">{}</h1>", style, content),
         ElementKind::Paragraph => format!("<p style=\"{}\">{}</p>", style, content.replace('\n', "<br>")),
         ElementKind::Button => format!("<a class=\"button\" style=\"{}\" href=\"{}\">{}</a>", style, escape_attr(&safe_href(&element.href)), content),
-        ElementKind::Link => format!("<a style=\"{}\" href=\"{}\">{}</a>", style, escape_attr(&element.href), content),
+        ElementKind::Link => format!("<a style=\"{}\" href=\"{}\">{}</a>", style, escape_attr(&safe_href(&element.href)), content),
         ElementKind::Section | ElementKind::Container => format!("<section style=\"{}\">{}</section>", style, content),
         ElementKind::Image => format!("<figure style=\"{}\"><img src=\"{}\" alt=\"{}\"></figure>", style, escape_attr(&safe_asset_path(&element.asset_path)), content),
         ElementKind::Divider => "<hr class=\"divider\">".into(),
