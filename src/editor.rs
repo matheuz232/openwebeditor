@@ -86,8 +86,6 @@ impl EditorState {
             let insert_at = page.elements.iter().position(|element| ids.contains(&element.id)).unwrap_or(page.elements.len());
             for element in page.elements.iter_mut().filter(|element| ids.contains(&element.id)) {
                 element.parent_id = Some(container_id);
-                element.style.position_x -= min_x;
-                element.style.position_y -= min_y;
             }
             page.elements.insert(insert_at, container);
         }
