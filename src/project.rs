@@ -97,7 +97,10 @@ impl Project {
             Self{name:if legacy.name.is_empty(){"Meu primeiro site".into()}else{legacy.name},pages:vec![page],..Self::default()}
         };
         if project.pages.is_empty(){project.pages.push(Page::new("Início"));}
-        project.active_page=project.active_page.min(project.pages.len()-1);Ok(project)
+        project.active_page=project.active_page.min(project.pages.len()-1);
+        let max_id=project.pages.iter().flat_map(|page|std::iter::once(page.id).chain(page.elements.iter().map(|element|element.id))).max().unwrap_or(0);
+        NEXT_ID.fetch_max(max_id.saturating_add(1),Ordering::Relaxed);
+        Ok(project)
     }
     pub fn add_page(&mut self,name:&str){
         let mut page=Page::new(name);
@@ -147,6 +150,8 @@ mod tests {
         let loaded=Project::load(&path).unwrap();
         assert_eq!(loaded.name,"Antigo");
         assert_eq!(loaded.pages[0].elements.len(),1);
+        let new_element=Element::new(ElementKind::Paragraph);
+        assert!(new_element.id>7);
         let _=fs::remove_file(path);
     }
     #[test]
