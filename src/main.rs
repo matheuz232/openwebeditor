@@ -975,10 +975,10 @@ fn main() -> Result<(), slint::PlatformError> {
         });
     }
     {
-        let strokes = Rc::new(RefCell::new(Vec::<(i32,i32,i32,bool)>::new()));
+        let strokes = Rc::new(RefCell::new(Vec::<(i32,i32,i32,bool,bool)>::new()));
         let stroke_buffer = strokes.clone();
-        ui.on_mask_brush_point(move |x, y, radius, erase| {
-            stroke_buffer.borrow_mut().push((x.clamp(0,10000), y.clamp(0,10000), radius.clamp(1,2500), erase));
+        ui.on_mask_brush_point(move |x, y, radius, erase, start| {
+            stroke_buffer.borrow_mut().push((x.clamp(0,10000), y.clamp(0,10000), radius.clamp(1,2500), erase, start));
         });
         let clear_buffer = strokes.clone();
         let weak=ui.as_weak();
