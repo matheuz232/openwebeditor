@@ -40,6 +40,13 @@ Referência estudada: https://www.affectui.com/
 5. Padronizar estados vazios, progresso, erros e confirmações.
 6. Persistir preferências de layout e validar redimensionamento em diferentes resoluções.
 
-## Estado
+## Estado da adaptação
 
-Este guia define direção e critérios. Ele não afirma que os itens listados já foram implementados. Cada item deve ser entregue no código do aplicativo, conectado ao estado do projeto e validado em execução antes de ser marcado como concluído.
+**Já conectado ao código (compilação ainda não verificada):**
+- Command Menu com pesquisa por nome e execução de comandos nativos;
+- divisórias arrastáveis para redimensionar os painéis laterais;
+- ações de duplicar e excluir por linha na lista de camadas.
+
+**Ainda pendente:** persistência do layout, árvore hierárquica de camadas, menus contextuais dedicados, estados de feedback padronizados e navegação completa por teclado.
+
+Cada item só deve ser marcado como concluído após compilação e validação em execução. O catálogo/guia não substitui essa validação.
