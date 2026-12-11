@@ -135,12 +135,12 @@ impl EditorState {
             }
         }
     }
-    pub fn resize_selected_drag(&mut self, width_delta: i32, height_delta: i32) {
+    pub fn resize_selected_drag(&mut self, width_delta: i32, height_delta: i32, canvas_width: i32, canvas_height: i32) {
         if self.selected().is_none() { return; }
         if !self.transform_active { self.checkpoint(); self.transform_active = true; }
         if let Some(element) = self.selected_mut() {
-            let current_width = element.style.width.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(320);
-            let current_height = element.style.height.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(160);
+            let current_width = element.style.width.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(canvas_width.max(24));
+            let current_height = element.style.height.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(canvas_height.max(24));
             element.style.width = format!("{}px", current_width.saturating_add(width_delta).clamp(24, 4000));
             element.style.height = format!("{}px", current_height.saturating_add(height_delta).clamp(24, 4000));
         }
@@ -217,7 +217,7 @@ impl EditorState {
         if self.project.pages.len() <= 1 { return; }
         self.checkpoint(); let index=self.project.active_page;
         self.project.pages.remove(index); self.project.active_page=index.min(self.project.pages.len()-1);
-        self.selected_element=None;
+        self.clear_selection();
     }
     pub fn rename_active_page(&mut self, name: &str) {
         if self.project.active_page().is_none() { return; }
