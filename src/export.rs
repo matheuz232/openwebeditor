@@ -55,10 +55,10 @@ fn render_element(element: &crate::project::Element) -> String {
     match element.kind {
         ElementKind::Heading => format!("<h1 style=\"{}\">{}</h1>", style, content),
         ElementKind::Paragraph => format!("<p style=\"{}\">{}</p>", style, content.replace('\n', "<br>")),
-        ElementKind::Button => format!("<a class=\"button\" style=\"{}\" href=\"{}\">{}</a>", style, escape_attr(&element.href), content),
+        ElementKind::Button => format!("<a class=\"button\" style=\"{}\" href=\"{}\">{}</a>", style, escape_attr(&safe_href(&element.href)), content),
         ElementKind::Link => format!("<a style=\"{}\" href=\"{}\">{}</a>", style, escape_attr(&element.href), content),
         ElementKind::Section | ElementKind::Container => format!("<section style=\"{}\">{}</section>", style, content),
-        ElementKind::Image => format!("<figure style=\"{}\"><img src=\"{}\" alt=\"{}\"></figure>", style, escape_attr(&element.asset_path), content),
+        ElementKind::Image => format!("<figure style=\"{}\"><img src=\"{}\" alt=\"{}\"></figure>", style, escape_attr(&safe_asset_path(&element.asset_path)), content),
         ElementKind::Divider => "<hr class=\"divider\">".into(),
         ElementKind::Spacer => format!("<div class=\"spacer\" style=\"height:{}\" aria-hidden=\"true\"></div>", css_dimension(&s.height)),
         ElementKind::List => {
@@ -77,6 +77,17 @@ fn css_dimension(value: &str) -> String {
     if value == "auto" || value == "100%" || value == "100vw" { value.into() }
     else if let Some(number) = value.strip_suffix("px").and_then(|v| v.parse::<u32>().ok()) { format!("{}px", number) }
     else { "auto".into() }
+}
+fn safe_href(value: &str) -> String {
+    let value=value.trim();
+    let lower=value.to_ascii_lowercase();
+    if lower.starts_with("https://") || lower.starts_with("http://") || lower.starts_with("mailto:")
+        || lower.starts_with("tel:") || value.starts_with('#') || (!value.contains(':') && !value.starts_with("//")) {
+        value.to_string()
+    } else { "#".into() }
+}
+fn safe_asset_path(value: &str) -> String {
+    if value.starts_with("assets/") && !value.contains("..") { value.to_string() } else { String::new() }
 }
 fn escape_attr(value: &str) -> String { escape_html(value) }
 fn escape_html(value: &str) -> String {
