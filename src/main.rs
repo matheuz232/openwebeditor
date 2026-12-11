@@ -110,23 +110,37 @@ fn main() -> Result<(), slint::PlatformError> {
     let state = Rc::new(RefCell::new(restored.unwrap_or_else(|_| EditorState::new(Project::default()))));
     let dnd = ui.global::<EditorDnd>();
     dnd.on_string_to_transfer(|text| slint::DataTransfer::from(text));
-    dnd.on_transfer_to_string(|data| data.plain_text().unwrap_or_default());
-    dnd.on_can_drop(|data| data.has_plain_text());
+    dnd.on_transfer_to_string(|data| {
+        if let Ok(text)=data.plain_text(){text}
+        else if let Ok(mut paths)=data.file_paths(){paths.next().map(|p| p.to_string_lossy().to_string().into()).unwrap_or_default()}
+        else{SharedString::default()}
+    });
+    dnd.on_can_drop(|data| data.has_plain_text() || data.has_file_paths());
 
     {
         let weak=ui.as_weak(); let state=state.clone();
         ui.on_drop_tool(move |kind| {
-            let kind=match kind.as_str() {
-                "heading"=>Some(ElementKind::Heading), "paragraph"=>Some(ElementKind::Paragraph),
-                "button"=>Some(ElementKind::Button), "section"=>Some(ElementKind::Section),
-                "link"=>Some(ElementKind::Link), "image"=>Some(ElementKind::Image),
-                "divider"=>Some(ElementKind::Divider), "spacer"=>Some(ElementKind::Spacer),
-                "list"=>Some(ElementKind::List), "container"=>Some(ElementKind::Container), _=>None,
-            };
-            if let Some(kind)=kind {
-                let mut state=state.borrow_mut(); state.add_element(Element::new(kind)); autosave(&state);
-                if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
+            let mut state=state.borrow_mut();
+            if PathBuf::from(kind.as_str()).is_file() {
+                let source=PathBuf::from(kind.as_str());
+                let project_path=state.project_path.clone();
+                if let Ok(relative)=state.project.import_asset(&source,project_path.as_deref()) {
+                    let mut element=Element::new(ElementKind::Image);element.asset_path=relative;
+                    element.content=source.file_stem().and_then(|s|s.to_str()).unwrap_or("Imagem").to_string();
+                    state.add_element(element);
+                }
+            } else {
+                let kind=match kind.as_str() {
+                    "heading"=>Some(ElementKind::Heading), "paragraph"=>Some(ElementKind::Paragraph),
+                    "button"=>Some(ElementKind::Button), "section"=>Some(ElementKind::Section),
+                    "link"=>Some(ElementKind::Link), "image"=>Some(ElementKind::Image),
+                    "divider"=>Some(ElementKind::Divider), "spacer"=>Some(ElementKind::Spacer),
+                    "list"=>Some(ElementKind::List), "container"=>Some(ElementKind::Container), _=>None,
+                };
+                if let Some(kind)=kind { state.add_element(Element::new(kind)); }
             }
+            autosave(&state);
+            if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
         });
     }
 
