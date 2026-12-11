@@ -1,0 +1,21 @@
+{
+  "name": "OpenWeb Daylight",
+  "appearance": "light",
+  "colors": {
+    "background": "#F4F6FA",
+    "surface": "#FFFFFF",
+    "surface-elevated": "#F8FAFC",
+    "surface-hover": "#EEF2F7",
+    "border": "#E1E7EF",
+    "text-primary": "#172234",
+    "text-secondary": "#536174",
+    "text-muted": "#8290A3",
+    "accent": "#405FE8",
+    "accent-hover": "#294BD1",
+    "success": "#238A5B",
+    "warning": "#A66A0B",
+    "danger": "#C7434B"
+  },
+  "radius": { "small": 6, "medium": 9, "large": 12 },
+  "motion": { "fast_ms": 120, "normal_ms": 180, "slow_ms": 260 }
+}
