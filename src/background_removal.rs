@@ -1,4 +1,12 @@
-use std::{fs, path::Path, process::Command};
+use std::{fs, path::Path, process::Command, sync::atomic::{AtomicU64, Ordering}, time::{SystemTime, UNIX_EPOCH}};
+
+static TEMP_COUNTER: AtomicU64 = AtomicU64::new(0);
+
+fn unique_temp_path(prefix: &str, extension: &str) -> std::path::PathBuf {
+    let timestamp = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
+    let counter = TEMP_COUNTER.fetch_add(1, Ordering::Relaxed);
+    std::env::temp_dir().join(format!("{prefix}-{}-{timestamp}-{counter}.{extension}", std::process::id()))
+}
 
 const WORKER: &str = include_str!("../tools/remove_background.py");
 
@@ -12,10 +20,7 @@ pub fn run(input: &Path, output: &Path, model: &str, refine_edges: bool, mask_ex
         return Err("Modelo de remoção de fundo desconhecido.".into());
     }
 
-    let script = std::env::temp_dir().join(format!(
-        "openwebeditor-remove-background-{}.py",
-        std::process::id()
-    ));
+    let script = unique_temp_path("openwebeditor-remove-background", "py");
     fs::write(&script, WORKER)
         .map_err(|error| format!("Não foi possível preparar o mecanismo de IA: {error}"))?;
 
@@ -75,15 +80,23 @@ pub fn run(input: &Path, output: &Path, model: &str, refine_edges: bool, mask_ex
 pub fn apply_mask_strokes(input: &Path, output: &Path, strokes: &[(i32, i32, i32, i32, bool, bool)]) -> Result<(), String> {
     if !input.is_file() { return Err("A imagem recortada não foi encontrada.".into()); }
     if strokes.is_empty() { return Err("Faça pelo menos um traço antes de aplicar.".into()); }
-    let script = std::env::temp_dir().join(format!("openwebeditor-mask-{}.py", std::process::id()));
-    let stroke_file = std::env::temp_dir().join(format!("openwebeditor-strokes-{}.json", std::process::id()));
+    let script = unique_temp_path("openwebeditor-mask", "py");
+    let stroke_file = unique_temp_path("openwebeditor-strokes", "json");
     fs::write(&script, WORKER).map_err(|error| format!("Não foi possível preparar o editor de máscara: {error}"))?;
     let payload: Vec<serde_json::Value> = strokes.iter().map(|(x,y,brush_size,display_width,erase,start)| serde_json::json!({
         "x": x.clamp(0, 10000), "y": y.clamp(0, 10000),
         "brush_size": brush_size.clamp(1, 240), "display_width": display_width.max(1), "erase": erase, "start": start
     })).collect();
-    fs::write(&stroke_file, serde_json::to_vec(&payload).map_err(|error| error.to_string())?)
-        .map_err(|error| format!("Não foi possível salvar os traços: {error}"))?;
+    let encoded = serde_json::to_vec(&payload).map_err(|error| format!("Não foi possível serializar os traços: {error}"))?;
+    if encoded.len() > 16 * 1024 * 1024 {
+        let _ = fs::remove_file(&script);
+        return Err("O histórico de pincel é muito grande. Aplique os traços em etapas menores.".into());
+    }
+    fs::write(&stroke_file, encoded)
+        .map_err(|error| {
+            let _ = fs::remove_file(&script);
+            format!("Não foi possível salvar os traços temporários: {error}")
+        })?;
 
     #[cfg(windows)]
     let interpreters: &[(&str, bool)] = &[("py", true), ("python", false)];
