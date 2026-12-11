@@ -277,8 +277,6 @@ export component MainWindow inherits Window {
                         Button { text: "Excluir"; clicked => { root.delete_selected(); } }
                         Button { text: "Todos"; clicked => { root.select_all_elements(); } }
                         Button { text: "Limpar"; clicked => { root.clear_selection(); } }
-                        Button { text: "Duplicar grupo"; clicked => { root.duplicate_selection(); } }
-                        Button { text: "Excluir grupo"; clicked => { root.delete_selection(); } }
                     }
                 }
             }
@@ -309,10 +307,10 @@ export component MainWindow inherits Window {
                         Button { text: "Desktop"; clicked => { root.preview_mode = "Desktop"; } }
                         Button { text: "Tablet"; clicked => { root.preview_mode = "Tablet"; } }
                         Button { text: "Mobile"; clicked => { root.preview_mode = "Mobile"; } }
-                        Button { text: "Mover <-"; tooltip: "Mover seleção para esquerda"; clicked => { root.move_selection(-10, 0); } }
-                        Button { text: "Mover ->"; tooltip: "Mover seleção para direita"; clicked => { root.move_selection(10, 0); } }
-                        Button { text: "Mover cima"; tooltip: "Mover seleção para cima"; clicked => { root.move_selection(0, -10); } }
-                        Button { text: "Mover baixo"; tooltip: "Mover seleção para baixo"; clicked => { root.move_selection(0, 10); } }
+                        Button { text: "←"; clicked => { root.move_selection(-10, 0); } }
+                        Button { text: "→"; clicked => { root.move_selection(10, 0); } }
+                        Button { text: "↑"; clicked => { root.move_selection(0, -10); } }
+                        Button { text: "↓"; clicked => { root.move_selection(0, 10); } }
                         Button { text: root.theme_dark ? "☼ Claro" : "☾ Escuro"; clicked => { root.toggle_theme(); } }
                     }
                     Rectangle {
@@ -450,14 +448,14 @@ export component MainWindow inherits Window {
                     HorizontalLayout {
                         Text { text: root.status; color: #8290a5; font-size: 10px; vertical-alignment: center; }
                         Rectangle { horizontal-stretch: 1; }
-                        Button { text: "Alinhar esquerda"; clicked => { root.align_selection("left"); } }
-                        Button { text: "Centro X"; clicked => { root.align_selection("center-x"); } }
-                        Button { text: "Direita"; clicked => { root.align_selection("right"); } }
-                        Button { text: "Topo"; clicked => { root.align_selection("top"); } }
-                        Button { text: "Centro Y"; clicked => { root.align_selection("center-y"); } }
-                        Button { text: "Base"; clicked => { root.align_selection("bottom"); } }
-                        Button { text: "Distribuir X"; clicked => { root.align_selection("distribute-x"); } }
-                        Button { text: "Distribuir Y"; clicked => { root.align_selection("distribute-y"); } }
+                        Button { text: "L"; clicked => { root.align_selection("left"); } }
+                        Button { text: "CX"; clicked => { root.align_selection("center-x"); } }
+                        Button { text: "R"; clicked => { root.align_selection("right"); } }
+                        Button { text: "T"; clicked => { root.align_selection("top"); } }
+                        Button { text: "CY"; clicked => { root.align_selection("center-y"); } }
+                        Button { text: "B"; clicked => { root.align_selection("bottom"); } }
+                        Button { text: "DX"; clicked => { root.align_selection("distribute-x"); } }
+                        Button { text: "DY"; clicked => { root.align_selection("distribute-y"); } }
                     }
                 }
                 DropArea {
