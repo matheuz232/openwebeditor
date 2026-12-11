@@ -83,7 +83,7 @@ export component MainWindow inherits Window {
                     Text { text: "OpenWeb Editor"; color: root.theme_dark ? #f4f6fb : #172234; font-size: 14px; font-weight: 800; }
                     Text { text: "VISUAL WEBSITE STUDIO"; color: #77859b; font-size: 8px; font-weight: 700; }
                 }
-                TextInput { text: root.project_name; color: root.theme_dark ? #dce3ed : #344054; edited => { root.update_project_name(self.text); } }
+                TextInput { text <=> root.project_name; color: root.theme_dark ? #dce3ed : #344054; edited => { root.update_project_name(self.text); } }
                 Rectangle { horizontal-stretch: 1; }
                 Button { text: "Novo"; clicked => { root.new_project(); } }
                 Button { text: "Abrir"; clicked => { root.open_project(); } }
