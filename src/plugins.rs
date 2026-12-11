@@ -147,7 +147,10 @@ impl PluginRegistry {
         let destination = root.join(&manifest.id);
         if destination.exists() { return Err("Já existe um plugin com esse ID. Remova a versão anterior primeiro.".into()); }
         let mut copied = 0usize;
-        copy_plugin_tree(source, &destination, &mut copied)?;
+        if let Err(error) = copy_plugin_tree(source, &destination, &mut copied) {
+            let _ = fs::remove_dir_all(&destination);
+            return Err(error);
+        }
         Ok(destination)
     }
 
