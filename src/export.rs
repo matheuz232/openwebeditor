@@ -14,19 +14,20 @@ pub fn export_site(project: &Project, destination: impl AsRef<Path>, project_roo
             if !same_file { fs::copy(source, target)?; }
         }
     }
+    let filenames = page_filenames(project);
     let mut nav = String::new();
     for (index, page) in project.pages.iter().enumerate() {
-        nav.push_str(&format!("<a href=\"{}\">{}</a>", page_filename(&page.slug, index), escape_html(&page.name)));
+        nav.push_str(&format!("<a href=\"{}\">{}</a>", escape_attr(&filenames[index]), escape_html(&page.name)));
     }
     for (index, page) in project.pages.iter().enumerate() {
-        let body = render_page_elements(&page.elements, None, false).join("\n    ");
+        let body = render_page_elements(&page.elements).join("\n    ");
         let page_height = page.elements.iter().map(|e| e.style.position_y.saturating_add(e.style.height.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(220))).max().unwrap_or(0).saturating_add(80).max(900);
         let html = format!(r#"<!doctype html>
 <html lang="pt-BR">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="OpenWeb Editor"><title>{}</title><link rel="stylesheet" href="style.css"></head>
 <body><header class="site-header"><a class="brand" href="index.html">{}</a><nav>{}</nav></header><main class="page" style="min-height:{}px">{}</main><footer class="site-footer">Criado com OpenWeb Editor</footer><script src="script.js"></script></body></html>
 "#, escape_html(&format!("{} — {}", project.name, page.name)), escape_html(&project.name), nav, page_height, body);
-        fs::write(destination.join(page_filename(&page.slug, index)), html)?;
+        fs::write(destination.join(&filenames[index]), html)?;
     }
     let css = r#"*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#202b3a;background:#f5f7fb}.site-header{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px max(24px,calc((100% - 1120px)/2));background:#fff;border-bottom:1px solid #e8edf4}.brand{font-weight:800;color:#172234;text-decoration:none}.site-header nav{display:flex;gap:18px;flex-wrap:wrap}.site-header nav a{color:#667085;text-decoration:none;font-size:14px} .page{position:relative;width:min(100% - 32px,1120px);min-height:1800px;margin:40px auto;padding:0;background:#fff;border:1px solid #e8edf4;border-radius:18px;box-shadow:0 16px 50px #18243a0b}.page h1{font-size:clamp(2rem,5vw,4rem);line-height:1.08;letter-spacing:-.04em}.page p{line-height:1.75;color:#596579}.page section{margin:24px 0;padding:24px;background:#f3f6fa;border-radius:12px}.page img{display:block;max-width:100%;height:auto;border-radius:10px}.owe-container{min-width:0;align-items:stretch}.owe-container>*{min-width:0;max-width:100%}.button{display:inline-flex;align-items:center;justify-content:center;padding:12px 20px;color:#fff;background:#536dfe;border-radius:8px;text-decoration:none;font-weight:650;transition:transform .15s,background .15s}.button:hover{background:#4058df;transform:translateY(-1px)}.divider{border:0;border-top:1px solid #e4e9f0;margin:24px 0}.spacer{height:32px}.site-footer{text-align:center;padding:28px;color:#8b95a5;font-size:13px}@media(max-width:640px){.site-header{align-items:flex-start;flex-direction:column} .page{margin:16px auto;padding:0;border-radius:12px}.owe-container{flex-direction:column!important;grid-template-columns:1fr!important}}
 "#;
@@ -42,20 +43,58 @@ pub fn export_site(project: &Project, destination: impl AsRef<Path>, project_roo
     Ok(())
 }
 
-fn page_filename(slug: &str, index: usize) -> String {
-    if index == 0 { "index.html".into() } else {
-        let safe = if slug.is_empty() { format!("pagina-{}", index + 1) } else { slug.to_string() };
-        format!("{}.html", safe)
-    }
+fn page_filenames(project: &Project) -> Vec<String> {
+    let mut used = std::collections::HashSet::new();
+    project.pages.iter().enumerate().map(|(index, page)| {
+        if index == 0 { return "index.html".to_string(); }
+        let slug = page.slug.trim().to_ascii_lowercase();
+        let safe: String = slug.chars().filter(|character| character.is_ascii_alphanumeric() || *character == '-').collect();
+        let base = safe.trim_matches('-');
+        let base = if base.is_empty() { format!("pagina-{}", index + 1) } else { base.to_string() };
+        let mut candidate = format!("{base}.html");
+        let mut suffix = 2usize;
+        while !used.insert(candidate.clone()) {
+            candidate = format!("{base}-{suffix}.html");
+            suffix += 1;
+        }
+        candidate
+    }).collect()
 }
-fn render_page_elements(elements: &[crate::project::Element], parent_id: Option<u64>, nested: bool) -> Vec<String> {
-    elements.iter().filter(|element| element.visible && element.parent_id == parent_id)
-        .map(|element| {
-            let children = if element.kind == ElementKind::Container {
-                render_page_elements(elements, Some(element.id), true).join("\n")
-            } else { String::new() };
-            render_element(element, &children, nested)
-        }).collect()
+
+fn render_page_elements(elements: &[crate::project::Element]) -> Vec<String> {
+    fn render_children(
+        elements: &[crate::project::Element],
+        parent_id: Option<u64>,
+        nested: bool,
+        visited: &mut std::collections::HashSet<u64>,
+    ) -> Vec<String> {
+        elements.iter()
+            .filter(|element| element.visible && element.parent_id == parent_id && !visited.contains(&element.id))
+            .map(|element| {
+                visited.insert(element.id);
+                let children = if element.kind == ElementKind::Container {
+                    render_children(elements, Some(element.id), true, visited).join("\\n")
+                } else {
+                    String::new()
+                };
+                render_element(element, &children, nested)
+            })
+            .collect()
+    }
+
+    let mut visited = std::collections::HashSet::new();
+    let mut rendered = render_children(elements, None, false, &mut visited);
+    // Recover orphaned or cyclic imported nodes instead of silently dropping them.
+    for element in elements.iter().filter(|element| element.visible && !visited.contains(&element.id)) {
+        visited.insert(element.id);
+        let children = if element.kind == ElementKind::Container {
+            render_children(elements, Some(element.id), true, &mut visited).join("\\n")
+        } else {
+            String::new()
+        };
+        rendered.push(render_element(element, &children, false));
+    }
+    rendered
 }
 fn render_element(element: &crate::project::Element, children: &str, nested: bool) -> String {
     let s = &element.style;
