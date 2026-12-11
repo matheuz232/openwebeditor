@@ -1050,6 +1050,7 @@ fn main() -> Result<(), slint::PlatformError> {
             let editor_state=state.clone();
             let timer=mask_timer.clone();
             let stroke_buffer=apply_buffer.clone();
+            let redo_stroke_buffer=apply_redo_buffer.clone();
             mask_timer.borrow_mut().start(slint::TimerMode::Repeated,std::time::Duration::from_millis(150),move || {
                 let completed=result_slot.lock().ok().and_then(|mut slot|slot.take());
                 let Some(result)=completed else{return;};
@@ -1066,7 +1067,7 @@ fn main() -> Result<(), slint::PlatformError> {
                                     state.update_selected(|element|if element.kind==ElementKind::Image{element.asset_path=relative;});
                                     autosave(&mut state);
                                     stroke_buffer.borrow_mut().clear();
-                                    apply_redo_buffer.borrow_mut().clear();
+                                    redo_stroke_buffer.borrow_mut().clear();
                                     if let Some(window)=weak_window.upgrade(){
                                         window.set_mask_undo_count(0);
                                         window.set_mask_redo_count(0);
