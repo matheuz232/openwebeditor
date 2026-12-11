@@ -86,6 +86,7 @@ export component MainWindow inherits Window {
     in-out property <string> selected_blend_mode: "normal";
     in-out property <string> selected_box_shadow: "";
     in-out property <string> selected_text_shadow: "";
+    in-out property <string> background_removal_model: "Geral • alta qualidade";
     in-out property <string> custom_css: "";
     in-out property <string> custom_js: "";
     in-out property <int> selected_margin: 8;
@@ -135,6 +136,7 @@ export component MainWindow inherits Window {
     callback select_component(int); callback update_component_name(string); callback insert_component(int); callback delete_component(int);
     callback wrap_selection_in_container(); callback set_container_layout(string); callback set_container_direction(string); callback set_container_gap(int); callback set_container_columns(int);
     callback update_selected_filter(string); callback update_selected_blend_mode(string); callback update_selected_box_shadow(string); callback update_selected_text_shadow(string);
+    callback remove_background(string);
 
     MenuBar {
         Menu {
@@ -556,6 +558,18 @@ export component MainWindow inherits Window {
                         VerticalLayout {
                             spacing: 8px;
                     Text { text: root.selected_kind; color: root.theme_dark ? #e6ebf3 : #172234; font-size: 13px; font-weight: 700; }
+                    if root.selected_kind == "Imagem": VerticalLayout {
+                        spacing: 5px;
+                        Rectangle { height: 1px; background: root.theme_dark ? #273243 : #e1e7ef; }
+                        Text { text: "REMOÇÃO DE FUNDO COM IA"; color: #8290a5; font-size: 9px; font-weight: 800; }
+                        ComboBox {
+                            model: ["Geral • alta qualidade", "Retrato • cabelo", "Lite • rápido"];
+                            current-value: root.background_removal_model;
+                            selected(value) => { root.background_removal_model = value; }
+                        }
+                        Button { text: "✦  Remover fundo"; clicked => { root.remove_background(root.background_removal_model); } }
+                        Text { text: "BiRefNet local · preserva transparência e exporta PNG. Primeiro uso baixa o modelo (até ~1 GB)."; color: #8290a5; font-size: 8px; wrap: word-wrap; }
+                    }
                     Text { text: "Nome"; color: #8290a5; font-size: 9px; }
                     TextInput { text <=> root.selected_name; color: root.theme_dark ? #c5cfdd : #344054; edited => { root.update_selected_name(self.text); } }
                     Text { text: "Conteúdo"; color: #8290a5; font-size: 9px; }
