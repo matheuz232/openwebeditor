@@ -31,7 +31,7 @@ impl Default for ElementStyle {
 #[serde(default)]
 pub struct Element {
     pub id:u64, pub kind:ElementKind, pub name:String, pub content:String, pub href:String,
-    pub asset_path:String, pub visible:bool, pub style:ElementStyle, pub parent_id:Option<u64>,
+    pub asset_path:String, pub original_asset_path:String, pub visible:bool, pub style:ElementStyle, pub parent_id:Option<u64>,
     pub component_id:Option<u64>, pub component_instance_id:Option<u64>, pub component_part_id:Option<u64>,
 }
 impl Default for Element { fn default()->Self { Self::new(ElementKind::Paragraph) } }
@@ -51,7 +51,7 @@ impl Element {
             ElementKind::Section | ElementKind::Container => { style.padding=24; }
             _ => {}
         }
-        Self{id:next_id(),kind,name:name.into(),content:content.into(),href:"#".into(),asset_path:String::new(),visible:true,style,parent_id:None,component_id:None,component_instance_id:None,component_part_id:None}
+        Self{id:next_id(),kind,name:name.into(),content:content.into(),href:"#".into(),asset_path:String::new(),original_asset_path:String::new(),visible:true,style,parent_id:None,component_id:None,component_instance_id:None,component_part_id:None}
     }
     pub fn label(&self)->String {
         let preview=self.content.lines().next().unwrap_or("");
@@ -95,7 +95,7 @@ impl Default for Project {
         let mut title=Element::new(ElementKind::Heading);title.content="Seu próximo grande projeto começa aqui.".into();title.style.font_size=40;title.style.position_y=0;home.elements.push(title);
         let mut intro=Element::new(ElementKind::Paragraph);intro.content="Crie uma experiência incrível para seus visitantes com um site moderno e responsivo.".into();intro.style.font_size=18;intro.style.color="#667085".into();intro.style.position_y=120;home.elements.push(intro);
         let mut button=Element::new(ElementKind::Button);button.content="Começar agora".into();button.href="#contato".into();button.style.position_y=240;home.elements.push(button);
-        Self{schema_version:6,name:"Meu primeiro site".into(),pages:vec![home],active_page:0,assets:Vec::new(),theme:"midnight".into(),animations_enabled:true,custom_css:String::new(),custom_js:String::new(),components:Vec::new()}
+        Self{schema_version:7,name:"Meu primeiro site".into(),pages:vec![home],active_page:0,assets:Vec::new(),theme:"midnight".into(),animations_enabled:true,custom_css:String::new(),custom_js:String::new(),components:Vec::new()}
     }
 }
 impl Project {
@@ -129,6 +129,7 @@ impl Project {
         if project.schema_version < 4 { project.components = Vec::new(); project.schema_version = 4; }
         if project.schema_version < 5 { project.schema_version = 5; }
         if project.schema_version < 6 { project.schema_version = 6; }
+        if project.schema_version < 7 { project.schema_version = 7; }
         project.active_page=project.active_page.min(project.pages.len()-1);
         let max_id=project.pages.iter().flat_map(|page|std::iter::once(page.id).chain(page.elements.iter().map(|element|element.id))).chain(project.components.iter().flat_map(|component|std::iter::once(component.id).chain(component.elements.iter().map(|element|element.id)))).max().unwrap_or(0);
         NEXT_ID.fetch_max(max_id.saturating_add(1),Ordering::Relaxed);
@@ -167,7 +168,7 @@ mod tests {
         assert_eq!(project.pages.len(),1);
         assert_eq!(project.pages[0].name,"Início");
         assert_eq!(project.pages[0].elements.len(),3);
-        assert_eq!(project.schema_version,6);
+        assert_eq!(project.schema_version,7);
         assert_eq!(project.pages[0].elements[2].style.position_y,240);
     }
     #[test]
@@ -184,7 +185,7 @@ mod tests {
         let loaded=Project::load(&path).unwrap();
         assert_eq!(loaded.name,"Antigo");
         assert_eq!(loaded.pages[0].elements.len(),2);
-        assert_eq!(loaded.schema_version,6);
+        assert_eq!(loaded.schema_version,7);
         assert_eq!(loaded.pages[0].elements[1].style.position_y,120);
         let new_element=Element::new(ElementKind::Paragraph);
         assert!(new_element.id>7);
