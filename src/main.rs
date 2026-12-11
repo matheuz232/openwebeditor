@@ -4,11 +4,13 @@ mod project;
 mod plugins;
 mod theme;
 mod library;
+mod background_removal;
 
 use editor::EditorState;
 use project::{Element, ElementKind, Project};
 use plugins::PluginRegistry;
 use library::build_preset;
+use background_removal::run as run_background_removal;
 use slint::{Color, Image, ModelRc, SharedString, VecModel};
 use std::{cell::RefCell, rc::Rc, path::{Path, PathBuf}, fs};
 
@@ -821,6 +823,76 @@ fn main() -> Result<(), slint::PlatformError> {
                 state.add_element(element);autosave(&mut state);
             }
             if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
+        });
+    }
+    {
+        let weak = ui.as_weak();
+        let state = state.clone();
+        ui.on_remove_background(move |model: SharedString| {
+            let source = {
+                let state = state.borrow();
+                state.selected().and_then(|element| {
+                    if element.kind != ElementKind::Image || element.asset_path.is_empty() {
+                        None
+                    } else {
+                        let root = state.project_path.as_deref()
+                            .and_then(Path::parent).unwrap_or_else(|| Path::new("."));
+                        Some(root.join(&element.asset_path))
+                    }
+                })
+            }.or_else(|| rfd::FileDialog::new()
+                .add_filter("Imagens", &["png", "jpg", "jpeg", "webp", "bmp", "tif", "tiff"])
+                .pick_file());
+
+            let Some(source) = source else { return; };
+            let output = std::env::temp_dir().join(format!(
+                "owe-cutout-{}-{}.png",
+                std::process::id(),
+                std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
+                    .map(|duration| duration.as_nanos()).unwrap_or(0)
+            ));
+            if let Some(window) = weak.upgrade() {
+                window.set_status("Removendo o fundo com IA… a primeira execução pode baixar o modelo.".into());
+            }
+
+            let model_id = match model.as_str() {
+                "Retrato • cabelo" => "birefnet-portrait",
+                "Lite • rápido" => "birefnet-general-lite",
+                _ => "birefnet-general",
+            };
+            let result = run_background_removal(&source, &output, model_id, true);
+            match result {
+                Ok(()) => {
+                    let mut state = state.borrow_mut();
+                    let project_path = state.project_path.clone();
+                    match state.project.import_asset(&output, project_path.as_deref()) {
+                        Ok(relative) => {
+                            state.update_selected(|element| {
+                                if element.kind == ElementKind::Image {
+                                    element.asset_path = relative;
+                                }
+                            });
+                            autosave(&mut state);
+                            if let Some(window) = weak.upgrade() {
+                                refresh_ui(&window, &state);
+                                window.set_status("Fundo removido! PNG transparente aplicado à imagem.".into());
+                            }
+                        }
+                        Err(error) => {
+                            if let Some(window) = weak.upgrade() {
+                                window.set_status(format!("Fundo removido, mas não foi possível importar o PNG: {error}").into());
+                            }
+                        }
+                    }
+                }
+                Err(error) => {
+                    if let Some(window) = weak.upgrade() {
+                        refresh_ui(&window, &state.borrow());
+                        window.set_status(format!("Falha ao remover fundo: {error}").into());
+                    }
+                }
+            }
+            let _ = fs::remove_file(&output);
         });
     }
     {
