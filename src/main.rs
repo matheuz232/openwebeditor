@@ -20,6 +20,8 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
     ui.set_active_page(state.project.active_page as i32);
     ui.set_project_name(state.project.name.clone().into());
     ui.set_theme_dark(state.project.theme != "daylight");
+    ui.set_custom_css(state.project.custom_css.clone().into());
+    ui.set_custom_js(state.project.custom_js.clone().into());
     if let Some(e) = state.selected() {
         let index = state.project.active_page().and_then(|p| p.elements.iter().position(|x| x.id == e.id)).unwrap_or(0);
         ui.set_selected_element_index(index as i32);
@@ -29,6 +31,12 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
         ui.set_selected_background(e.style.background.clone().into());
         ui.set_selected_font_size(e.style.font_size as i32);
         ui.set_selected_align(e.style.text_align.clone().into());
+        ui.set_selected_margin(e.style.margin as i32);
+        ui.set_selected_padding(e.style.padding as i32);
+        ui.set_selected_radius(e.style.border_radius as i32);
+        ui.set_selected_width(e.style.width.clone().into());
+        ui.set_selected_height(e.style.height.clone().into());
+        ui.set_selected_visible(e.visible);
         ui.set_selected_name(e.name.clone().into());
         ui.set_selected_kind(e.kind.label().into());
     } else {
@@ -105,7 +113,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 let mut state=state.borrow_mut();
                 state.update_selected(|e| ($body)(e,&value));
                 autosave(&state);
-                if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
+                if let Some(ui)=weak.upgrade(){ui.set_status("Alteração aplicada".into());}
             });
         }};
     }
@@ -117,6 +125,32 @@ fn main() -> Result<(), slint::PlatformError> {
     update_selected!(on_update_selected_align, |e: &mut Element, v: &SharedString| {
         e.style.text_align=match v.as_str(){"center"|"right"|"justify"=>v.to_string(),_=>"left".into()};
     });
+    update_selected!(on_update_selected_margin, |e: &mut Element, v: &i32| e.style.margin=(*v).clamp(0,200) as u16);
+    update_selected!(on_update_selected_padding, |e: &mut Element, v: &i32| e.style.padding=(*v).clamp(0,200) as u16);
+    update_selected!(on_update_selected_radius, |e: &mut Element, v: &i32| e.style.border_radius=(*v).clamp(0,100) as u16);
+    update_selected!(on_update_selected_width, |e: &mut Element, v: &SharedString| e.style.width=v.to_string());
+    update_selected!(on_update_selected_height, |e: &mut Element, v: &SharedString| e.style.height=v.to_string());
+    {
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_toggle_element_visibility(move || {
+            let mut state=state.borrow_mut(); state.update_selected(|e| e.visible=!e.visible); autosave(&state);
+            if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
+        });
+    }
+    {
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_update_custom_css(move |value| {
+            let mut state=state.borrow_mut(); state.project.custom_css=value.to_string(); state.dirty=true; autosave(&state);
+            if let Some(ui)=weak.upgrade(){ui.set_status("CSS personalizado atualizado".into());}
+        });
+    }
+    {
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_update_custom_js(move |value| {
+            let mut state=state.borrow_mut(); state.project.custom_js=value.to_string(); state.dirty=true; autosave(&state);
+            if let Some(ui)=weak.upgrade(){ui.set_status("JavaScript personalizado atualizado".into());}
+        });
+    }
 
     macro_rules! state_action {
         ($callback:ident, $action:expr) => {{
