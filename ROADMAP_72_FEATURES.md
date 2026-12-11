@@ -1,6 +1,6 @@
 # OpenWeb Editor — plano de expansão com 72 funcionalidades
 
-Este documento é um backlog, não uma declaração de que tudo já está implementado. Os itens 1–12 descrevem a base existente; os demais são planejados. Marque um recurso como concluído somente após implementação, testes e validação visual.
+Este documento acompanha a expansão do produto. Os itens marcados [x] estão presentes no código, mas ainda aguardam compilação e validação integrada. Os itens [ ] são planejados; não devem ser anunciados como recursos prontos.
 
 ## Base existente (1–12)
 1. Aplicativo desktop nativo Rust + Slint.
@@ -17,22 +17,23 @@ Este documento é um backlog, não uma declaração de que tudo já está implem
 12. Janela básica Code Studio integrada.
 
 ## Plataforma de plugins (13–28)
-13. Inventário de plugins instalados.
-14. Estado habilitado/desabilitado.
-15. Versionamento do schema de manifesto.
-16. Compatibilidade da API.
-17. Versão mínima do editor.
-18. Metadados de autor, licença, site e descrição.
-19. Categorias e tags pesquisáveis.
-20. Lista permitida de tipos de ação.
-21. Limite de tamanho de manifesto.
-22. Limite de ações e conteúdo.
-23. Diagnóstico de IDs duplicados.
-24. Diagnóstico de manifestos inválidos.
-25. Catálogo oficial de extensões.
-26. Busca e filtros do Marketplace.
-27. Instalação de pacotes assinados.
-28. Atualização, rollback e desinstalação.
+
+13. [x] Inventário de plugins com janela de gerenciamento.
+14. [x] Versionamento da API do manifesto.
+15. [x] Verificação de compatibilidade com a API.
+16. [x] Verificação da versão mínima do editor.
+17. [x] Metadados de autor, licença, homepage e descrição.
+18. [x] Categorias e tags declaradas.
+19. [x] Lista permitida de tipos de ação.
+20. [x] Limite de tamanho do manifesto.
+21. [x] Limites de ações e conteúdo por pacote.
+22. [x] Diagnóstico de IDs duplicados.
+23. [x] Diagnóstico de manifestos e ações inválidas.
+24. [x] Extensões desativadas permanecem no inventário sem registrar ações.
+25. [ ] Catálogo oficial de extensões.
+26. [ ] Busca e filtros do Marketplace.
+27. [ ] Instalação de pacotes assinados; a instalação atual é local, por pasta.
+28. [ ] Atualização, rollback e desinstalação pelo gerenciador.
 
 ## Segurança e ecossistema (29–42)
 29. Identidade do publicador.
