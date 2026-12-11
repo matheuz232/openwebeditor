@@ -4,7 +4,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageFilter, ImageOps
 from rembg import new_session, remove
 
 
@@ -18,6 +18,8 @@ def main() -> int:
         "birefnet-general-lite",
     ), default="birefnet-general")
     parser.add_argument("--refine-edges", action="store_true")
+    parser.add_argument("--mask-expand", type=int, default=0)
+    parser.add_argument("--mask-feather", type=int, default=0)
     args = parser.parse_args()
 
     if not args.input.is_file():
@@ -39,6 +41,17 @@ def main() -> int:
         })
 
     result = remove(source, session=session, **options).convert("RGBA")
+
+    alpha = result.getchannel("A")
+    expand = max(-40, min(40, args.mask_expand))
+    if expand:
+        kernel = abs(expand) * 2 + 1
+        operation = ImageFilter.MaxFilter if expand > 0 else ImageFilter.MinFilter
+        alpha = alpha.filter(operation(kernel))
+    feather = max(0, min(20, args.mask_feather))
+    if feather:
+        alpha = alpha.filter(ImageFilter.GaussianBlur(radius=feather))
+    result.putalpha(alpha)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     result.save(args.output, format="PNG", optimize=True)
     print(f"OK:{result.width}x{result.height}")
