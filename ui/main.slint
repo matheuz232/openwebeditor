@@ -223,7 +223,7 @@ export component MainWindow inherits Window {
                                                     padding: 28px; spacing: 12px;
                                                     for text_item[index] in root.preview_texts: Rectangle {
                                                         visible: root.preview_visibility[index];
-                                                        background: index == root.preview_selected_index ? #eef1ff : root.preview_backgrounds[index];
+                                                        background: root.preview_backgrounds[index];
                                                         border-color: index == root.preview_selected_index ? #aab7ff : #ffffff;
                                                         border-width: 1px;
                                                         border-radius: root.preview_radii[index] * 1px;
