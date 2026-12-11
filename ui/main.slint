@@ -441,7 +441,7 @@ export component MainWindow inherits Window {
                                                                             border-width: 1px; border-color: root.mask_brush_mode == "Apagar" ? #ff6b6b : #52d69a;
                                                                             border-radius: root.mask_brush_size * 1px / 2;
                                                                             background: transparent;
-                                                                            visible: self.has-pointer;
+                                                                            visible: self.pressed;
                                                                         }
                                                                     }
                                                                 }
