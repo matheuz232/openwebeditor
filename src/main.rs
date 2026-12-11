@@ -56,6 +56,8 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
     ui.set_preview_selected_index(preview_selected);
     let pages: Vec<SharedString> = state.project.pages.iter().map(|p| p.name.clone().into()).collect();
     ui.set_pages(ModelRc::new(VecModel::from(pages)));
+    let assets: Vec<SharedString> = state.project.assets.iter().cloned().map(Into::into).collect();
+    ui.set_assets(ModelRc::new(VecModel::from(assets)));
     ui.set_active_page(state.project.active_page as i32);
     ui.set_project_name(state.project.name.clone().into());
     ui.set_active_page_name(state.project.active_page().map(|p|p.name.clone()).unwrap_or_default().into());
@@ -215,6 +217,19 @@ fn main() -> Result<(), slint::PlatformError> {
     add_element_callback!(on_add_list, ElementKind::List);
     add_element_callback!(on_add_container, ElementKind::Container);
 
+    {
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_insert_asset(move |index| {
+            let mut state=state.borrow_mut();
+            if let Some(path)=state.project.assets.get(index as usize).cloned() {
+                let mut element=Element::new(ElementKind::Image);
+                element.asset_path=path.clone();
+                element.content=PathBuf::from(&path).file_stem().and_then(|s|s.to_str()).unwrap_or("Imagem").to_string();
+                state.add_element(element);autosave(&state);
+            }
+            if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
+        });
+    }
     {
         let weak=ui.as_weak(); let state=state.clone();
         ui.on_add_image(move || {
