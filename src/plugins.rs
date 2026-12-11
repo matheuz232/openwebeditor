@@ -147,7 +147,8 @@ impl PluginRegistry {
         let destination = root.join(&manifest.id);
         if destination.exists() { return Err("Já existe um plugin com esse ID. Remova a versão anterior primeiro.".into()); }
         let mut copied = 0usize;
-        if let Err(error) = copy_plugin_tree(source, &destination, &mut copied) {
+        let mut total_bytes = 0u64;
+        if let Err(error) = copy_plugin_tree(source, &destination, &mut copied, &mut total_bytes, 0) {
             let _ = fs::remove_dir_all(&destination);
             return Err(error);
         }
@@ -174,7 +175,8 @@ fn user_plugin_root() -> Result<PathBuf, String> {
     }
     Err("Não foi possível localizar a pasta de dados do usuário.".into())
 }
-fn copy_plugin_tree(source: &Path, destination: &Path, copied: &mut usize) -> Result<(), String> {
+fn copy_plugin_tree(source: &Path, destination: &Path, copied: &mut usize, total_bytes: &mut u64, depth: usize) -> Result<(), String> {
+    if depth > 12 { return Err("O pacote excede 12 níveis de pastas.".into()); }
     fs::create_dir_all(destination).map_err(|e| format!("Falha ao criar pasta do plugin: {e}"))?;
     let entries = fs::read_dir(source).map_err(|e| format!("Falha ao ler pacote: {e}"))?;
     for entry in entries {
@@ -183,12 +185,14 @@ fn copy_plugin_tree(source: &Path, destination: &Path, copied: &mut usize) -> Re
         if kind.is_symlink() { return Err("O pacote contém link simbólico; instalação bloqueada.".into()); }
         let target = destination.join(entry.file_name());
         if kind.is_dir() {
-            copy_plugin_tree(&entry.path(), &target, copied)?;
+            copy_plugin_tree(&entry.path(), &target, copied, total_bytes, depth + 1)?;
         } else if kind.is_file() {
             *copied += 1;
             if *copied > 500 { return Err("O pacote excede 500 arquivos.".into()); }
             let size = entry.metadata().map_err(|e| e.to_string())?.len();
             if size > 20 * 1024 * 1024 { return Err("Um arquivo do pacote excede 20 MiB.".into()); }
+            *total_bytes = total_bytes.saturating_add(size);
+            if *total_bytes > 100 * 1024 * 1024 { return Err("O pacote excede 100 MiB no total.".into()); }
             fs::copy(entry.path(), target).map_err(|e| format!("Falha ao copiar arquivo: {e}"))?;
         }
     }
