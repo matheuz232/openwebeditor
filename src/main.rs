@@ -176,6 +176,7 @@ fn command_catalog() -> Vec<&'static str> {
         "Inserir hero / destaque", "Inserir grade de recursos", "Inserir indicadores",
         "Inserir depoimentos", "Inserir planos e preços", "Inserir perguntas frequentes",
         "Inserir chamada para ação", "Inserir contato", "Inserir newsletter", "Inserir rodapé",
+        "Criar componente reutilizável da seleção", "Inserir último componente da biblioteca",
     ]
 }
 fn filtered_commands(query: &str) -> Vec<SharedString> {
@@ -211,7 +212,7 @@ mod command_palette_tests {
     }
 }
 
-fn autosave(state: &EditorState) { if let Err(error) = state.autosave() { eprintln!("Autosave: {error}"); } }
+fn autosave(state: &mut EditorState) { state.sync_linked_components(); if let Err(error) = state.autosave() { eprintln!("Autosave: {error}"); } }
 
 fn collect_code_files(root: &Path, depth: usize, out: &mut Vec<PathBuf>) {
     if depth > 5 || out.len() >= 500 { return; }
@@ -502,7 +503,7 @@ fn main() -> Result<(), slint::PlatformError> {
                                 element.content = path.file_stem().and_then(|s|s.to_str()).unwrap_or("Imagem").to_string();
                                 state.add_element(element);
                             }
-                            autosave(&state);
+                            autosave(&mut state);
                             if let Some(window) = weak.upgrade() { refresh_ui(&window, &state); }
                         }
                     } else {
@@ -528,6 +529,20 @@ fn main() -> Result<(), slint::PlatformError> {
                         autosave(&state);
                         if let Some(window) = weak.upgrade() { refresh_ui(&window, &state); }
                     }
+                }
+                "Criar componente reutilizável da seleção" => {
+                    let mut state = state.borrow_mut();
+                    if state.create_component_from_selection() {
+                        autosave(&mut state);
+                        if let Some(window) = weak.upgrade() { refresh_ui(&window, &state); window.set_status("Componente reutilizável criado".into()); }
+                    } else if let Some(window) = weak.upgrade() { window.set_status("Selecione um ou mais elementos primeiro".into()); }
+                }
+                "Inserir último componente da biblioteca" => {
+                    let mut state = state.borrow_mut();
+                    if state.insert_last_component() {
+                        autosave(&mut state);
+                        if let Some(window) = weak.upgrade() { refresh_ui(&window, &state); window.set_status("Instância vinculada inserida".into()); }
+                    } else if let Some(window) = weak.upgrade() { window.set_status("A biblioteca ainda não tem componentes".into()); }
                 }
                 "Criar página" => {
                     let mut state = state.borrow_mut();
