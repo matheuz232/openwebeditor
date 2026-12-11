@@ -382,12 +382,18 @@ impl EditorState {
         if originals.is_empty() { return; }
         self.checkpoint();
         let mut copies = Vec::new();
+        let mut id_map = std::collections::HashMap::new();
         for mut copy in originals {
+            let original_id = copy.id;
             copy.id = crate::project::Page::new("temporary").id;
+            id_map.insert(original_id, copy.id);
             copy.name.push_str(" (cópia)");
             copy.style.position_x = copy.style.position_x.saturating_add(16);
             copy.style.position_y = copy.style.position_y.saturating_add(16);
             copies.push(copy);
+        }
+        for copy in &mut copies {
+            copy.parent_id = copy.parent_id.and_then(|parent_id| id_map.get(&parent_id).copied().or(Some(parent_id)));
         }
         let new_ids = copies.iter().map(|element| element.id).collect::<Vec<_>>();
         if let Some(page) = self.project.active_page_mut() {
