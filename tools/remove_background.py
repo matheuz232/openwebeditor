@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Local, offline-after-first-download background removal for OpenWeb Editor."""
+import argparse
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageOps
+from rembg import new_session, remove
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("input", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--model", choices=(
+        "birefnet-general",
+        "birefnet-portrait",
+        "birefnet-general-lite",
+    ), default="birefnet-general")
+    parser.add_argument("--refine-edges", action="store_true")
+    args = parser.parse_args()
+
+    if not args.input.is_file():
+        raise FileNotFoundError(f"Imagem de entrada não encontrada: {args.input}")
+
+    with Image.open(args.input) as opened:
+        source = ImageOps.exif_transpose(opened).convert("RGBA")
+
+    # The first invocation downloads the selected ONNX weights. They are cached
+    # by rembg and reused for subsequent images.
+    session = new_session(args.model)
+    options = {}
+    if args.refine_edges:
+        options.update({
+            "alpha_matting": True,
+            "alpha_matting_foreground_threshold": 240,
+            "alpha_matting_background_threshold": 10,
+            "alpha_matting_erode_size": 10,
+        })
+
+    result = remove(source, session=session, **options).convert("RGBA")
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    result.save(args.output, format="PNG", optimize=True)
+    print(f"OK:{result.width}x{result.height}")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except Exception as exc:
+        print(f"ERRO: {exc}", file=sys.stderr)
+        raise SystemExit(1)
