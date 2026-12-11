@@ -56,6 +56,67 @@ impl EditorState {
             self.selected_element = self.selected_elements.last().copied();
         }
     }
+    pub fn wrap_selection_in_container(&mut self) -> bool {
+        let ids = self.selected_elements.clone();
+        if ids.is_empty() { return false; }
+        let Some(page) = self.project.active_page() else { return false; };
+        let selected = page.elements.iter().filter(|element| ids.contains(&element.id)).cloned().collect::<Vec<_>>();
+        if selected.is_empty() { return false; }
+        let min_x = selected.iter().map(|element| element.style.position_x).min().unwrap_or(0);
+        let min_y = selected.iter().map(|element| element.style.position_y).min().unwrap_or(0);
+        let max_x = selected.iter().map(|element| element.style.position_x.saturating_add(
+            element.style.width.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(240)
+        )).max().unwrap_or(min_x + 240);
+        let max_y = selected.iter().map(|element| element.style.position_y.saturating_add(
+            element.style.height.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(80)
+        )).max().unwrap_or(min_y + 80);
+        let mut container = Element::new(crate::project::ElementKind::Container);
+        container.name = "Container de layout".into();
+        container.content.clear();
+        container.style.position_x = min_x;
+        container.style.position_y = min_y;
+        container.style.width = format!("{}px", (max_x - min_x).max(240));
+        container.style.height = format!("{}px", (max_y - min_y).max(100));
+        container.style.padding = 16;
+        container.style.margin = 0;
+        container.style.background = "transparent".into();
+        let container_id = container.id;
+        self.checkpoint();
+        if let Some(page) = self.project.active_page_mut() {
+            let insert_at = page.elements.iter().position(|element| ids.contains(&element.id)).unwrap_or(page.elements.len());
+            for element in page.elements.iter_mut().filter(|element| ids.contains(&element.id)) {
+                element.parent_id = Some(container_id);
+                element.style.position_x -= min_x;
+                element.style.position_y -= min_y;
+            }
+            page.elements.insert(insert_at, container);
+        }
+        self.select(Some(container_id));
+        self.dirty = true;
+        true
+    }
+    pub fn set_selected_container_layout(&mut self, mode: &str) -> bool {
+        if !matches!(mode, "flex" | "grid") { return false; }
+        if !self.selected().is_some_and(|element| element.kind == crate::project::ElementKind::Container) { return false; }
+        self.update_selected(|element| element.style.layout_mode = mode.into());
+        true
+    }
+    pub fn set_selected_container_direction(&mut self, direction: &str) -> bool {
+        if !matches!(direction, "row" | "column") { return false; }
+        if !self.selected().is_some_and(|element| element.kind == crate::project::ElementKind::Container) { return false; }
+        self.update_selected(|element| element.style.flex_direction = direction.into());
+        true
+    }
+    pub fn set_selected_container_gap(&mut self, gap: u16) -> bool {
+        if !self.selected().is_some_and(|element| element.kind == crate::project::ElementKind::Container) { return false; }
+        self.update_selected(|element| element.style.layout_gap = gap.min(200));
+        true
+    }
+    pub fn set_selected_container_columns(&mut self, columns: u8) -> bool {
+        if !self.selected().is_some_and(|element| element.kind == crate::project::ElementKind::Container) { return false; }
+        self.update_selected(|element| element.style.grid_columns = columns.clamp(1, 12));
+        true
+    }
     pub fn create_component_from_selection(&mut self) -> bool {
         let ids = self.selected_elements.clone();
         if ids.is_empty() { return false; }
