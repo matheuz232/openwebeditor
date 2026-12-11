@@ -7,3 +7,9 @@ site-export/
 /dist/
 /backups/
 openwebeditor-project.owe
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.log
