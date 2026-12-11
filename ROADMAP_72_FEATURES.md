@@ -1,164 +1,131 @@
-# OpenWeb Editor — programa de expansão 10K+
+# OpenWeb Editor — roadmap de funcionalidades nativas 10K+
 
-Este documento separa **recursos existentes**, **entregas em desenvolvimento** e **blueprints planejados**. Um blueprint não é uma funcionalidade implementada: ele descreve uma combinação de domínio, capacidade e contexto que poderá virar uma extensão, ferramenta ou fluxo após desenvolvimento e validação.
+Este roadmap é sobre o **software principal**. Os itens são capacidades nativas do aplicativo desktop, não plugins. Um blueprint é uma especificação de backlog; não significa que o recurso já exista no código.
 
-## Estado real do produto
+## Direção do produto
 
-- Núcleo visual, projetos, páginas, exportação, Code Studio básico e plataforma declarativa local: presentes no código, ainda aguardando compilação e validação integrada.
-- Plugin Manager: inventário, diagnóstico, importação local de pasta e recarga.
-- Marketplace: janela nativa de descoberta por domínio, atalho para plugins instalados e importação local validada.
-- Ainda não existe catálogo remoto, login de publicador, avaliações, pagamento, distribuição automática, assinatura criptográfica ou runtime WASM.
+O OpenWeb Editor deve evoluir para um ambiente profissional de criação, edição, inspeção, teste e publicação de sites. O fluxo principal deve funcionar sem instalar plugins, extensões, Node.js ou ferramentas externas.
 
-## Programa de 10.240 blueprints de recursos
+## Estado atual conhecido
 
-A matriz expansível combina:
-- 16 domínios de produto;
-- 16 capacidades de software;
-- 40 contextos de uso.
+- Aplicativo desktop nativo em Rust + Slint.
+- Projetos multipágina, paleta de elementos, camadas, inspetor básico e prévia responsiva.
+- Importação de assets, salvamento automático, histórico básico e exportação HTML/CSS/JS.
+- Code Studio inicial para abrir e editar arquivos de texto.
+- Ainda faltam recursos profissionais importantes: alças de redimensionamento no canvas, posicionamento livre, breakpoints independentes completos, editor de código avançado, depuração, colaboração, testes integrados e publicação assistida.
+- A compilação integrada e os testes ainda precisam ser executados.
 
-Resultado: **16 × 16 × 40 = 10.240 blueprints únicos**. Eles são especificações planejadas e não devem ser anunciados como funcionalidades já prontas.
+## Catálogo de 10.240 funcionalidades nativas
 
-O gerador reproduz a matriz e grava JSON para triagem, priorização, atribuição e acompanhamento. Cada item tem ID estável, domínio, capacidade, contexto e estado inicial `proposed`.
+A matriz combina:
+- 32 módulos nativos do editor;
+- 16 capacidades;
+- 20 fluxos de trabalho.
 
-Execute:
+**32 × 16 × 20 = 10.240 blueprints de funcionalidades do produto principal.**
+
+Gere o catálogo JSON com:
+
 ```bash
-python3 tools/generate_feature_catalog.py --output feature-catalog/blueprints.json
+python3 tools/generate_feature_catalog.py --output feature-catalog/core-features.json
 ```
 
-## Domínios (16)
+Cada item contém ID estável, nome, módulo, capacidade, fluxo de trabalho, tipo `native-core-feature` e estado inicial `proposed`. Nenhum item é marcado como implementado automaticamente.
 
-1. Canvas e layout
-2. Tipografia
-3. Cores e tokens
-4. Componentes
-5. Assets e mídia
-6. Animação e interação
-7. Responsividade
-8. CMS e conteúdo
-9. SEO e descoberta
-10. Acessibilidade
-11. Performance
-12. Colaboração
-13. Integrações
-14. Automação
-15. Code Studio
-16. Publicação e deploy
+## Os 32 módulos nativos
 
-## Capacidades (16)
+1. Canvas visual
+2. Camadas e hierarquia
+3. Ferramentas de seleção
+4. Transformação e redimensionamento
+5. Motor de layout
+6. Tipografia
+7. Cores e design tokens
+8. Efeitos visuais
+9. Componentes e símbolos
+10. Biblioteca de assets
+11. Edição de imagens
+12. SVG e vetores
+13. Timeline e animações
+14. Interações e eventos
+15. Breakpoints responsivos
+16. Páginas e rotas
+17. CMS e conteúdo
+18. Formulários e entradas
+19. Dados e bindings
+20. Editor HTML
+21. Editor CSS
+22. Editor JavaScript
+23. Inteligência de código
+24. Prévia e depuração
+25. Ferramentas de SEO
+26. Acessibilidade
+27. Otimização de performance
+28. Testes e validação
+29. Gerenciamento de projetos
+30. Controle de versão
+31. Colaboração
+32. Publicação e deploy
 
-1. Criar
-2. Editar
-3. Duplicar
-4. Organizar
-5. Validar
-6. Converter
-7. Importar
-8. Exportar
-9. Automatizar
-10. Visualizar
-11. Comparar
-12. Auditar
-13. Otimizar
-14. Sincronizar
-15. Compartilhar
-16. Monitorar
+## Capacidades transversais (16)
 
-## Contextos (40)
+Criar, editar, configurar, inspecionar, transformar, organizar, reutilizar, importar, exportar, visualizar, validar, otimizar, automatizar, comparar, recuperar e processar em lote.
 
-Página institucional, landing page, portfólio, blog, documentação, dashboard, loja virtual, catálogo, página de produto, checkout, formulário, campanha, evento, comunidade, área de membros, painel administrativo, aplicativo web, site multilíngue, design system, biblioteca de componentes, microsite, página pessoal, currículo, agência, SaaS, marketplace, diretório, portal, intranet, base de conhecimento, newsletter, página de captura, página de preços, central de suporte, página de status, página de login, onboarding, relatório, galeria e site editorial.
+## Fluxos de trabalho (20)
 
-## Entregas rastreadas (72 itens iniciais)
+Elemento individual, seleção múltipla, página inteira, projeto inteiro, breakpoint desktop, breakpoint tablet, breakpoint mobile, componente reutilizável, design system, imagem, vetor, sequência de animação, interação do usuário, edição de conteúdo, fluxo de formulário, arquivo de código, prévia do site, auditoria de qualidade, espaço de trabalho em equipe e publicação em produção.
 
-### Base existente (1–12)
-1. [x] Aplicativo desktop nativo Rust + Slint.
-2. [x] Projetos com múltiplas páginas.
-3. [x] Paleta de elementos visuais.
-4. [x] Lista de camadas e seleção.
-5. [x] Inspetor básico de propriedades.
-6. [x] Prévia desktop/tablet/mobile.
-7. [x] Salvamento automático e recuperação.
-8. [x] Histórico desfazer/refazer.
-9. [x] Importação e pasta de assets.
-10. [x] Exportação multipágina HTML/CSS/JS.
-11. [x] Manifestos declarativos de plugins locais.
-12. [x] Janela básica Code Studio integrada.
+## Roadmap de implementação priorizado
 
-### Plataforma de plugins e Marketplace (13–28)
-13. [x] Inventário de plugins.
-14. [x] Versionamento da API.
-15. [x] Compatibilidade da API.
-16. [x] Versão mínima do editor.
-17. [x] Metadados de publicador.
-18. [x] Categorias e tags.
-19. [x] Lista permitida de ações.
-20. [x] Limite de manifesto.
-21. [x] Limites de ações e conteúdo.
-22. [x] Diagnóstico de IDs duplicados.
-23. [x] Diagnóstico de manifestos e ações.
-24. [x] Extensões desativadas não registram ações.
-25. [x] Janela Marketplace local.
-26. [x] Importação local validada a partir do Marketplace.
-27. [ ] Catálogo oficial remoto e pesquisa online.
-28. [ ] Atualização, rollback e desinstalação pelo gerenciador.
+### Fase 1 — Canvas profissional
+- Redimensionar elementos diretamente com alças.
+- Posicionamento livre e controles X/Y.
+- Guias, réguas, snapping e alinhamento inteligente.
+- Seleção múltipla, agrupamento e bloqueio de camadas.
+- Zoom, pan, minimapa e navegação por canvas.
+- Grid, Flexbox e constraints com controles visuais.
+- Breakpoints independentes com herança configurável.
 
-### Segurança e ecossistema (29–42)
-29. [ ] Identidade verificável do publicador.
-30. [ ] Hash SHA-256 de pacotes.
-31. [ ] Assinatura criptográfica.
-32. [ ] Revisão visual de permissões.
-33. [ ] Concessão e revogação granular.
-34. [ ] Runtime WASM isolado.
-35. [ ] Limites de memória e execução.
-36. [ ] API de capacidades permitidas.
-37. [ ] Intermediador de acesso à rede.
-38. [ ] Intermediador de acesso a arquivos.
-39. [ ] Modo de segurança sem plugins.
-40. [ ] Isolamento de falhas.
-41. [ ] SDK de extensões.
-42. [ ] CLI de validação e empacotamento.
+### Fase 2 — Design e componentes
+- Componentes reutilizáveis com propriedades e variantes.
+- Símbolos, instâncias e overrides.
+- Tokens globais de cor, tipografia, espaçamento e raio.
+- Gradientes, sombras, bordas, filtros e estados.
+- Editor de SVG e ferramentas de imagem.
+- Biblioteca de seções e padrões nativos.
 
-### Editor visual (43–58)
-43. [ ] Posicionamento livre no canvas.
-44. [ ] Alças de redimensionamento.
-45. [ ] Guias e encaixe inteligente.
-46. [ ] Seleção múltipla e agrupamento.
-47. [ ] Camadas aninhadas e símbolos.
-48. [ ] Copiar e colar estilos.
-49. [ ] Variantes de componentes.
-50. [ ] Componentes globais.
-51. [ ] Estilos por breakpoint.
-52. [ ] Controles Grid e Flexbox.
-53. [ ] Tokens de design.
-54. [ ] Escala tipográfica.
-55. [ ] Editor de paletas.
-56. [ ] Ferramentas SVG.
-57. [ ] Corte e compressão de imagens.
-58. [ ] Timeline e keyframes.
+### Fase 3 — Código profissional
+- Syntax highlighting e múltiplas abas.
+- Busca global, replace, snippets e autocomplete.
+- Formatação e lint para HTML, CSS e JavaScript.
+- Navegação por símbolos e diagnósticos.
+- Integração LSP opcional e terminal integrado controlado.
+- Git visual, diff e histórico de alterações.
 
-### Code Studio e qualidade (59–72)
-59. [ ] Realce sintático.
-60. [ ] Múltiplas abas.
-61. [ ] Busca e substituição.
-62. [ ] Navegação por símbolos.
-63. [ ] Autocomplete e snippets.
-64. [ ] Integração LSP.
-65. [ ] Terminal integrado seguro.
-66. [ ] Git visual.
-67. [ ] Diagnósticos HTML/CSS/JS.
-68. [ ] Auditoria de acessibilidade.
-69. [ ] Auditoria SEO.
-70. [ ] Relatório de desempenho.
-71. [ ] Servidor de prévia com live reload.
-72. [ ] Perfis de exportação e adaptadores de deploy.
+### Fase 4 — Interação e dados
+- Timeline com keyframes e easing.
+- Interações por gatilho, estado e ação.
+- Formulários com validação e estados.
+- CMS visual, coleções e campos dinâmicos.
+- Data bindings e fontes de dados configuráveis.
 
-## Priorização recomendada
+### Fase 5 — Qualidade e inteligência
+- Auditoria de acessibilidade e navegação por teclado.
+- SEO técnico, metadados e sitemap.
+- Relatórios de performance e otimização de assets.
+- Testes de links, formulários e responsividade.
+- Assistente de IA para gerar, explicar, refatorar e revisar código, sempre com aprovação antes de alterar o projeto.
 
-1. Validar a compilação e corrigir regressões antes de ampliar o runtime.
-2. Finalizar instalação, remoção, ativação e atualização de plugins.
-3. Construir catálogo remoto com revisão, assinatura e distribuição segura.
-4. Implementar WASM e permissões efetivas antes de permitir plugins executáveis.
-5. Avançar no canvas (redimensionamento, posicionamento, seleção múltipla).
-6. Evoluir Code Studio com abas, realce, busca e diagnósticos.
-7. Transformar blueprints priorizados em entregas pequenas, testadas e documentadas.
+### Fase 6 — Projeto e publicação
+- Gerenciamento de ambientes e variáveis.
+- Versionamento, snapshots e recuperação granular.
+- Colaboração e comentários.
+- Prévia local com live reload.
+- Exportação avançada, adaptadores de deploy e publicação assistida.
 
-**Regra de comunicação:** somente marcar um blueprint como concluído depois de existir implementação, testes e validação integrada.
+## Como medir progresso
+
+- Não contar combinações do catálogo como recursos entregues.
+- Marcar um recurso como concluído apenas quando estiver implementado no núcleo, coberto por testes e validado na aplicação.
+- Priorizar primeiro o canvas e o layout, porque são o centro da experiência de edição visual.
+- Manter plugins como extensão opcional, sem exigir plugins para funcionalidades essenciais.
