@@ -29,7 +29,7 @@ O canvas deve receber a maior área útil. Painéis laterais não devem competir
 ## Padrões inspirados no affectUI
 
 ### 1. Command Menu
-Uma única superfície de busca para encontrar ações do editor, ferramentas, páginas e comandos. Deve priorizar correspondência por nome, agrupar resultados por contexto, mostrar atalhos e permitir navegação por teclado. Não deve ser apenas uma caixa de busca decorativa: cada resultado precisa executar uma ação real.
+Uma única superfície de busca para encontrar ações nativas do editor. A versão atual filtra comandos pelo nome e executa ações reais; agrupamento por contexto, busca de páginas/elementos e navegação completa por teclado permanecem no roadmap.
 
 ### 2. Painéis redimensionáveis
 Divisórias com área de pega clara, limites mínimo/máximo e feedback durante o arraste. A largura dos painéis deve ser independente; recolher e restaurar um painel não pode perder o estado do outro. A implementação deve manter o canvas utilizável em janelas menores.
