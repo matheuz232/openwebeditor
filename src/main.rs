@@ -10,7 +10,7 @@ use editor::EditorState;
 use project::{Element, ElementKind, Project};
 use plugins::PluginRegistry;
 use library::build_preset;
-use background_removal::run as run_background_removal;
+use background_removal::{run as run_background_removal, apply_mask_strokes};
 use slint::{Color, Image, ModelRc, SharedString, VecModel};
 use std::{cell::RefCell, rc::Rc, path::{Path, PathBuf}, fs};
 
@@ -137,6 +137,7 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
         ui.set_selected_visible(e.visible);
         ui.set_selected_name(e.name.clone().into());
         ui.set_selected_original_available(!e.original_asset_path.is_empty());
+        ui.set_selected_cutout_available(!e.original_asset_path.is_empty() && e.asset_path != e.original_asset_path);
         ui.set_selected_kind(e.kind.label().into());
         ui.set_selected_font_family(e.style.font_family.clone().into());
         ui.set_selected_bold(e.style.font_weight >= 600);
@@ -148,7 +149,7 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
         ui.set_selected_text("".into()); ui.set_selected_href("".into());
         ui.set_selected_color("#202b3a".into()); ui.set_selected_background("transparent".into());
         ui.set_selected_font_size(16); ui.set_selected_align("left".into());
-        ui.set_selected_name("".into()); ui.set_selected_original_available(false); ui.set_selected_kind("Nenhum elemento selecionado".into());
+        ui.set_selected_name("".into()); ui.set_selected_original_available(false); ui.set_selected_cutout_available(false); ui.set_selected_kind("Nenhum elemento selecionado".into());
         ui.set_selected_x(0); ui.set_selected_y(0);
         ui.set_selected_font_family("system-ui".into()); ui.set_selected_bold(false); ui.set_selected_italic(false);
     }
@@ -971,6 +972,84 @@ fn main() -> Result<(), slint::PlatformError> {
                     window.set_status("Imagem original restaurada. O recorte continua salvo nos assets.".into());
                 }
             }
+        });
+    }
+    {
+        let strokes = Rc::new(RefCell::new(Vec::<(i32,i32,i32,bool)>::new()));
+        let stroke_buffer = strokes.clone();
+        ui.on_mask_brush_point(move |x, y, radius, erase| {
+            stroke_buffer.borrow_mut().push((x.clamp(0,10000), y.clamp(0,10000), radius.clamp(1,2500), erase));
+        });
+        let clear_buffer = strokes.clone();
+        let weak=ui.as_weak();
+        ui.on_clear_mask_brush(move || {
+            clear_buffer.borrow_mut().clear();
+            if let Some(window)=weak.upgrade(){window.set_status("Traços descartados.".into());}
+        });
+        let weak=ui.as_weak();
+        let state=state.clone();
+        let apply_buffer=strokes.clone();
+        let mask_timer=Rc::new(RefCell::new(slint::Timer::default()));
+        ui.on_apply_mask_brush(move || {
+            let (source, target_id) = {
+                let state=state.borrow();
+                let Some(element)=state.selected().filter(|element| element.kind==ElementKind::Image && !element.asset_path.is_empty()) else { return; };
+                let root=state.project_path.as_deref().and_then(Path::parent).unwrap_or_else(||Path::new("."));
+                (root.join(&element.asset_path), element.id)
+            };
+            let pending=apply_buffer.borrow().clone();
+            if pending.is_empty() {
+                if let Some(window)=weak.upgrade(){window.set_status("Faça traços no canvas antes de aplicar.".into());}
+                return;
+            }
+            let output=std::env::temp_dir().join(format!("owe-mask-{}-{}.png",std::process::id(),
+                std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d|d.as_nanos()).unwrap_or(0)));
+            if let Some(window)=weak.upgrade(){
+                window.set_background_removal_running(true);
+                window.set_status("Aplicando pincel à máscara…".into());
+            }
+            let result_slot=std::sync::Arc::new(std::sync::Mutex::new(None::<Result<(),String>>));
+            let worker_slot=result_slot.clone();
+            let worker_source=source.clone();
+            let worker_output=output.clone();
+            std::thread::spawn(move || {
+                let result=apply_mask_strokes(&worker_source,&worker_output,&pending);
+                if let Ok(mut slot)=worker_slot.lock(){*slot=Some(result);}
+            });
+            let weak_window=weak.clone();
+            let editor_state=state.clone();
+            let timer=mask_timer.clone();
+            let stroke_buffer=apply_buffer.clone();
+            mask_timer.borrow_mut().start(slint::TimerMode::Repeated,std::time::Duration::from_millis(150),move || {
+                let completed=result_slot.lock().ok().and_then(|mut slot|slot.take());
+                let Some(result)=completed else{return;};
+                timer.borrow_mut().stop();
+                if let Some(window)=weak_window.upgrade(){window.set_background_removal_running(false);}
+                match result {
+                    Ok(())=>{
+                        let mut state=editor_state.borrow_mut();
+                        let still_selected=state.selected().map(|element|element.id)==Some(target_id);
+                        if still_selected {
+                            let project_path=state.project_path.clone();
+                            match state.project.import_asset(&output,project_path.as_deref()) {
+                                Ok(relative)=>{
+                                    state.update_selected(|element|if element.kind==ElementKind::Image{element.asset_path=relative;});
+                                    autosave(&mut state);
+                                    stroke_buffer.borrow_mut().clear();
+                                    if let Some(window)=weak_window.upgrade(){
+                                        window.set_mask_brush_enabled(false);
+                                        refresh_ui(&window,&state);
+                                        window.set_status("Máscara atualizada. A imagem original continua preservada.".into());
+                                    }
+                                }
+                                Err(error)=>if let Some(window)=weak_window.upgrade(){window.set_status(format!("Falha ao importar máscara: {error}").into());}
+                            }
+                        } else if let Some(window)=weak_window.upgrade(){window.set_status("Máscara processada, mas a seleção mudou; resultado não aplicado.".into());}
+                    }
+                    Err(error)=>if let Some(window)=weak_window.upgrade(){window.set_status(format!("Falha ao aplicar pincel: {error}").into());}
+                }
+                let _=fs::remove_file(&output);
+            });
         });
     }
     {
