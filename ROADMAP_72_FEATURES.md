@@ -3,18 +3,18 @@
 Este documento acompanha a expansão do produto. Os itens marcados [x] estão presentes no código, mas ainda aguardam compilação e validação integrada. Os itens [ ] são planejados; não devem ser anunciados como recursos prontos.
 
 ## Base existente (1–12)
-1. Aplicativo desktop nativo Rust + Slint.
-2. Projetos com múltiplas páginas.
-3. Paleta de elementos visuais.
-4. Lista de camadas e seleção.
-5. Inspetor básico de propriedades.
-6. Prévia desktop/tablet/mobile.
-7. Salvamento automático e recuperação.
-8. Histórico desfazer/refazer.
-9. Importação e pasta de assets.
-10. Exportação multipágina HTML/CSS/JS.
-11. Manifestos declarativos de plugins locais.
-12. Janela básica Code Studio integrada.
+1. [x] Aplicativo desktop nativo Rust + Slint.
+2. [x] Projetos com múltiplas páginas.
+3. [x] Paleta de elementos visuais.
+4. [x] Lista de camadas e seleção.
+5. [x] Inspetor básico de propriedades.
+6. [x] Prévia desktop/tablet/mobile.
+7. [x] Salvamento automático e recuperação.
+8. [x] Histórico desfazer/refazer.
+9. [x] Importação e pasta de assets.
+10. [x] Exportação multipágina HTML/CSS/JS.
+11. [x] Manifestos declarativos de plugins locais.
+12. [x] Janela básica Code Studio integrada.
 
 ## Plataforma de plugins (13–28)
 
