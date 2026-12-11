@@ -31,11 +31,21 @@ def main() -> int:
     if args.mask_strokes is not None:
         # Manual edits operate on the existing cutout and never rerun the AI.
         import json
+        if not args.mask_strokes.is_file():
+            raise FileNotFoundError("Arquivo temporário dos traços não encontrado.")
+        if args.mask_strokes.stat().st_size > 16 * 1024 * 1024:
+            raise ValueError("O histórico de pincel excede o limite de 16 MB.")
         strokes = json.loads(args.mask_strokes.read_text(encoding="utf-8"))
+        if not isinstance(strokes, list) or not strokes:
+            raise ValueError("O histórico de pincel está vazio ou inválido.")
+        if len(strokes) > 200_000:
+            raise ValueError("Há traços demais para uma única aplicação.")
         alpha = source.getchannel("A")
         draw = ImageDraw.Draw(alpha)
         previous = None
         for stroke in strokes:
+            if not isinstance(stroke, dict):
+                raise ValueError("Um dos pontos do pincel está inválido.")
             x = round(max(0, min(10000, int(stroke["x"]))) / 10000 * source.width)
             y = round(max(0, min(10000, int(stroke["y"]))) / 10000 * source.height)
             brush_size = max(1, min(240, int(stroke["brush_size"])))
