@@ -2,14 +2,17 @@ import { Button, ScrollView } from "std-widgets.slint";
 
 export component MainWindow inherits Window {
     title: "OpenWeb Editor";
-    width: 1180px;
-    height: 760px;
-    min-width: 900px;
-    min-height: 600px;
-    background: #11151d;
+    width: 1440px;
+    height: 900px;
+    min-width: 1080px;
+    min-height: 680px;
+    background: #0b0e14;
 
     in-out property <[string]> elements: [];
     in-out property <string> status: "Pronto para criar";
+    in-out property <string> preview_mode: "Desktop";
+    in-out property <bool> show_inspector: true;
+
     callback add_heading();
     callback add_paragraph();
     callback add_button();
@@ -20,131 +23,288 @@ export component MainWindow inherits Window {
     VerticalLayout {
         spacing: 0px;
 
+        // Top application bar
         Rectangle {
-            height: 58px;
-            background: #191f2a;
+            height: 62px;
+            background: #111722;
+            border-color: #222c3a;
+            border-width: 0px;
             HorizontalLayout {
-                padding-left: 20px;
-                padding-right: 20px;
-                spacing: 14px;
-                Text {
-                    text: "OPENWEB";
-                    color: #ffffff;
-                    font-size: 18px;
-                    font-weight: 800;
-                    vertical-alignment: center;
+                padding-left: 22px;
+                padding-right: 18px;
+                spacing: 16px;
+                Rectangle {
+                    width: 30px;
+                    height: 30px;
+                    border-radius: 9px;
+                    background: #536dfe;
+                    Text {
+                        text: "O";
+                        color: #ffffff;
+                        font-size: 19px;
+                        font-weight: 900;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
                 }
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 0px;
+                    Text {
+                        text: "OpenWeb Editor";
+                        color: #f4f6fb;
+                        font-size: 14px;
+                        font-weight: 800;
+                    }
+                    Text {
+                        text: "VISUAL WEBSITE STUDIO";
+                        color: #77859b;
+                        font-size: 8px;
+                        font-weight: 700;
+                    }
+                }
+                Rectangle { width: 1px; height: 28px; background: #2a3545; }
                 Text {
-                    text: "EDITOR";
-                    color: #7e9cff;
+                    text: "Meu primeiro site";
+                    color: #aeb9ca;
                     font-size: 12px;
-                    font-weight: 700;
                     vertical-alignment: center;
                 }
                 Rectangle { horizontal-stretch: 1; }
-                Button { text: "Salvar projeto"; clicked => { root.save_project(); } }
+                Text {
+                    text: "●  Todas as alterações locais";
+                    color: #7d8ba1;
+                    font-size: 10px;
+                    vertical-alignment: center;
+                }
                 Button {
-                    text: "Exportar site";
+                    text: "Salvar";
+                    clicked => { root.save_project(); }
+                }
+                Button {
+                    text: "Exportar site  ↗";
                     clicked => { root.export_site(); }
-                    background: #315ee8;
+                    background: #536dfe;
+                    foreground: #ffffff;
                 }
             }
         }
 
+        // Main workspace
         HorizontalLayout {
             spacing: 0px;
 
+            // Left tools panel
             Rectangle {
-                width: 220px;
-                background: #191f2a;
+                width: 232px;
+                background: #111722;
+                border-color: #222c3a;
+                border-width: 0px;
                 VerticalLayout {
                     padding: 16px;
-                    spacing: 10px;
+                    spacing: 12px;
+
                     Text {
-                        text: "ELEMENTOS";
-                        color: #8995a8;
-                        font-size: 11px;
-                        font-weight: 700;
+                        text: "CONSTRUIR";
+                        color: #728198;
+                        font-size: 9px;
+                        font-weight: 800;
                     }
-                    Button { text: "+ Título"; clicked => { root.add_heading(); } }
-                    Button { text: "+ Parágrafo"; clicked => { root.add_paragraph(); } }
-                    Button { text: "+ Botão"; clicked => { root.add_button(); } }
-                    Button { text: "+ Seção"; clicked => { root.add_section(); } }
-                    Rectangle { height: 1px; background: #303949; }
+                    Button { text: "＋  Título"; clicked => { root.add_heading(); } }
+                    Button { text: "≡  Parágrafo"; clicked => { root.add_paragraph(); } }
+                    Button { text: "▣  Botão"; clicked => { root.add_button(); } }
+                    Button { text: "▤  Seção"; clicked => { root.add_section(); } }
+
+                    Rectangle { height: 1px; background: #273243; }
                     Text {
-                        text: "PRÓXIMOS RECURSOS";
-                        color: #8995a8;
-                        font-size: 11px;
-                        font-weight: 700;
+                        text: "BIBLIOTECA";
+                        color: #728198;
+                        font-size: 9px;
+                        font-weight: 800;
                     }
-                    Text {
-                        text: "• Arrastar e soltar\n• Imagens\n• Redimensionamento\n• Propriedades\n• Histórico";
-                        color: #aeb8c8;
-                        font-size: 12px;
+                    Rectangle {
+                        height: 38px;
+                        background: #182231;
+                        border-radius: 7px;
+                        HorizontalLayout {
+                            padding-left: 10px;
+                            spacing: 9px;
+                            Text { text: "▧"; color: #9eafff; font-size: 14px; vertical-alignment: center; }
+                            Text { text: "Imagens"; color: #aeb9ca; font-size: 11px; vertical-alignment: center; }
+                            Rectangle { horizontal-stretch: 1; }
+                            Text { text: "Em breve"; color: #66758b; font-size: 8px; vertical-alignment: center; }
+                        }
+                    }
+                    Rectangle {
+                        height: 38px;
+                        background: #182231;
+                        border-radius: 7px;
+                        HorizontalLayout {
+                            padding-left: 10px;
+                            spacing: 9px;
+                            Text { text: "◇"; color: #9eafff; font-size: 14px; vertical-alignment: center; }
+                            Text { text: "Ícones e formas"; color: #aeb9ca; font-size: 11px; vertical-alignment: center; }
+                        }
+                    }
+                    Rectangle {
+                        height: 38px;
+                        background: #182231;
+                        border-radius: 7px;
+                        HorizontalLayout {
+                            padding-left: 10px;
+                            spacing: 9px;
+                            Text { text: "Aa"; color: #9eafff; font-size: 12px; vertical-alignment: center; }
+                            Text { text: "Tipografia"; color: #aeb9ca; font-size: 11px; vertical-alignment: center; }
+                        }
                     }
                     Rectangle { vertical-stretch: 1; }
-                    Text { text: "Versão 0.1.0"; color: #647084; font-size: 11px; }
+                    Rectangle {
+                        background: #182231;
+                        border-radius: 9px;
+                        padding: 11px;
+                        VerticalLayout {
+                            spacing: 5px;
+                            Text { text: "DICA RÁPIDA"; color: #9eafff; font-size: 8px; font-weight: 800; }
+                            Text {
+                                text: "Adicione elementos e organize o conteúdo da sua página. Mais ferramentas de edição estão a caminho.";
+                                color: #8795aa;
+                                font-size: 10px;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+                    Text { text: "OPENWEB  •  v0.1.0"; color: #59677c; font-size: 9px; }
                 }
             }
 
+            // Canvas region
             Rectangle {
-                background: #10141c;
+                background: #0b0e14;
                 horizontal-stretch: 1;
                 VerticalLayout {
-                    padding: 22px;
-                    spacing: 12px;
+                    padding: 20px;
+                    spacing: 14px;
+
                     HorizontalLayout {
+                        spacing: 8px;
                         Text {
-                            text: "Área de trabalho";
-                            color: #f1f4f8;
-                            font-size: 17px;
-                            font-weight: 700;
+                            text: "Canvas";
+                            color: #eef2f8;
+                            font-size: 16px;
+                            font-weight: 800;
                             vertical-alignment: center;
                         }
                         Rectangle { horizontal-stretch: 1; }
-                        Text { text: "Prévia desktop"; color: #8995a8; font-size: 12px; }
+                        Button {
+                            text: "Desktop";
+                            clicked => { root.preview_mode = "Desktop"; root.status = "Pré-visualização: Desktop"; }
+                        }
+                        Button {
+                            text: "Tablet";
+                            clicked => { root.preview_mode = "Tablet"; root.status = "Pré-visualização: Tablet"; }
+                        }
+                        Button {
+                            text: "Mobile";
+                            clicked => { root.preview_mode = "Mobile"; root.status = "Pré-visualização: Mobile"; }
+                        }
                     }
+
                     Rectangle {
-                        background: #252c38;
+                        background: #151c28;
+                        border-color: #263244;
+                        border-width: 1px;
                         border-radius: 12px;
                         vertical-stretch: 1;
                         clip: true;
                         VerticalLayout {
-                            padding: 24px;
-                            spacing: 12px;
+                            padding: 18px;
+                            spacing: 10px;
+                            HorizontalLayout {
+                                spacing: 5px;
+                                Rectangle { width: 7px; height: 7px; border-radius: 4px; background: #f16f75; }
+                                Rectangle { width: 7px; height: 7px; border-radius: 4px; background: #eab85d; }
+                                Rectangle { width: 7px; height: 7px; border-radius: 4px; background: #59c58b; }
+                                Rectangle { horizontal-stretch: 1; }
+                                Text { text: root.preview_mode + " preview"; color: #75839a; font-size: 9px; }
+                            }
                             Rectangle {
                                 background: #ffffff;
-                                border-radius: 8px;
+                                border-radius: 7px;
                                 vertical-stretch: 1;
-                                VerticalLayout {
-                                    padding: 28px;
-                                    spacing: 12px;
-                                    Text {
-                                        text: "Seu site começa aqui";
-                                        color: #1d2735;
-                                        font-size: 25px;
-                                        font-weight: 800;
-                                    }
-                                    Text {
-                                        text: "Adicione elementos pelo painel à esquerda. Eles aparecerão nesta lista e serão incluídos na exportação.";
-                                        color: #667085;
-                                        wrap: word-wrap;
-                                        font-size: 13px;
-                                    }
-                                    Rectangle { height: 1px; background: #e5e9ef; }
-                                    ScrollView {
-                                        vertical-stretch: 1;
-                                        for item[index] in root.elements: Rectangle {
-                                            background: #f3f6fa;
-                                            border-radius: 6px;
-                                            min-height: 42px;
+                                HorizontalLayout {
+                                    alignment: center;
+                                    Rectangle {
+                                        width: root.preview_mode == "Mobile" ? 340px : (root.preview_mode == "Tablet" ? 650px : 100%);
+                                        max-width: 100%;
+                                        background: #ffffff;
+                                        border-radius: 5px;
+                                        clip: true;
+                                        VerticalLayout {
+                                            spacing: 0px;
+                                            Rectangle {
+                                                height: 54px;
+                                                background: #ffffff;
+                                                HorizontalLayout {
+                                                    padding-left: 22px;
+                                                    padding-right: 22px;
+                                                    spacing: 10px;
+                                                    Text { text: "BRAND"; color: #202b3a; font-size: 13px; font-weight: 900; vertical-alignment: center; }
+                                                    Rectangle { horizontal-stretch: 1; }
+                                                    Text { text: "Início     Sobre     Contato"; color: #667085; font-size: 9px; vertical-alignment: center; }
+                                                }
+                                            }
+                                            Rectangle { height: 1px; background: #edf0f4; }
                                             VerticalLayout {
-                                                padding: 10px;
+                                                padding: 30px;
+                                                spacing: 14px;
                                                 Text {
-                                                    text: item;
-                                                    color: #273449;
-                                                    vertical-alignment: center;
+                                                    text: "Seu próximo grande projeto começa aqui.";
+                                                    color: #172234;
+                                                    font-size: 27px;
+                                                    font-weight: 900;
                                                     wrap: word-wrap;
+                                                }
+                                                Text {
+                                                    text: "Crie uma experiência incrível para seus visitantes com um site moderno, rápido e responsivo.";
+                                                    color: #697586;
+                                                    font-size: 12px;
+                                                    wrap: word-wrap;
+                                                }
+                                                Rectangle {
+                                                    width: 126px;
+                                                    height: 37px;
+                                                    background: #536dfe;
+                                                    border-radius: 7px;
+                                                    Text {
+                                                        text: "Começar agora";
+                                                        color: #ffffff;
+                                                        font-size: 10px;
+                                                        font-weight: 700;
+                                                        horizontal-alignment: center;
+                                                        vertical-alignment: center;
+                                                    }
+                                                }
+                                                Rectangle { height: 1px; background: #edf0f4; }
+                                                Text { text: "ELEMENTOS DO SEU PROJETO"; color: #98a2b3; font-size: 8px; font-weight: 800; }
+                                                ScrollView {
+                                                    vertical-stretch: 1;
+                                                    for item[index] in root.elements: Rectangle {
+                                                        background: #f4f6fa;
+                                                        border-color: #e8ecf2;
+                                                        border-width: 1px;
+                                                        border-radius: 6px;
+                                                        min-height: 42px;
+                                                        VerticalLayout {
+                                                            padding: 10px;
+                                                            Text {
+                                                                text: item;
+                                                                color: #273449;
+                                                                font-size: 11px;
+                                                                vertical-alignment: center;
+                                                                wrap: word-wrap;
+                                                            }
+                                                        }
+                                                    }
                                                 }
                                             }
                                         }
@@ -155,50 +315,72 @@ export component MainWindow inherits Window {
                     }
                     Text {
                         text: root.status;
-                        color: #8e9bb0;
-                        font-size: 11px;
+                        color: #78869b;
+                        font-size: 10px;
                     }
                 }
             }
 
-            Rectangle {
-                width: 220px;
-                background: #191f2a;
+            // Inspector panel
+            if root.show_inspector: Rectangle {
+                width: 250px;
+                background: #111722;
+                border-color: #222c3a;
+                border-width: 0px;
+                animate width { duration: 180ms; easing: ease-in-out; }
                 VerticalLayout {
                     padding: 16px;
-                    spacing: 12px;
-                    Text {
-                        text: "PROPRIEDADES";
-                        color: #8995a8;
-                        font-size: 11px;
-                        font-weight: 700;
+                    spacing: 13px;
+                    HorizontalLayout {
+                        Text { text: "PROPRIEDADES"; color: #728198; font-size: 9px; font-weight: 800; vertical-alignment: center; }
+                        Rectangle { horizontal-stretch: 1; }
+                        Button { text: "×"; clicked => { root.show_inspector = false; } }
                     }
-                    Text {
-                        text: "Nenhum elemento selecionado";
-                        color: #aeb8c8;
-                        font-size: 12px;
-                        wrap: word-wrap;
+                    Rectangle {
+                        background: #182231;
+                        border-radius: 8px;
+                        padding: 11px;
+                        VerticalLayout {
+                            spacing: 5px;
+                            Text { text: "SELEÇÃO"; color: #728198; font-size: 8px; font-weight: 800; }
+                            Text { text: "Nenhum elemento"; color: #dce3ed; font-size: 12px; font-weight: 700; }
+                            Text { text: "Selecione um item no canvas para editar suas propriedades."; color: #8190a5; font-size: 10px; wrap: word-wrap; }
+                        }
                     }
-                    Rectangle { height: 1px; background: #303949; }
-                    Text {
-                        text: "Selecione um elemento no canvas para editar suas propriedades. O painel de edição será implementado na próxima etapa.";
-                        color: #78869b;
-                        font-size: 11px;
-                        wrap: word-wrap;
-                    }
+                    Text { text: "LAYOUT"; color: #728198; font-size: 9px; font-weight: 800; }
+                    Text { text: "Largura"; color: #aeb9ca; font-size: 10px; }
+                    Rectangle { height: 34px; background: #182231; border-radius: 6px; Text { text: "Automática"; color: #8997ab; font-size: 10px; vertical-alignment: center; } }
+                    Text { text: "Altura"; color: #aeb9ca; font-size: 10px; }
+                    Rectangle { height: 34px; background: #182231; border-radius: 6px; Text { text: "Automática"; color: #8997ab; font-size: 10px; vertical-alignment: center; } }
+                    Rectangle { height: 1px; background: #273243; }
+                    Text { text: "APARÊNCIA"; color: #728198; font-size: 9px; font-weight: 800; }
+                    Text { text: "Opacidade"; color: #aeb9ca; font-size: 10px; }
+                    Rectangle { height: 5px; background: #29364a; border-radius: 3px; }
+                    Text { text: "Cores e tipografia"; color: #8997ab; font-size: 10px; }
                     Rectangle { vertical-stretch: 1; }
+                    Button { text: "Recolher painel"; clicked => { root.show_inspector = false; } }
                 }
+            }
+            if !root.show_inspector: Rectangle {
+                width: 42px;
+                background: #111722;
+                Button { text: "‹"; clicked => { root.show_inspector = true; } }
             }
         }
 
+        // Bottom status bar
         Rectangle {
-            height: 30px;
-            background: #191f2a;
-            Text {
-                text: "  OPENWEB EDITOR  •  RUST + SLINT";
-                color: #718098;
-                font-size: 10px;
-                vertical-alignment: center;
+            height: 28px;
+            background: #111722;
+            border-color: #222c3a;
+            border-width: 0px;
+            HorizontalLayout {
+                padding-left: 14px;
+                padding-right: 14px;
+                Text { text: "●"; color: #59c58b; font-size: 8px; vertical-alignment: center; }
+                Text { text: "  LOCAL"; color: #718098; font-size: 8px; vertical-alignment: center; }
+                Rectangle { horizontal-stretch: 1; }
+                Text { text: "RUST  •  SLINT  •  OPEN SOURCE"; color: #59677c; font-size: 8px; vertical-alignment: center; }
             }
         }
     }
