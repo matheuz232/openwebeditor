@@ -88,6 +88,8 @@ export component MainWindow inherits Window {
     in-out property <string> selected_text_shadow: "";
     in-out property <string> background_removal_model: "Geral • alta qualidade";
     in-out property <bool> background_removal_running: false;
+    in-out property <string> background_removal_expand: "0";
+    in-out property <string> background_removal_feather: "0";
     in-out property <string> custom_css: "";
     in-out property <string> custom_js: "";
     in-out property <int> selected_margin: 8;
@@ -137,7 +139,7 @@ export component MainWindow inherits Window {
     callback select_component(int); callback update_component_name(string); callback insert_component(int); callback delete_component(int);
     callback wrap_selection_in_container(); callback set_container_layout(string); callback set_container_direction(string); callback set_container_gap(int); callback set_container_columns(int);
     callback update_selected_filter(string); callback update_selected_blend_mode(string); callback update_selected_box_shadow(string); callback update_selected_text_shadow(string);
-    callback remove_background(string);
+    callback remove_background(string, string, string);
 
     MenuBar {
         Menu {
@@ -568,7 +570,9 @@ export component MainWindow inherits Window {
                             current-value: root.background_removal_model;
                             selected(value) => { root.background_removal_model = value; }
                         }
-                        Button { text: root.background_removal_running ? "Processando IA…" : "✦  Remover fundo"; enabled: !root.background_removal_running; clicked => { root.remove_background(root.background_removal_model); } }
+                        HorizontalLayout { spacing: 5px; Text { text: "Borda (−/+ px)"; color: #8290a5; font-size: 9px; vertical-alignment: center; } TextInput { text <=> root.background_removal_expand; width: 54px; edited => { root.background_removal_expand = self.text; } } }
+                        HorizontalLayout { spacing: 5px; Text { text: "Suavizar (px)"; color: #8290a5; font-size: 9px; vertical-alignment: center; } TextInput { text <=> root.background_removal_feather; width: 54px; edited => { root.background_removal_feather = self.text; } } }
+                        Button { text: root.background_removal_running ? "Processando IA…" : "✦  Remover fundo"; enabled: !root.background_removal_running; clicked => { root.remove_background(root.background_removal_model, root.background_removal_expand, root.background_removal_feather); } }
                         Text { text: "BiRefNet local · preserva transparência e exporta PNG. Primeiro uso baixa o modelo (até ~1 GB)."; color: #8290a5; font-size: 8px; wrap: word-wrap; }
                     }
                     Text { text: "Nome"; color: #8290a5; font-size: 9px; }
