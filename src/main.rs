@@ -785,7 +785,7 @@ fn main() -> Result<(), slint::PlatformError> {
     {
         let weak=ui.as_weak(); let state=state.clone();
         ui.on_resize_selected(move |dx,dy| {
-            let mut state=state.borrow_mut(); state.resize_selected(dx,dy); autosave(&state);
+            let mut state=state.borrow_mut(); state.resize_selected_drag(dx,dy); autosave(&state);
             if let Some(window)=weak.upgrade(){refresh_ui(&window,&state);}
         });
     }
@@ -794,7 +794,7 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.on_move_canvas_selection(move |dx,dy| {
             let mut state=state.borrow_mut();
             if state.selected_elements.is_empty() { return; }
-            state.move_selection(dx,dy);
+            state.move_selection_drag(dx,dy);
             autosave(&state);
             if let Some(window)=weak.upgrade(){refresh_ui(&window,&state);}
         });
@@ -802,7 +802,8 @@ fn main() -> Result<(), slint::PlatformError> {
     {
         let weak=ui.as_weak(); let state=state.clone();
         ui.on_finish_drag(move || {
-            let state=state.borrow();
+            let mut state=state.borrow_mut();
+            state.finish_transform();
             if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
         });
     }
