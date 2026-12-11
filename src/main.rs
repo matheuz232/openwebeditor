@@ -64,12 +64,16 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
         ui.set_selected_visible(e.visible);
         ui.set_selected_name(e.name.clone().into());
         ui.set_selected_kind(e.kind.label().into());
+        ui.set_selected_font_family(e.style.font_family.clone().into());
+        ui.set_selected_bold(e.style.font_weight >= 600);
+        ui.set_selected_italic(e.style.font_italic);
     } else {
         ui.set_selected_element_index(-1);
         ui.set_selected_text("".into()); ui.set_selected_href("".into());
         ui.set_selected_color("#202b3a".into()); ui.set_selected_background("transparent".into());
         ui.set_selected_font_size(16); ui.set_selected_align("left".into());
         ui.set_selected_name("".into()); ui.set_selected_kind("Nenhum elemento selecionado".into());
+        ui.set_selected_font_family("system-ui, sans-serif".into()); ui.set_selected_bold(false); ui.set_selected_italic(false);
     }
     let page_name = state.project.active_page().map(|p| p.name.as_str()).unwrap_or("Sem página");
     ui.set_status(format!("{}  •  {} elemento(s)  •  {}",
@@ -220,9 +224,28 @@ fn main() -> Result<(), slint::PlatformError> {
     update_selected!(on_update_selected_color, |e: &mut Element, v: &SharedString| e.style.color=v.to_string());
     update_selected!(on_update_selected_background, |e: &mut Element, v: &SharedString| e.style.background=v.to_string());
     update_selected!(on_update_selected_font_size, |e: &mut Element, v: &i32| e.style.font_size=(*v).clamp(8,120) as u16);
+    update_selected!(on_update_selected_font_family, |e: &mut Element, v: &SharedString| e.style.font_family=v.to_string());
     update_selected!(on_update_selected_align, |e: &mut Element, v: &SharedString| {
         e.style.text_align=match v.as_str(){"center"|"right"|"justify"=>v.to_string(),_=>"left".into()};
     });
+    {
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_toggle_selected_bold(move || {
+            let mut state=state.borrow_mut();
+            state.update_selected(|e| e.style.font_weight=if e.style.font_weight>=600 {400}else{700});
+            autosave(&state);
+            if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
+        });
+    }
+    {
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_toggle_selected_italic(move || {
+            let mut state=state.borrow_mut();
+            state.update_selected(|e| e.style.font_italic=!e.style.font_italic);
+            autosave(&state);
+            if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
+        });
+    }
     update_selected!(on_update_selected_margin, |e: &mut Element, v: &i32| e.style.margin=(*v).clamp(0,200) as u16);
     update_selected!(on_update_selected_padding, |e: &mut Element, v: &i32| e.style.padding=(*v).clamp(0,200) as u16);
     update_selected!(on_update_selected_radius, |e: &mut Element, v: &i32| e.style.border_radius=(*v).clamp(0,100) as u16);
