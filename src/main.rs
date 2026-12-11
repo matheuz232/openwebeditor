@@ -124,6 +124,10 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
         ui.set_selected_height(e.style.height.clone().into());
         ui.set_selected_x(e.style.position_x);
         ui.set_selected_y(e.style.position_y);
+        ui.set_selected_layout_mode(e.style.layout_mode.clone().into());
+        ui.set_selected_flex_direction(e.style.flex_direction.clone().into());
+        ui.set_selected_layout_gap(e.style.layout_gap as i32);
+        ui.set_selected_grid_columns(e.style.grid_columns as i32);
         ui.set_selected_visible(e.visible);
         ui.set_selected_name(e.name.clone().into());
         ui.set_selected_kind(e.kind.label().into());
@@ -972,6 +976,47 @@ fn main() -> Result<(), slint::PlatformError> {
     update_selected!(on_update_selected_height, |e: &mut Element, v: &SharedString| e.style.height=v.to_string());
     update_selected!(on_update_selected_x, |e: &mut Element, v: &i32| e.style.position_x=(*v).clamp(-4000,4000));
     update_selected!(on_update_selected_y, |e: &mut Element, v: &i32| e.style.position_y=(*v).clamp(-4000,4000));
+    {
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_wrap_selection_in_container(move || {
+            let mut state=state.borrow_mut();
+            if state.wrap_selection_in_container() { autosave(&mut state); }
+            if let Some(window)=weak.upgrade(){refresh_ui(&window,&state);window.set_status("Seleção agrupada em um container".into());}
+        });
+    }
+    {
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_set_container_layout(move |mode| {
+            let mut state=state.borrow_mut();
+            state.set_selected_container_layout(mode.as_str()); autosave(&mut state);
+            if let Some(window)=weak.upgrade(){refresh_ui(&window,&state);}
+        });
+    }
+    {
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_set_container_direction(move |direction| {
+            let mut state=state.borrow_mut();
+            state.set_selected_container_direction(direction.as_str()); autosave(&mut state);
+            if let Some(window)=weak.upgrade(){refresh_ui(&window,&state);}
+        });
+    }
+    {
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_set_container_gap(move |gap| {
+            let mut state=state.borrow_mut();
+            state.set_selected_container_gap(gap.clamp(0,200) as u16); autosave(&mut state);
+            if let Some(window)=weak.upgrade(){refresh_ui(&window,&state);}
+        });
+    }
+    {
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_set_container_columns(move |columns| {
+            let mut state=state.borrow_mut();
+            state.set_selected_container_columns(columns.clamp(1,12) as u8); autosave(&mut state);
+            if let Some(window)=weak.upgrade(){refresh_ui(&window,&state);}
+        });
+    }
+
     {
         let weak=ui.as_weak(); let state=state.clone();
         ui.on_toggle_element_visibility(move || {
