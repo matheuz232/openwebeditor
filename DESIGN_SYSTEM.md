@@ -66,10 +66,15 @@ Operações maiores — importação, auditoria, publicação e configuração �
 
 A interface atual já tem barra superior, painel de ferramentas, canvas, inspetor, camadas, temas e janelas auxiliares. A referência affectUI orienta a evolução; não significa que todos os padrões abaixo já estejam implementados.
 
-Ainda precisam de implementação e validação no aplicativo:
-- command menu pesquisável com execução real e atalhos;
-- painéis com divisórias redimensionáveis e larguras persistidas;
-- árvore de camadas com grupos, recolhimento e ações contextuais;
+Implementado no código nesta etapa (ainda aguardando compilação e validação em execução):
+- Command Menu com busca filtrada no Rust, atalhos por categoria e ações reais para criação, páginas, salvar, exportar, histórico, seleção, tema, inspetor e janelas auxiliares;
+- divisórias arrastáveis para ajustar a largura dos painéis esquerdo e direito, com limites mínimos/máximos;
+- ações por camada para duplicar e excluir diretamente na lista.
+
+Ainda precisam de implementação e validação:
+- persistência das larguras dos painéis entre sessões;
+- árvore hierárquica com grupos, aninhamento, recolhimento e reordenação entre grupos (o modelo atual continua sendo uma lista plana);
+- menus contextuais nativos, tooltips completos e navegação Escape/foco do Command Menu;
 - estados vazios/carregamento/erro/sucesso consistentes;
 - componentes nativos reutilizáveis para controles e feedback;
 - navegação por teclado e foco visível em todos os fluxos.
