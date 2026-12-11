@@ -21,6 +21,7 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
     let preview_backgrounds: Vec<Color> = visible.iter().map(|e| parse_css_color(&e.style.background)).collect();
     let preview_font_sizes: Vec<i32> = visible.iter().map(|e| e.style.font_size as i32).collect();
     let preview_font_weights: Vec<i32> = visible.iter().map(|e| e.style.font_weight as i32).collect();
+    let preview_italics: Vec<bool> = visible.iter().map(|e| e.style.font_italic).collect();
     let preview_font_families: Vec<SharedString> = visible.iter().map(|e| e.style.font_family.clone().into()).collect();
     let preview_paddings: Vec<i32> = visible.iter().map(|e| e.style.padding as i32).collect();
     let preview_margins: Vec<i32> = visible.iter().map(|e| e.style.margin as i32).collect();
@@ -39,6 +40,7 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
     ui.set_preview_backgrounds(ModelRc::new(VecModel::from(preview_backgrounds)));
     ui.set_preview_font_sizes(ModelRc::new(VecModel::from(preview_font_sizes)));
     ui.set_preview_font_weights(ModelRc::new(VecModel::from(preview_font_weights)));
+    ui.set_preview_italics(ModelRc::new(VecModel::from(preview_italics)));
     ui.set_preview_font_families(ModelRc::new(VecModel::from(preview_font_families)));
     ui.set_preview_paddings(ModelRc::new(VecModel::from(preview_paddings)));
     ui.set_preview_margins(ModelRc::new(VecModel::from(preview_margins)));
