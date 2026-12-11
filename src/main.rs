@@ -788,8 +788,8 @@ fn main() -> Result<(), slint::PlatformError> {
     }
     {
         let weak=ui.as_weak(); let state=state.clone();
-        ui.on_resize_selected(move |dx,dy| {
-            let mut state=state.borrow_mut(); state.resize_selected_drag(dx,dy);
+        ui.on_resize_selected(move |dx,dy,w,h| {
+            let mut state=state.borrow_mut(); state.resize_selected_drag(dx,dy,w,h);
             if let Some(window)=weak.upgrade(){refresh_ui(&window,&state);}
         });
     }
