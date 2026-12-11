@@ -87,6 +87,7 @@ export component MainWindow inherits Window {
     in-out property <string> selected_box_shadow: "";
     in-out property <string> selected_text_shadow: "";
     in-out property <string> background_removal_model: "Geral • alta qualidade";
+    in-out property <bool> background_removal_running: false;
     in-out property <string> custom_css: "";
     in-out property <string> custom_js: "";
     in-out property <int> selected_margin: 8;
@@ -567,7 +568,7 @@ export component MainWindow inherits Window {
                             current-value: root.background_removal_model;
                             selected(value) => { root.background_removal_model = value; }
                         }
-                        Button { text: "✦  Remover fundo"; clicked => { root.remove_background(root.background_removal_model); } }
+                        Button { text: root.background_removal_running ? "Processando IA…" : "✦  Remover fundo"; enabled: !root.background_removal_running; clicked => { root.remove_background(root.background_removal_model); } }
                         Text { text: "BiRefNet local · preserva transparência e exporta PNG. Primeiro uso baixa o modelo (até ~1 GB)."; color: #8290a5; font-size: 8px; wrap: word-wrap; }
                     }
                     Text { text: "Nome"; color: #8290a5; font-size: 9px; }
