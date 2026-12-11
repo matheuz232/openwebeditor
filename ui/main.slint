@@ -499,7 +499,7 @@ export component CodeEditorWindow inherits Window {
                 Rectangle { horizontal-stretch: 1; }
                 Text { text: root.code_file_name; color: #aeb9ca; font-size: 10px; vertical-alignment: center; }
                 Button { text: "Abrir arquivo"; clicked => { root.open_code_file(); } }
-                Button { text: "Salvar  Ctrl+S"; clicked => { root.save_code_file(); } }
+                Button { text: "Salvar"; clicked => { root.save_code_file(); } }
             }
         }
         Rectangle {
