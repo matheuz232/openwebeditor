@@ -62,7 +62,14 @@ OpenWeb Editor é um aplicativo desktop multiplataforma para criar páginas web 
 - Plugins não executam binários nem código arbitrário durante a descoberta.
 - Assinatura de pacotes, marketplace remoto, permissões efetivas e runtime WASM ainda não estão implementados; consulte PLUGIN_PLATFORM.md.
 
-## Expansão do software principal 10K+\n\n- O foco do roadmap são funcionalidades nativas do editor, não plugins.\n- O catálogo combina 32 módulos do software, 16 capacidades e 20 fluxos de trabalho, gerando 10.240 blueprints de recursos nativos.\n- São propostas de backlog, não funcionalidades já entregues. Gere o catálogo com `python3 tools/generate_feature_catalog.py --output feature-catalog/core-features.json`.\n- O gerenciador de plugins permanece como recurso opcional e secundário.\n\n## Tecnologias
+## Expansão do software principal 10K+
+
+- O foco do roadmap são funcionalidades nativas do editor, não plugins.
+- O catálogo combina 32 módulos do software, 16 capacidades e 20 fluxos de trabalho, gerando 10.240 blueprints de recursos nativos.
+- São propostas de backlog, não funcionalidades já entregues. Gere o catálogo com `python3 tools/generate_feature_catalog.py --output feature-catalog/core-features.json`.
+- O gerenciador de plugins permanece como recurso opcional e secundário.
+
+## Tecnologias
 
 - Rust — núcleo, modelo de projeto, edição, histórico, arquivos e exportação.
 - Slint — interface gráfica nativa, canvas e animações.
