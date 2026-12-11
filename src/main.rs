@@ -58,6 +58,27 @@ fn autosave(state: &EditorState) { if let Err(error) = state.autosave() { eprint
 fn main() -> Result<(), slint::PlatformError> {
     let ui = MainWindow::new()?;
     let state = Rc::new(RefCell::new(EditorState::new(Project::default())));
+    let dnd = ui.global::<EditorDnd>();
+    dnd.on_string_to_transfer(|text| slint::DataTransfer::from(text));
+    dnd.on_transfer_to_string(|data| data.plain_text().unwrap_or_default());
+    dnd.on_can_drop(|data| data.has_plain_text());
+
+    {
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_drop_tool(move |kind| {
+            let kind=match kind.as_str() {
+                "heading"=>Some(ElementKind::Heading), "paragraph"=>Some(ElementKind::Paragraph),
+                "button"=>Some(ElementKind::Button), "section"=>Some(ElementKind::Section),
+                "link"=>Some(ElementKind::Link), "image"=>Some(ElementKind::Image),
+                "divider"=>Some(ElementKind::Divider), "spacer"=>Some(ElementKind::Spacer),
+                "list"=>Some(ElementKind::List), "container"=>Some(ElementKind::Container), _=>None,
+            };
+            if let Some(kind)=kind {
+                let mut state=state.borrow_mut(); state.add_element(Element::new(kind)); autosave(&state);
+                if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
+            }
+        });
+    }
 
     macro_rules! add_element_callback {
         ($callback:ident, $kind:expr) => {{
