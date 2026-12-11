@@ -44,7 +44,7 @@ pub fn export_site(project: &Project, destination: impl AsRef<Path>, project_roo
 }
 
 fn page_filenames(project: &Project) -> Vec<String> {
-    let mut used = std::collections::HashSet::new();
+    let mut used = std::collections::HashSet::from(["index.html".to_string()]);
     project.pages.iter().enumerate().map(|(index, page)| {
         if index == 0 { return "index.html".to_string(); }
         let slug = page.slug.trim().to_ascii_lowercase();
@@ -226,6 +226,36 @@ mod tests {
         assert!(html.contains("position:relative;left:auto;top:auto"));
         let _ = fs::remove_dir_all(output);
     }
+    #[test]
+    fn export_sanitizes_page_slugs_and_keeps_filenames_unique() {
+        let mut project = Project::default();
+        project.add_page("Contato");
+        project.pages[1].slug = "../index".into();
+        project.add_page("Outra");
+        project.pages[2].slug = "index".into();
+        let output = std::env::temp_dir().join(format!("owe-safe-pages-{}", std::process::id()));
+        export_site(&project, &output, &output).unwrap();
+        assert!(output.join("index.html").is_file());
+        assert!(output.join("index-2.html").is_file());
+        assert!(output.join("index-3.html").is_file());
+        let _ = fs::remove_dir_all(output);
+    }
+
+    #[test]
+    fn export_recovers_elements_with_broken_or_cyclic_parent_links() {
+        let mut project = Project::default();
+        let first = project.pages[0].elements[0].id;
+        let second = project.pages[0].elements[1].id;
+        project.pages[0].elements[0].parent_id = Some(second);
+        project.pages[0].elements[1].parent_id = Some(first);
+        let output = std::env::temp_dir().join(format!("owe-cyclic-export-{}", std::process::id()));
+        export_site(&project, &output, &output).unwrap();
+        let html = fs::read_to_string(output.join("index.html")).unwrap();
+        assert!(html.contains("Seu próximo grande projeto começa aqui."));
+        assert!(html.contains("Crie uma experiência incrível"));
+        let _ = fs::remove_dir_all(output);
+    }
+
     #[test]
     fn visual_effect_values_are_restricted_to_supported_css() {
         assert_eq!(safe_filter("blur(4px) saturate(140%)"), "blur(4px) saturate(140%)");
