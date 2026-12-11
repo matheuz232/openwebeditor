@@ -102,7 +102,7 @@ export component MainWindow inherits Window {
     callback add_heading(); callback add_paragraph(); callback add_button(); callback add_section();
     callback add_link(); callback add_image(); callback add_divider(); callback add_spacer();
     callback add_list(); callback add_container(); callback drop_tool(string); callback select_element(int);
-    callback move_layer(int, int); callback finish_drag(); callback move_canvas_selection(int, int);
+    callback move_layer(int, int); callback finish_drag(); callback move_canvas_selection(int, int); callback resize_selected(int, int);
     callback update_selected_name(string); callback update_page_name(string);
     callback update_selected_text(string); callback update_selected_href(string);
     callback update_selected_color(string); callback update_selected_background(string);
@@ -406,6 +406,25 @@ export component MainWindow inherits Window {
                                                                         self.last-x = self.mouse-x;
                                                                         self.last-y = self.mouse-y;
                                                                         self.moved-once = true;
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                        if root.preview_selected[index]: Rectangle {
+                                                            x: parent.width - 14px; y: parent.height - 14px;
+                                                            width: 12px; height: 12px; background: root.theme_accent; border-radius: 6px;
+                                                            TouchArea {
+                                                                width: 100%; height: 100%;
+                                                                property <length> last-x: 0px;
+                                                                property <length> last-y: 0px;
+                                                                pointer-event(event) => {
+                                                                    if (event.kind == PointerEventKind.down) { self.last-x = self.mouse-x; self.last-y = self.mouse-y; }
+                                                                }
+                                                                moved => {
+                                                                    if (self.pressed) {
+                                                                        root.resize_selected(((self.mouse-x - self.last-x) / 1px) as int, ((self.mouse-y - self.last-y) / 1px) as int);
+                                                                        self.last-x = self.mouse-x;
+                                                                        self.last-y = self.mouse-y;
                                                                     }
                                                                 }
                                                             }
