@@ -60,7 +60,10 @@ fn render_element(element: &crate::project::Element) -> String {
         ElementKind::Section | ElementKind::Container => format!("<section style=\"{}\">{}</section>", style, content),
         ElementKind::Image => format!("<figure style=\"{}\"><img src=\"{}\" alt=\"{}\"></figure>", style, escape_attr(&safe_asset_path(&element.asset_path)), content),
         ElementKind::Divider => "<hr class=\"divider\">".into(),
-        ElementKind::Spacer => format!("<div class=\"spacer\" style=\"height:{}\" aria-hidden=\"true\"></div>", css_dimension(&s.height)),
+        ElementKind::Spacer => {
+            let height=if s.height=="auto" {"32px".to_string()} else {css_dimension(&s.height)};
+            format!("<div class=\"spacer\" style=\"height:{}\" aria-hidden=\"true\"></div>",height)
+        },
         ElementKind::List => {
             let items = element.content.lines().map(|line| format!("<li>{}</li>", escape_html(line))).collect::<String>();
             format!("<ul style=\"{}\">{}</ul>", style, items)
