@@ -639,9 +639,26 @@ mod tests {
 }
 
 fn autosave_path() -> PathBuf {
-    let base=if let Some(path)=std::env::var_os("APPDATA"){PathBuf::from(path)}
-        else if let Some(path)=std::env::var_os("HOME"){PathBuf::from(path).join(".local").join("share")}
-        else{std::env::temp_dir()};
+    #[cfg(windows)]
+    let base = std::env::var_os("APPDATA")
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os("USERPROFILE").map(|home| PathBuf::from(home).join("AppData").join("Roaming")))
+        .unwrap_or_else(std::env::temp_dir);
+
+    #[cfg(target_os = "macos")]
+    let base = std::env::var_os("HOME")
+        .map(|home| PathBuf::from(home).join("Library").join("Application Support"))
+        .unwrap_or_else(std::env::temp_dir);
+
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let base = std::env::var_os("XDG_DATA_HOME")
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".local").join("share")))
+        .unwrap_or_else(std::env::temp_dir);
+
+    #[cfg(not(any(windows, unix)))]
+    let base = std::env::temp_dir();
+
     base.join("OpenWebEditor").join("autosave.owe")
 }
 fn backup_existing(path:&PathBuf)->io::Result<()> {
