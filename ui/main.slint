@@ -38,6 +38,8 @@ export component MainWindow inherits Window {
     in-out property <[string]> preview_texts: [];
     in-out property <[bool]> preview_visibility: [];
     in-out property <[bool]> preview_selected: [];
+    in-out property <[int]> preview_x: [];
+    in-out property <[int]> preview_y: [];
     in-out property <[color]> preview_colors: [];
     in-out property <[color]> preview_backgrounds: [];
     in-out property <[int]> preview_font_sizes: [];
@@ -342,16 +344,19 @@ export component MainWindow inherits Window {
                                             Rectangle { height: 1px; background: #edf0f4; }
                                             ScrollView {
                                                 vertical-stretch: 1;
-                                                VerticalLayout {
-                                                    padding: 28px; spacing: 12px;
+                                                Rectangle {
+                                                    width: 100%; height: 1800px;
                                                     for text_item[index] in root.preview_texts: if root.preview_visibility[index]: Rectangle {
+                                                        x: 28px + root.preview_x[index] * 1px;
+                                                        y: 28px + root.preview_y[index] * 1px;
+                                                        height: root.preview_heights[index] > 0 ? root.preview_heights[index] * 1px : (root.preview_kinds[index] == "Imagem" ? 220px : (root.preview_kinds[index] == "Botão" ? 56px : 96px));
                                                         background: root.preview_backgrounds[index];
                                                         border-color: root.preview_selected[index] ? root.theme_accent : #ffffff;
                                                         border-width: 1px;
                                                         border-radius: root.preview_radii[index] * 1px;
                                                         clip: true;
                                                         min-height: 36px;
-                                                        width: root.preview_widths[index] > 0 ? root.preview_widths[index] * 1px : 100%;
+                                                        width: root.preview_widths[index] > 0 ? root.preview_widths[index] * 1px : parent.width - 56px;
                                                         animate background { duration: root.animations_enabled ? 120ms : 0ms; easing: ease-in-out; }
                                                         VerticalLayout {
                                                             padding: root.preview_paddings[index] * 1px;
