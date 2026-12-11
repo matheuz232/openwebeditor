@@ -2,6 +2,7 @@ mod editor;
 mod export;
 mod project;
 mod plugins;
+mod theme;
 
 use editor::EditorState;
 use project::{Element, ElementKind, Project};
@@ -61,7 +62,13 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
     ui.set_active_page(state.project.active_page as i32);
     ui.set_project_name(state.project.name.clone().into());
     ui.set_active_page_name(state.project.active_page().map(|p|p.name.clone()).unwrap_or_default().into());
-    ui.set_theme_dark(state.project.theme != "daylight");
+    let palette = theme::get(&state.project.theme);
+    ui.set_theme_dark(palette.dark);
+    ui.set_theme_name(palette.name.into());
+    ui.set_theme_accent(parse_css_color(palette.accent));
+    ui.set_theme_background(parse_css_color(palette.background));
+    ui.set_theme_surface(parse_css_color(palette.surface));
+    ui.set_theme_text(parse_css_color(palette.text));
     ui.set_custom_css(state.project.custom_css.clone().into());
     ui.set_custom_js(state.project.custom_js.clone().into());
     if let Some(e) = state.selected() {
@@ -390,8 +397,20 @@ fn main() -> Result<(), slint::PlatformError> {
         let weak=ui.as_weak(); let state=state.clone();
         ui.on_toggle_theme(move || {
             let mut state=state.borrow_mut();
-            state.project.theme=if state.project.theme=="midnight"{"daylight".into()}else{"midnight".into()};
+            let current=theme::get(&state.project.theme);
+            state.project.theme=if current.dark {"daylight".into()} else {"midnight".into()};
             state.dirty=true; autosave(&state);
+            if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
+        });
+    }
+    {
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_select_theme(move |id| {
+            let mut state=state.borrow_mut();
+            let id=id.to_string();
+            if theme::THEMES.iter().any(|entry| entry.id==id) {
+                state.project.theme=id; state.dirty=true; autosave(&state);
+            }
             if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
         });
     }
