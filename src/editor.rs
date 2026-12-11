@@ -60,7 +60,8 @@ impl EditorState {
         let ids = self.selected_elements.clone();
         if ids.is_empty() { return false; }
         let Some(page) = self.project.active_page() else { return false; };
-        let templates = page.elements.iter().filter(|element| ids.contains(&element.id)).cloned().collect::<Vec<_>>();
+        let mut templates = page.elements.iter().filter(|element| ids.contains(&element.id)).cloned().collect::<Vec<_>>();
+        for template in &mut templates { template.component_id = None; template.component_instance_id = None; template.component_part_id = None; }
         if templates.is_empty() { return false; }
         self.checkpoint();
         let name = format!("Componente {}", self.project.components.len() + 1);
