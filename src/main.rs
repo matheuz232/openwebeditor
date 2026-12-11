@@ -4,7 +4,7 @@ mod project;
 
 use editor::EditorState;
 use project::{Element, ElementKind, Project};
-use slint::{ModelRc, SharedString, VecModel};
+use slint::{Color, Image, ModelRc, SharedString, VecModel};
 use std::{cell::RefCell, rc::Rc, path::PathBuf};
 
 slint::include_modules!();
@@ -13,8 +13,25 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
     let elements: Vec<SharedString> = state.project.active_page()
         .map(|p| p.elements.iter().map(|e| e.label().into()).collect()).unwrap_or_default();
     ui.set_elements(ModelRc::new(VecModel::from(elements)));
-    let preview_texts: Vec<SharedString> = state.project.active_page().map(|p| p.elements.iter().filter(|e| e.visible).map(|e| e.content.clone().into()).collect()).unwrap_or_default();
+    let visible: Vec<&Element> = state.project.active_page().map(|p| p.elements.iter().filter(|e| e.visible).collect()).unwrap_or_default();
+    let preview_texts: Vec<SharedString> = visible.iter().map(|e| e.content.clone().into()).collect();
+    let preview_colors: Vec<Color> = visible.iter().map(|e| parse_css_color(&e.style.color)).collect();
+    let preview_backgrounds: Vec<Color> = visible.iter().map(|e| parse_css_color(&e.style.background)).collect();
+    let preview_font_sizes: Vec<i32> = visible.iter().map(|e| e.style.font_size as i32).collect();
+    let preview_aligns: Vec<SharedString> = visible.iter().map(|e| e.style.text_align.clone().into()).collect();
+    let preview_kinds: Vec<SharedString> = visible.iter().map(|e| e.kind.label().into()).collect();
+    let root_path = state.project_path.as_deref().and_then(|p| p.parent()).unwrap_or_else(|| std::path::Path::new("."));
+    let preview_images: Vec<Image> = visible.iter().map(|e| {
+        if e.asset_path.is_empty() { Image::default() }
+        else { Image::load_from_path(root_path.join(&e.asset_path)).unwrap_or_default() }
+    }).collect();
     ui.set_preview_texts(ModelRc::new(VecModel::from(preview_texts)));
+    ui.set_preview_colors(ModelRc::new(VecModel::from(preview_colors)));
+    ui.set_preview_backgrounds(ModelRc::new(VecModel::from(preview_backgrounds)));
+    ui.set_preview_font_sizes(ModelRc::new(VecModel::from(preview_font_sizes)));
+    ui.set_preview_aligns(ModelRc::new(VecModel::from(preview_aligns)));
+    ui.set_preview_kinds(ModelRc::new(VecModel::from(preview_kinds)));
+    ui.set_preview_images(ModelRc::new(VecModel::from(preview_images)));
     let preview_selected = state.selected().and_then(|selected| state.project.active_page().map(|p| p.elements.iter().take_while(|e| e.id != selected.id).filter(|e| e.visible).count() as i32)).unwrap_or(-1);
     ui.set_preview_selected_index(preview_selected);
     let pages: Vec<SharedString> = state.project.pages.iter().map(|p| p.name.clone().into()).collect();
@@ -52,6 +69,31 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
     ui.set_status(format!("{}  •  {} elemento(s)  •  {}",
         if state.dirty { "Alterações não salvas" } else { "Tudo salvo" },
         state.project.active_page().map(|p| p.elements.len()).unwrap_or(0), page_name).into());
+}
+fn parse_css_color(value: &str) -> Color {
+    let value=value.trim();
+    if value=="transparent" { return Color::from_argb_u8(0,0,0,0); }
+    if let Some(hex)=value.strip_prefix('#') {
+        if hex.len()==6 {
+            if let Ok(rgb)=u32::from_str_radix(hex,16) {
+                return Color::from_rgb_u8((rgb>>16) as u8,(rgb>>8) as u8,rgb as u8);
+            }
+        }
+        if hex.len()==3 {
+            let mut chars=hex.chars();
+            if let (Some(r),Some(g),Some(b))=(chars.next(),chars.next(),chars.next()) {
+                if let (Some(r),Some(g),Some(b))=(r.to_digit(16),g.to_digit(16),b.to_digit(16)) {
+                    return Color::from_rgb_u8((r*17) as u8,(g*17) as u8,(b*17) as u8);
+                }
+            }
+        }
+    }
+    match value.to_ascii_lowercase().as_str() {
+        "white"=>Color::from_rgb_u8(255,255,255),"black"=>Color::from_rgb_u8(0,0,0),
+        "red"=>Color::from_rgb_u8(255,0,0),"blue"=>Color::from_rgb_u8(0,0,255),
+        "green"=>Color::from_rgb_u8(0,128,0),
+        _=>Color::from_rgb_u8(39,52,73),
+    }
 }
 fn autosave(state: &EditorState) { if let Err(error) = state.autosave() { eprintln!("Autosave: {error}"); } }
 
