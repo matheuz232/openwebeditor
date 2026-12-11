@@ -303,6 +303,7 @@ fn main() -> Result<(), slint::PlatformError> {
         let manager_weak = plugin_manager.as_weak();
         plugin_manager.on_install_plugin(install);
         let registry = plugins.clone();
+        let main_weak = ui.as_weak();
         plugin_manager.on_reload_plugins(move || {
             let refreshed = PluginRegistry::discover();
             let installed: Vec<SharedString> = refreshed.installed.iter().map(|p| {
@@ -318,6 +319,10 @@ fn main() -> Result<(), slint::PlatformError> {
                 manager.set_plugin_status("Catálogo recarregado".into());
             }
             *registry.borrow_mut() = refreshed;
+            if let Some(main) = main_weak.upgrade() {
+                let labels: Vec<SharedString> = registry.borrow().labels().into_iter().map(Into::into).collect();
+                main.set_plugins(ModelRc::new(VecModel::from(labels)));
+            }
         });
     }
     {
