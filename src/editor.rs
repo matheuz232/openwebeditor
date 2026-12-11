@@ -599,6 +599,25 @@ mod tests {
         assert_eq!(source.component_id, None);
     }
     #[test]
+    fn selected_elements_can_be_wrapped_in_a_grid_container() {
+        let mut state = EditorState::new(Project::default());
+        let ids = state.project.active_page().unwrap().elements.iter().take(2).map(|element| element.id).collect::<Vec<_>>();
+        state.select(Some(ids[0]));
+        state.toggle_selection(ids[1]);
+        assert!(state.wrap_selection_in_container());
+        let container = state.selected().unwrap();
+        assert_eq!(container.kind, crate::project::ElementKind::Container);
+        let container_id = container.id;
+        assert_eq!(state.project.active_page().unwrap().elements.iter().filter(|element| element.parent_id == Some(container_id)).count(), 2);
+        assert!(state.set_selected_container_layout("grid"));
+        assert!(state.set_selected_container_columns(3));
+        let container = state.selected().unwrap();
+        assert_eq!(container.style.layout_mode, "grid");
+        assert_eq!(container.style.grid_columns, 3);
+        state.delete_selected();
+        assert!(state.project.active_page().unwrap().elements.iter().all(|element| element.parent_id != Some(container_id)));
+    }
+    #[test]
     fn selected_element_can_be_reordered() {
         let mut state=EditorState::new(Project::default());
         let id=state.project.active_page().unwrap().elements[0].id;
