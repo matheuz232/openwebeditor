@@ -8,7 +8,7 @@ use editor::EditorState;
 use project::{Element, ElementKind, Project};
 use plugins::PluginRegistry;
 use slint::{Color, Image, ModelRc, SharedString, VecModel};
-use std::{cell::RefCell, rc::Rc, path::PathBuf};
+use std::{cell::RefCell, rc::Rc, path::PathBuf, fs};
 
 slint::include_modules!();
 
@@ -69,6 +69,7 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
     ui.set_theme_background(parse_css_color(palette.background));
     ui.set_theme_surface(parse_css_color(palette.surface));
     ui.set_theme_text(parse_css_color(palette.text));
+    ui.set_animations_enabled(state.project.animations_enabled);
     ui.set_custom_css(state.project.custom_css.clone().into());
     ui.set_custom_js(state.project.custom_js.clone().into());
     if let Some(e) = state.selected() {
@@ -136,6 +137,63 @@ fn autosave(state: &EditorState) { if let Err(error) = state.autosave() { eprint
 
 fn main() -> Result<(), slint::PlatformError> {
     let ui = MainWindow::new()?;
+    let code_window = CodeEditorWindow::new()?;
+    let code_path = Rc::new(RefCell::new(None::<PathBuf>));
+    let code_buffer = Rc::new(RefCell::new(String::new()));
+    {
+        let weak=code_window.as_weak();
+        let main_weak=ui.as_weak();
+        let path=code_path.clone();
+        let buffer=code_buffer.clone();
+        code_window.on_open_code_file(move || {
+            if let Some(selected)=rfd::FileDialog::new().pick_file() {
+                match fs::read_to_string(&selected) {
+                    Ok(contents) => {
+                        *path.borrow_mut()=Some(selected.clone());
+                        *buffer.borrow_mut()=contents.clone();
+                        if let Some(window)=weak.upgrade() {
+                            window.set_code_file_name(selected.file_name().and_then(|s|s.to_str()).unwrap_or("Arquivo").into());
+                            window.set_code_text(contents.into());
+                            window.set_code_status("Arquivo carregado".into());
+                        }
+                    }
+                    Err(error) => if let Some(window)=weak.upgrade(){window.set_code_status(format!("Falha ao abrir: {error}").into());}
+                }
+            }
+            let _=&main_weak;
+        });
+    }
+    {
+        let buffer=code_buffer.clone();
+        code_window.on_update_code_text(move |value| { *buffer.borrow_mut()=value.to_string(); });
+    }
+    {
+        let weak=code_window.as_weak();
+        let main_weak=ui.as_weak();
+        let path=code_path.clone();
+        let buffer=code_buffer.clone();
+        code_window.on_save_code_file(move || {
+            let current=path.borrow().clone();
+            let target=if current.is_some(){current}else{rfd::FileDialog::new().set_file_name("index.html").save_file()};
+            if let Some(target)=target {
+                match fs::write(&target,buffer.borrow().as_bytes()) {
+                    Ok(()) => {
+                        *path.borrow_mut()=Some(target.clone());
+                        if let Some(window)=weak.upgrade(){
+                            window.set_code_file_name(target.file_name().and_then(|s|s.to_str()).unwrap_or("Arquivo").into());
+                            window.set_code_status("Arquivo salvo".into());
+                        }
+                        if let Some(main)=main_weak.upgrade(){main.set_status("Arquivo de código salvo".into());}
+                    }
+                    Err(error) => if let Some(window)=weak.upgrade(){window.set_code_status(format!("Falha ao salvar: {error}").into());}
+                }
+            }
+        });
+    }
+    {
+        let weak=code_window.as_weak();
+        ui.on_open_code_editor(move || { if let Some(window)=weak.upgrade(){let _=window.show();} });
+    }
     let restored = EditorState::restore_autosave();
     let recovered = restored.is_ok();
     let state = Rc::new(RefCell::new(restored.unwrap_or_else(|_| EditorState::new(Project::default()))));
@@ -411,6 +469,15 @@ fn main() -> Result<(), slint::PlatformError> {
             if theme::THEMES.iter().any(|entry| entry.id==id) {
                 state.project.theme=id; state.dirty=true; autosave(&state);
             }
+            if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
+        });
+    }
+    {
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_toggle_animations(move || {
+            let mut state=state.borrow_mut();
+            state.project.animations_enabled=!state.project.animations_enabled;
+            state.dirty=true; autosave(&state);
             if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
         });
     }
