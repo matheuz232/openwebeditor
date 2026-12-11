@@ -1,17 +1,35 @@
 {
   "id": "openweb-starter-pack",
   "name": "OpenWeb Starter Pack",
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "description": "Ações de conteúdo e estilos iniciais para projetos OpenWeb.",
+  "author": "OpenWeb Editor Community",
+  "license": "MIT",
+  "homepage": "https://github.com/matheuz232/openwebeditor",
   "enabled": true,
+  "api_version": 1,
+  "min_editor_version": "0.1.0",
+  "categories": [
+    "components",
+    "content"
+  ],
+  "tags": [
+    "starter",
+    "hero",
+    "call-to-action"
+  ],
+  "permissions": [],
   "actions": [
     {
       "label": "Adicionar título de destaque",
+      "description": "Insere um título principal para a seção hero.",
       "kind": "heading",
       "name": "Título de destaque",
       "content": "Transforme suas ideias em realidade"
     },
     {
       "label": "Adicionar botão de chamada",
+      "description": "Insere um botão de chamada para ação.",
       "kind": "button",
       "name": "Chamada para ação",
       "content": "Começar agora",
@@ -19,6 +37,7 @@
     },
     {
       "label": "Aplicar estilo de destaque",
+      "description": "Adiciona uma classe CSS de destaque ao projeto.",
       "kind": "css",
       "css": ".owe-highlight { color: #536dfe; font-weight: 800; letter-spacing: -0.03em; }"
     }
