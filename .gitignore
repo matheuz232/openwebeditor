@@ -4,3 +4,6 @@
 *.tmp
 openwebeditor-project.json
 site-export/
+/dist/
+/backups/
+openwebeditor-project.owe
