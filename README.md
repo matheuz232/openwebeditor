@@ -29,6 +29,14 @@ OpenWeb Editor é um aplicativo desktop multiplataforma para criar páginas web 
 - Atalhos de seleção Ctrl+A e Ctrl+Shift+A; Ctrl+D e Delete respeitam seleção múltipla.
 - Pré-visualização de texto, imagens e estilos no canvas.
 
+### Componentes reutilizáveis vinculados
+- Crie um componente a partir de um ou vários elementos selecionados usando o Command Menu: **Criar componente reutilizável da seleção**.
+- Insira outra instância vinculada com **Inserir último componente da biblioteca**.
+- A biblioteca de componentes é salva dentro do projeto .owe e sobrevive ao fechamento/reabertura.
+- Alterações no conteúdo, links, visibilidade e estilos do elemento selecionado são sincronizadas com as demais instâncias durante o autosave.
+- A posição X/Y permanece independente em cada instância, permitindo reutilizar o mesmo componente em diferentes regiões e páginas.
+- Nesta primeira versão, a inserção pelo comando usa o componente mais recentemente criado; a janela visual de biblioteca, renomeação e edição isolada de overrides ficam para uma próxima etapa.
+
 ### Biblioteca nativa de blocos
 - Dez seções prontas: Hero, recursos, indicadores, depoimentos, planos, FAQ, chamada para ação, contato, newsletter e rodapé.
 - Cada preset é composto por elementos nativos do formato .owe; pode ser editado, movido, redimensionado, duplicado, excluído e exportado como qualquer outro elemento.
