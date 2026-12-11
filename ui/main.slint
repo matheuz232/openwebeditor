@@ -32,6 +32,7 @@ export component MainWindow inherits Window {
     in-out property <[color]> preview_backgrounds: [];
     in-out property <[int]> preview_font_sizes: [];
     in-out property <[int]> preview_font_weights: [];
+    in-out property <[string]> preview_font_families: [];
     in-out property <[int]> preview_paddings: [];
     in-out property <[int]> preview_radii: [];
     in-out property <[string]> preview_aligns: [];
@@ -47,6 +48,9 @@ export component MainWindow inherits Window {
     in-out property <string> selected_align: "left";
     in-out property <string> selected_name: "";
     in-out property <string> selected_kind: "Nenhum elemento selecionado";
+    in-out property <string> selected_font_family: "system-ui, sans-serif";
+    in-out property <bool> selected_bold: false;
+    in-out property <bool> selected_italic: false;
     in-out property <string> selected_width: "auto";
     in-out property <string> selected_height: "auto";
     in-out property <string> custom_css: "";
@@ -69,6 +73,7 @@ export component MainWindow inherits Window {
     callback update_selected_text(string); callback update_selected_href(string);
     callback update_selected_color(string); callback update_selected_background(string);
     callback update_selected_font_size(int); callback update_selected_align(string);
+    callback update_selected_font_family(string); callback toggle_selected_bold(); callback toggle_selected_italic();
     callback update_selected_margin(int); callback update_selected_padding(int); callback update_selected_radius(int);
     callback update_selected_width(string); callback update_selected_height(string); callback toggle_element_visibility();
     callback update_custom_css(string); callback update_custom_js(string);
@@ -215,7 +220,7 @@ export component MainWindow inherits Window {
                                                                     background: #536dfe; border-radius: 7px;
                                                                     VerticalLayout {
                                                                         padding: 10px;
-                                                                        Text { text: text_item; color: #ffffff; font-size: root.preview_font_sizes[index] * 1px; font-weight: root.preview_font_weights[index]; horizontal-alignment: center; }
+                                                                        Text { text: text_item; color: #ffffff; font-size: root.preview_font_sizes[index] * 1px; font-weight: root.preview_font_weights[index]; font-family: root.preview_font_families[index]; horizontal-alignment: center; }
                                                                     }
                                                                 }
                                                             } else {
@@ -224,6 +229,7 @@ export component MainWindow inherits Window {
                                                                     color: root.preview_colors[index];
                                                                     font-size: root.preview_font_sizes[index] * 1px;
                                                                     font-weight: root.preview_font_weights[index];
+                                                                    font-family: root.preview_font_families[index];
                                                                     horizontal-alignment: root.preview_aligns[index] == "center" ? center : (root.preview_aligns[index] == "right" ? right : left);
                                                                     wrap: word-wrap;
                                                                 }
@@ -268,6 +274,12 @@ export component MainWindow inherits Window {
                     TextInput { text: root.selected_href; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_href(self.text); } }
                     Rectangle { height: 1px; background: root.theme_dark ? #273243 : #e1e7ef; }
                     Text { text: "TIPOGRAFIA"; color: #8290a5; font-size: 9px; font-weight: 800; }
+                    Text { text: "Família tipográfica"; color: #8290a5; font-size: 9px; }
+                    TextInput { text <=> root.selected_font_family; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_font_family(self.text); } }
+                    HorizontalLayout {
+                        Button { text: root.selected_bold ? "B  Ativo" : "B  Negrito"; clicked => { root.toggle_selected_bold(); } }
+                        Button { text: root.selected_italic ? "I  Ativo" : "I  Itálico"; clicked => { root.toggle_selected_italic(); } }
+                    }
                     HorizontalLayout {
                         Text { text: "Tamanho"; color: root.theme_dark ? #c5cfdd : #344054; font-size: 10px; vertical-alignment: center; }
                         Rectangle { horizontal-stretch: 1; }
