@@ -5,6 +5,7 @@ use std::{fs, io, path::PathBuf, time::{SystemTime, UNIX_EPOCH}};
 pub struct EditorState {
     pub project: Project,
     pub selected_element: Option<u64>,
+    pub selected_elements: Vec<u64>,
     pub project_path: Option<PathBuf>,
     pub undo: Vec<Project>,
     pub redo: Vec<Project>,
@@ -21,7 +22,7 @@ impl EditorState {
     pub fn undo(&mut self) -> bool {
         if let Some(previous) = self.undo.pop() {
             self.redo.push(self.project.clone()); self.project = previous;
-            self.selected_element = None; self.dirty = true; true
+            self.selected_element = None; self.selected_elements.clear(); self.dirty = true; true
         } else { false }
     }
     pub fn redo(&mut self) -> bool {
@@ -42,7 +43,105 @@ impl EditorState {
         let id = self.selected_element?;
         self.project.active_page_mut()?.elements.iter_mut().find(|e| e.id == id)
     }
-    pub fn select(&mut self, id: Option<u64>) { self.selected_element = id; }
+    pub fn select(&mut self, id: Option<u64>) {
+        self.selected_element = id;
+        self.selected_elements = id.into_iter().collect();
+    }
+    pub fn toggle_selection(&mut self, id: u64) {
+        if self.selected_elements.contains(&id) {
+            self.selected_elements.retain(|selected| *selected != id);
+            self.selected_element = self.selected_elements.last().copied();
+        } else {
+            self.selected_elements.push(id);
+            self.selected_element = Some(id);
+        }
+    }
+    pub fn select_all(&mut self) {
+        self.selected_elements = self.project.active_page().map(|page| page.elements.iter().filter(|e| e.visible).map(|e| e.id).collect()).unwrap_or_default();
+        self.selected_element = self.selected_elements.last().copied();
+    }
+    pub fn clear_selection(&mut self) {
+        self.selected_elements.clear();
+        self.selected_element = None;
+    }
+    pub fn move_selection(&mut self, dx: i32, dy: i32) {
+        let ids = self.selected_elements.clone();
+        if ids.is_empty() { return; }
+        self.checkpoint();
+        if let Some(page) = self.project.active_page_mut() {
+            for element in page.elements.iter_mut().filter(|element| ids.contains(&element.id)) {
+                element.style.position_x = element.style.position_x.saturating_add(dx).clamp(-4000, 4000);
+                element.style.position_y = element.style.position_y.saturating_add(dy).clamp(-4000, 4000);
+            }
+        }
+    }
+    pub fn align_selection(&mut self, mode: &str) {
+        let ids = self.selected_elements.clone();
+        if ids.len() < 2 { return; }
+        let Some(page) = self.project.active_page() else { return; };
+        let selected: Vec<_> = page.elements.iter().filter(|element| ids.contains(&element.id)).collect();
+        let min_x = selected.iter().map(|e| e.style.position_x).min().unwrap_or(0);
+        let max_x = selected.iter().map(|e| e.style.position_x).max().unwrap_or(0);
+        let min_y = selected.iter().map(|e| e.style.position_y).min().unwrap_or(0);
+        let max_y = selected.iter().map(|e| e.style.position_y).max().unwrap_or(0);
+        let avg_x = selected.iter().map(|e| e.style.position_x).sum::<i32>() / selected.len() as i32;
+        let avg_y = selected.iter().map(|e| e.style.position_y).sum::<i32>() / selected.len() as i32;
+        let mut ordered_x: Vec<_> = selected.iter().map(|e| (e.id, e.style.position_x)).collect();
+        let mut ordered_y: Vec<_> = selected.iter().map(|e| (e.id, e.style.position_y)).collect();
+        ordered_x.sort_by_key(|entry| entry.1);
+        ordered_y.sort_by_key(|entry| entry.1);
+        self.checkpoint();
+        if let Some(page) = self.project.active_page_mut() {
+            for element in page.elements.iter_mut().filter(|element| ids.contains(&element.id)) {
+                match mode {
+                    "left" => element.style.position_x = min_x,
+                    "center-x" => element.style.position_x = avg_x,
+                    "right" => element.style.position_x = max_x,
+                    "top" => element.style.position_y = min_y,
+                    "center-y" => element.style.position_y = avg_y,
+                    "bottom" => element.style.position_y = max_y,
+                    "distribute-x" if ordered_x.len() > 2 => {
+                        let index = ordered_x.iter().position(|entry| entry.0 == element.id).unwrap_or(0);
+                        element.style.position_x = min_x + (max_x - min_x) * index as i32 / (ordered_x.len() - 1) as i32;
+                    }
+                    "distribute-y" if ordered_y.len() > 2 => {
+                        let index = ordered_y.iter().position(|entry| entry.0 == element.id).unwrap_or(0);
+                        element.style.position_y = min_y + (max_y - min_y) * index as i32 / (ordered_y.len() - 1) as i32;
+                    }
+                    _ => {}
+                }
+            }
+        }
+    }
+    pub fn delete_selection(&mut self) {
+        let ids = self.selected_elements.clone();
+        if ids.is_empty() { return; }
+        self.checkpoint();
+        if let Some(page) = self.project.active_page_mut() { page.elements.retain(|element| !ids.contains(&element.id)); }
+        self.clear_selection();
+    }
+    pub fn duplicate_selection(&mut self) {
+        let ids = self.selected_elements.clone();
+        if ids.is_empty() { return; }
+        let originals: Vec<_> = self.project.active_page().map(|page| page.elements.iter().filter(|element| ids.contains(&element.id)).cloned().collect()).unwrap_or_default();
+        if originals.is_empty() { return; }
+        self.checkpoint();
+        let mut copies = Vec::new();
+        for mut copy in originals {
+            copy.id = crate::project::Page::new("temporary").id;
+            copy.name.push_str(" (cópia)");
+            copy.style.position_x = copy.style.position_x.saturating_add(16);
+            copy.style.position_y = copy.style.position_y.saturating_add(16);
+            copies.push(copy);
+        }
+        let new_ids = copies.iter().map(|element| element.id).collect::<Vec<_>>();
+        if let Some(page) = self.project.active_page_mut() {
+            let insert_at = page.elements.iter().rposition(|element| ids.contains(&element.id)).map(|index| index + 1).unwrap_or(page.elements.len());
+            for (offset, element) in copies.into_iter().enumerate() { page.elements.insert(insert_at + offset, element); }
+        }
+        self.selected_elements = new_ids;
+        self.selected_element = self.selected_elements.last().copied();
+    }
     pub fn update_selected(&mut self, edit: impl FnOnce(&mut Element)) {
         if self.selected().is_none() { return; }
         self.checkpoint();
@@ -96,7 +195,7 @@ impl EditorState {
         if let Some(page)=self.project.active_page_mut(){page.name=name.to_string();page.slug=slug;}
     }
     pub fn select_page(&mut self, index: usize) {
-        if index < self.project.pages.len() { self.project.active_page = index; self.selected_element = None; }
+        if index < self.project.pages.len() { self.project.active_page = index; self.clear_selection(); }
     }
     pub fn save(&mut self) -> io::Result<()> {
         let path = self.project_path.clone().unwrap_or_else(|| PathBuf::from("openwebeditor-project.owe"));
