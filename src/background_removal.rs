@@ -72,15 +72,15 @@ pub fn run(input: &Path, output: &Path, model: &str, refine_edges: bool, mask_ex
 
 /// Applies normalized brush strokes to an existing transparent PNG without
 /// rerunning the segmentation model. Each tuple is (x, y, radius, erase).
-pub fn apply_mask_strokes(input: &Path, output: &Path, strokes: &[(i32, i32, i32, bool, bool)]) -> Result<(), String> {
+pub fn apply_mask_strokes(input: &Path, output: &Path, strokes: &[(i32, i32, i32, i32, bool, bool)]) -> Result<(), String> {
     if !input.is_file() { return Err("A imagem recortada não foi encontrada.".into()); }
     if strokes.is_empty() { return Err("Faça pelo menos um traço antes de aplicar.".into()); }
     let script = std::env::temp_dir().join(format!("openwebeditor-mask-{}.py", std::process::id()));
     let stroke_file = std::env::temp_dir().join(format!("openwebeditor-strokes-{}.json", std::process::id()));
     fs::write(&script, WORKER).map_err(|error| format!("Não foi possível preparar o editor de máscara: {error}"))?;
-    let payload: Vec<serde_json::Value> = strokes.iter().map(|(x,y,radius,erase,start)| serde_json::json!({
+    let payload: Vec<serde_json::Value> = strokes.iter().map(|(x,y,brush_size,display_width,erase,start)| serde_json::json!({
         "x": x.clamp(0, 10000), "y": y.clamp(0, 10000),
-        "radius": radius.clamp(1, 2500), "erase": erase, "start": start
+        "brush_size": brush_size.clamp(1, 240), "display_width": display_width.max(1), "erase": erase, "start": start
     })).collect();
     fs::write(&stroke_file, serde_json::to_vec(&payload).map_err(|error| error.to_string())?)
         .map_err(|error| format!("Não foi possível salvar os traços: {error}"))?;
