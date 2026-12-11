@@ -168,12 +168,22 @@ fn css_dimension(value: &str) -> String {
     else { "auto".into() }
 }
 fn safe_href(value: &str) -> String {
-    let value=value.trim();
-    let lower=value.to_ascii_lowercase();
-    if lower.starts_with("https://") || lower.starts_with("http://") || lower.starts_with("mailto:")
-        || lower.starts_with("tel:") || value.starts_with('#') || (!value.contains(':') && !value.starts_with("//")) {
+    let value = value.trim();
+    let lower = value.to_ascii_lowercase();
+    let has_unsafe_characters = value.chars().any(|character| character.is_control() || character == '\\\\');
+    if has_unsafe_characters {
+        return "#".into();
+    }
+    let allowed_scheme = lower.starts_with("https://")
+        || lower.starts_with("http://")
+        || lower.starts_with("mailto:")
+        || lower.starts_with("tel:");
+    let relative_reference = !value.contains(':') && !value.starts_with("//");
+    if allowed_scheme || value.starts_with('#') || relative_reference {
         value.to_string()
-    } else { "#".into() }
+    } else {
+        "#".into()
+    }
 }
 fn safe_asset_path(value: &str) -> String {
     if value.starts_with("assets/") && !value.contains("..") { value.to_string() } else { String::new() }
@@ -263,6 +273,15 @@ mod tests {
         assert_eq!(safe_blend_mode("multiply"), "multiply");
         assert_eq!(safe_blend_mode("expression"), "normal");
     }
+    #[test]
+    fn unsafe_link_schemes_and_backslash_network_paths_are_rejected() {
+        assert_eq!(safe_href("javascript:alert(1)"), "#");
+        assert_eq!(safe_href(r"\\\\example.com\\path"), "#");
+        assert_eq!(safe_href("https://example.com/page"), "https://example.com/page");
+        assert_eq!(safe_href("../contato.html"), "../contato.html");
+        assert_eq!(safe_href("#sobre"), "#sobre");
+    }
+
     #[test]
     fn export_escapes_text_content() {
         let mut project=Project::default();
