@@ -1,0 +1,203 @@
+import { Button, ScrollView } from "std-widgets.slint";
+
+export component MainWindow inherits Window {
+    title: "OpenWeb Editor";
+    width: 1180px;
+    height: 760px;
+    min-width: 900px;
+    min-height: 600px;
+    background: #11151d;
+
+    in-out property <[string]> elements: [];
+    in-out property <string> status: "Pronto para criar";
+    callback add_heading();
+    callback add_paragraph();
+    callback add_button();
+    callback add_section();
+    callback save_project();
+    callback export_site();
+
+    VerticalLayout {
+        spacing: 0px;
+
+        Rectangle {
+            height: 58px;
+            background: #191f2a;
+            HorizontalLayout {
+                padding-left: 20px;
+                padding-right: 20px;
+                spacing: 14px;
+                Text {
+                    text: "OPENWEB";
+                    color: #ffffff;
+                    font-size: 18px;
+                    font-weight: 800;
+                    vertical-alignment: center;
+                }
+                Text {
+                    text: "EDITOR";
+                    color: #7e9cff;
+                    font-size: 12px;
+                    font-weight: 700;
+                    vertical-alignment: center;
+                }
+                Rectangle { horizontal-stretch: 1; }
+                Button { text: "Salvar projeto"; clicked => { root.save_project(); } }
+                Button {
+                    text: "Exportar site";
+                    clicked => { root.export_site(); }
+                    background: #315ee8;
+                }
+            }
+        }
+
+        HorizontalLayout {
+            spacing: 0px;
+
+            Rectangle {
+                width: 220px;
+                background: #191f2a;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 10px;
+                    Text {
+                        text: "ELEMENTOS";
+                        color: #8995a8;
+                        font-size: 11px;
+                        font-weight: 700;
+                    }
+                    Button { text: "+ Título"; clicked => { root.add_heading(); } }
+                    Button { text: "+ Parágrafo"; clicked => { root.add_paragraph(); } }
+                    Button { text: "+ Botão"; clicked => { root.add_button(); } }
+                    Button { text: "+ Seção"; clicked => { root.add_section(); } }
+                    Rectangle { height: 1px; background: #303949; }
+                    Text {
+                        text: "PRÓXIMOS RECURSOS";
+                        color: #8995a8;
+                        font-size: 11px;
+                        font-weight: 700;
+                    }
+                    Text {
+                        text: "• Arrastar e soltar\n• Imagens\n• Redimensionamento\n• Propriedades\n• Histórico";
+                        color: #aeb8c8;
+                        font-size: 12px;
+                    }
+                    Rectangle { vertical-stretch: 1; }
+                    Text { text: "Versão 0.1.0"; color: #647084; font-size: 11px; }
+                }
+            }
+
+            Rectangle {
+                background: #10141c;
+                horizontal-stretch: 1;
+                VerticalLayout {
+                    padding: 22px;
+                    spacing: 12px;
+                    HorizontalLayout {
+                        Text {
+                            text: "Área de trabalho";
+                            color: #f1f4f8;
+                            font-size: 17px;
+                            font-weight: 700;
+                            vertical-alignment: center;
+                        }
+                        Rectangle { horizontal-stretch: 1; }
+                        Text { text: "Prévia desktop"; color: #8995a8; font-size: 12px; }
+                    }
+                    Rectangle {
+                        background: #252c38;
+                        border-radius: 12px;
+                        vertical-stretch: 1;
+                        clip: true;
+                        VerticalLayout {
+                            padding: 24px;
+                            spacing: 12px;
+                            Rectangle {
+                                background: #ffffff;
+                                border-radius: 8px;
+                                vertical-stretch: 1;
+                                VerticalLayout {
+                                    padding: 28px;
+                                    spacing: 12px;
+                                    Text {
+                                        text: "Seu site começa aqui";
+                                        color: #1d2735;
+                                        font-size: 25px;
+                                        font-weight: 800;
+                                    }
+                                    Text {
+                                        text: "Adicione elementos pelo painel à esquerda. Eles aparecerão nesta lista e serão incluídos na exportação.";
+                                        color: #667085;
+                                        wrap: word-wrap;
+                                        font-size: 13px;
+                                    }
+                                    Rectangle { height: 1px; background: #e5e9ef; }
+                                    ScrollView {
+                                        vertical-stretch: 1;
+                                        for item[index] in root.elements: Rectangle {
+                                            background: #f3f6fa;
+                                            border-radius: 6px;
+                                            min-height: 42px;
+                                            padding: 10px;
+                                            Text {
+                                                text: item;
+                                                color: #273449;
+                                                vertical-alignment: center;
+                                                wrap: word-wrap;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Text {
+                        text: root.status;
+                        color: #8e9bb0;
+                        font-size: 11px;
+                    }
+                }
+            }
+
+            Rectangle {
+                width: 220px;
+                background: #191f2a;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 12px;
+                    Text {
+                        text: "PROPRIEDADES";
+                        color: #8995a8;
+                        font-size: 11px;
+                        font-weight: 700;
+                    }
+                    Text {
+                        text: "Nenhum elemento selecionado";
+                        color: #aeb8c8;
+                        font-size: 12px;
+                        wrap: word-wrap;
+                    }
+                    Rectangle { height: 1px; background: #303949; }
+                    Text {
+                        text: "Selecione um elemento no canvas para editar suas propriedades. O painel de edição será implementado na próxima etapa.";
+                        color: #78869b;
+                        font-size: 11px;
+                        wrap: word-wrap;
+                    }
+                    Rectangle { vertical-stretch: 1; }
+                }
+            }
+        }
+
+        Rectangle {
+            height: 30px;
+            background: #191f2a;
+            Text {
+                text: "  OPENWEB EDITOR  •  RUST + SLINT";
+                color: #718098;
+                font-size: 10px;
+                vertical-alignment: center;
+            }
+        }
+    }
+}
