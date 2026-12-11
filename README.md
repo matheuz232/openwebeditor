@@ -23,7 +23,7 @@ OpenWeb Editor é um aplicativo desktop multiplataforma para criar páginas web 
 - Projetos com múltiplas páginas e URLs/slug exclusivos.
 - Criar, abrir, salvar e salvar como.
 - Salvamento automático e recuperação ao iniciar.
-- Histórico de desfazer/refazer em memória.
+- Histórico de desfazer/refazer em memória e atalhos de teclado (Ctrl+Z/Ctrl+Y, Ctrl+S, Ctrl+O, Ctrl+N, Ctrl+D e Delete).
 - Backups automáticos antes de sobrescrever um arquivo salvo.
 - Migração de arquivos JSON do formato inicial para o novo formato .owe.
 - Assets importados copiados para a pasta assets do projeto.
