@@ -112,7 +112,8 @@ impl Project {
         let filename=source.file_name().ok_or_else(||io::Error::other("Nome de arquivo inválido"))?;
         let mut target=dir.join(filename);
         if target.exists(){let stem=source.file_stem().and_then(|s|s.to_str()).unwrap_or("asset");let ext=source.extension().and_then(|s|s.to_str()).unwrap_or("bin");target=dir.join(format!("{stem}-{}.{}",next_id(),ext));}
-        fs::copy(source,&target)?;
+        let same_file=source.canonicalize().ok().zip(target.canonicalize().ok()).map(|(a,b)|a==b).unwrap_or(false);
+        if !same_file { fs::copy(source,&target)?; }
         let relative=target.strip_prefix(base).unwrap_or(&target).to_string_lossy().replace('\\',"/");
         self.assets.push(relative.clone());Ok(relative)
     }
