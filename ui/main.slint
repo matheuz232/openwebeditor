@@ -90,6 +90,7 @@ export component MainWindow inherits Window {
     in-out property <bool> background_removal_running: false;
     in-out property <string> background_removal_expand: "0";
     in-out property <string> background_removal_feather: "0";
+    in-out property <bool> selected_original_available: false;
     in-out property <string> custom_css: "";
     in-out property <string> custom_js: "";
     in-out property <int> selected_margin: 8;
@@ -140,6 +141,7 @@ export component MainWindow inherits Window {
     callback wrap_selection_in_container(); callback set_container_layout(string); callback set_container_direction(string); callback set_container_gap(int); callback set_container_columns(int);
     callback update_selected_filter(string); callback update_selected_blend_mode(string); callback update_selected_box_shadow(string); callback update_selected_text_shadow(string);
     callback remove_background(string, string, string);
+    callback restore_original_background();
 
     MenuBar {
         Menu {
@@ -573,6 +575,8 @@ export component MainWindow inherits Window {
                         HorizontalLayout { spacing: 5px; Text { text: "Borda (−/+ px)"; color: #8290a5; font-size: 9px; vertical-alignment: center; } TextInput { text <=> root.background_removal_expand; width: 54px; edited => { root.background_removal_expand = self.text; } } }
                         HorizontalLayout { spacing: 5px; Text { text: "Suavizar (px)"; color: #8290a5; font-size: 9px; vertical-alignment: center; } TextInput { text <=> root.background_removal_feather; width: 54px; edited => { root.background_removal_feather = self.text; } } }
                         Button { text: root.background_removal_running ? "Processando IA…" : "✦  Remover fundo"; enabled: !root.background_removal_running; clicked => { root.remove_background(root.background_removal_model, root.background_removal_expand, root.background_removal_feather); } }
+                        if root.selected_original_available: Button { text: "↶  Restaurar imagem original"; enabled: !root.background_removal_running; clicked => { root.restore_original_background(); } }
+                        Text { text: root.selected_original_available ? "Recorte não destrutivo: a imagem de origem fica preservada nos assets." : "A imagem original será preservada para permitir restauração."; color: #8290a5; font-size: 8px; wrap: word-wrap; }
                         Text { text: "BiRefNet local · preserva transparência e exporta PNG. Primeiro uso baixa o modelo (até ~1 GB)."; color: #8290a5; font-size: 8px; wrap: word-wrap; }
                     }
                     Text { text: "Nome"; color: #8290a5; font-size: 9px; }
