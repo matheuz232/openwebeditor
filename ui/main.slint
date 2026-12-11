@@ -146,7 +146,7 @@ export component MainWindow inherits Window {
     callback update_selected_filter(string); callback update_selected_blend_mode(string); callback update_selected_box_shadow(string); callback update_selected_text_shadow(string);
     callback remove_background(string, string, string);
     callback restore_original_background();
-    callback mask_brush_point(int, int, int, bool, bool);
+    callback mask_brush_point(int, int, int, int, bool, bool);
     callback apply_mask_brush();
     callback clear_mask_brush();
 
@@ -417,12 +417,12 @@ export component MainWindow inherits Window {
                                                                         width: 100%; height: 100%;
                                                                         pointer-event(event) => {
                                                                             if (event.kind == PointerEventKind.down) {
-                                                                                root.mask_brush_point(((self.mouse-x / parent.width) * 10000) as int, ((self.mouse-y / parent.height) * 10000) as int, ((root.mask_brush_size / (parent.width / 1px)) * 10000) as int, root.mask_brush_mode == "Apagar", true);
+                                                                                root.mask_brush_point(((self.mouse-x / parent.width) * 10000) as int, ((self.mouse-y / parent.height) * 10000) as int, root.mask_brush_size, (parent.width / 1px) as int, root.mask_brush_mode == "Apagar", true);
                                                                             }
                                                                         }
                                                                         moved => {
                                                                             if (self.pressed) {
-                                                                                root.mask_brush_point(((self.mouse-x / parent.width) * 10000) as int, ((self.mouse-y / parent.height) * 10000) as int, ((root.mask_brush_size / (parent.width / 1px)) * 10000) as int, root.mask_brush_mode == "Apagar", false);
+                                                                                root.mask_brush_point(((self.mouse-x / parent.width) * 10000) as int, ((self.mouse-y / parent.height) * 10000) as int, root.mask_brush_size, (parent.width / 1px) as int, root.mask_brush_mode == "Apagar", false);
                                                                             }
                                                                         }
                                                                     }
