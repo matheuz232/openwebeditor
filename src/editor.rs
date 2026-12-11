@@ -116,6 +116,16 @@ impl EditorState {
             }
         }
     }
+    pub fn resize_selected(&mut self, width_delta: i32, height_delta: i32) {
+        if self.selected().is_none() { return; }
+        self.checkpoint();
+        if let Some(element) = self.selected_mut() {
+            let current_width = element.style.width.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(320);
+            let current_height = element.style.height.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(160);
+            element.style.width = format!("{}px", current_width.saturating_add(width_delta).clamp(24, 4000));
+            element.style.height = format!("{}px", current_height.saturating_add(height_delta).clamp(24, 4000));
+        }
+    }
     pub fn delete_selection(&mut self) {
         let ids = self.selected_elements.clone();
         if ids.is_empty() { return; }
