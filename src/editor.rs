@@ -180,12 +180,14 @@ impl EditorState {
         if let Some(element) = self.selected_mut() { edit(element); }
     }
     pub fn delete_selected(&mut self) {
+        if self.selected_elements.len() > 1 { self.delete_selection(); return; }
         let Some(id) = self.selected_element else { return; };
         self.checkpoint();
         if let Some(page) = self.project.active_page_mut() { page.elements.retain(|e| e.id != id); }
         self.clear_selection();
     }
     pub fn duplicate_selected(&mut self) {
+        if self.selected_elements.len() > 1 { self.duplicate_selection(); return; }
         let Some(id) = self.selected_element else { return; };
         let Some(original) = self.project.active_page().and_then(|p| p.elements.iter().find(|e| e.id == id)).cloned() else { return; };
         self.checkpoint();
