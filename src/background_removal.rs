@@ -16,6 +16,12 @@ pub fn run(input: &Path, output: &Path, model: &str, refine_edges: bool, mask_ex
     if !input.is_file() {
         return Err("A imagem selecionada não existe mais.".into());
     }
+    if input == output {
+        return Err("O arquivo de saída não pode substituir a imagem original.".into());
+    }
+    if output.exists() {
+        fs::remove_file(output).map_err(|error| format!("Não foi possível limpar o resultado anterior: {error}"))?;
+    }
     if !matches!(model, "birefnet-general" | "birefnet-portrait" | "birefnet-general-lite") {
         return Err("Modelo de remoção de fundo desconhecido.".into());
     }
@@ -79,6 +85,10 @@ pub fn run(input: &Path, output: &Path, model: &str, refine_edges: bool, mask_ex
 /// rerunning the segmentation model. Each tuple is (x, y, radius, erase).
 pub fn apply_mask_strokes(input: &Path, output: &Path, strokes: &[(i32, i32, i32, i32, bool, bool)]) -> Result<(), String> {
     if !input.is_file() { return Err("A imagem recortada não foi encontrada.".into()); }
+    if input == output { return Err("O arquivo de saída não pode substituir a imagem de origem.".into()); }
+    if output.exists() {
+        fs::remove_file(output).map_err(|error| format!("Não foi possível limpar o resultado anterior: {error}"))?;
+    }
     if strokes.is_empty() { return Err("Faça pelo menos um traço antes de aplicar.".into()); }
     let script = unique_temp_path("openwebeditor-mask", "py");
     let stroke_file = unique_temp_path("openwebeditor-strokes", "json");
