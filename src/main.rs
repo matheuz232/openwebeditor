@@ -350,6 +350,7 @@ fn main() -> Result<(), slint::PlatformError> {
             let result=if state.project_path.is_some(){state.save()}
                 else if let Some(path)=rfd::FileDialog::new().add_filter("Projeto OpenWeb",&["owe"]).set_file_name("meu-site.owe").save_file(){state.save_as(path)}
                 else{return;};
+            if result.is_ok(){autosave(&state);}
             let message=match result{Ok(())=>"Projeto salvo com sucesso".to_string(),Err(e)=>format!("Erro ao salvar: {e}")};
             if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);ui.set_status(message.into());}
         });
@@ -359,6 +360,7 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.on_save_project_as(move || {
             if let Some(path)=rfd::FileDialog::new().add_filter("Projeto OpenWeb",&["owe"]).set_file_name("meu-site.owe").save_file(){
                 let mut state=state.borrow_mut(); let result=state.save_as(path);
+                if result.is_ok(){autosave(&state);}
                 if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);ui.set_status(match result{Ok(())=>"Projeto salvo em novo local".into(),Err(e)=>format!("Erro: {e}").into()});}
             }
         });
@@ -368,6 +370,7 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.on_open_project(move || {
             if let Some(path)=rfd::FileDialog::new().add_filter("Projeto OpenWeb",&["owe","json"]).pick_file(){
                 let mut state=state.borrow_mut(); let result=state.open(path);
+                if result.is_ok(){autosave(&state);}
                 if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);if let Err(e)=result{ui.set_status(format!("Não foi possível abrir: {e}").into());}}
             }
         });
