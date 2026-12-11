@@ -82,6 +82,10 @@ export component MainWindow inherits Window {
     in-out property <string> selected_flex_direction: "row";
     in-out property <int> selected_layout_gap: 16;
     in-out property <int> selected_grid_columns: 2;
+    in-out property <string> selected_filter_css: "";
+    in-out property <string> selected_blend_mode: "normal";
+    in-out property <string> selected_box_shadow: "";
+    in-out property <string> selected_text_shadow: "";
     in-out property <string> custom_css: "";
     in-out property <string> custom_js: "";
     in-out property <int> selected_margin: 8;
@@ -130,6 +134,7 @@ export component MainWindow inherits Window {
     callback duplicate_layer(int); callback delete_layer(int); callback toggle_layer_visibility(int); callback search_layers(string);
     callback select_component(int); callback update_component_name(string); callback insert_component(int); callback delete_component(int);
     callback wrap_selection_in_container(); callback set_container_layout(string); callback set_container_direction(string); callback set_container_gap(int); callback set_container_columns(int);
+    callback update_selected_filter(string); callback update_selected_blend_mode(string); callback update_selected_box_shadow(string); callback update_selected_text_shadow(string);
 
     MenuBar {
         Menu {
@@ -628,6 +633,20 @@ export component MainWindow inherits Window {
                         }
                         Text { text: "A exportação gera Flexbox/Grid e mantém os filhos dentro do container."; color: #8290a5; font-size: 8px; wrap: word-wrap; }
                     }
+                    Rectangle { height: 1px; background: root.theme_dark ? #273243 : #e1e7ef; }
+                    Text { text: "EFEITOS VISUAIS"; color: #8290a5; font-size: 9px; font-weight: 800; }
+                    Text { text: "Filtro CSS · blur(4px) contrast(120%) saturate(140%)"; color: root.theme_text; font-size: 8px; wrap: word-wrap; }
+                    TextInput { text <=> root.selected_filter_css; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_filter(self.text); } }
+                    Text { text: "Mesclagem"; color: #8290a5; font-size: 9px; }
+                    ComboBox {
+                        model: ["normal", "multiply", "screen", "overlay", "darken", "lighten", "color-dodge", "color-burn", "hard-light", "soft-light", "difference", "exclusion", "hue", "saturation", "color", "luminosity"];
+                        current-value: root.selected_blend_mode;
+                        selected(value) => { root.update_selected_blend_mode(value); }
+                    }
+                    Text { text: "Sombra da camada · ex.: 0 8px 24px #00000040"; color: #8290a5; font-size: 8px; wrap: word-wrap; }
+                    TextInput { text <=> root.selected_box_shadow; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_box_shadow(self.text); } }
+                    Text { text: "Sombra do texto · ex.: 0 2px 8px #00000055"; color: #8290a5; font-size: 8px; wrap: word-wrap; }
+                    TextInput { text <=> root.selected_text_shadow; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_text_shadow(self.text); } }
                     Text { text: "Dimensões (auto, 100%, 240px)"; color: #8290a5; font-size: 9px; }
                     TextInput { text <=> root.selected_width; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_width(self.text); } }
                     TextInput { text <=> root.selected_height; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_height(self.text); } }
