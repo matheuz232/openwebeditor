@@ -29,6 +29,12 @@ OpenWeb Editor é um aplicativo desktop multiplataforma para criar páginas web 
 - Atalhos de seleção Ctrl+A e Ctrl+Shift+A; Ctrl+D e Delete respeitam seleção múltipla.
 - Pré-visualização de texto, imagens e estilos no canvas.
 
+### Biblioteca nativa de blocos
+- Dez seções prontas: Hero, recursos, indicadores, depoimentos, planos, FAQ, chamada para ação, contato, newsletter e rodapé.
+- Cada preset é composto por elementos nativos do formato .owe; pode ser editado, movido, redimensionado, duplicado, excluído e exportado como qualquer outro elemento.
+- Inserção pelo Command Menu (Ctrl+K), com histórico de desfazer/refazer e autosave.
+- Os presets são modelos iniciais editáveis, não dependem de runtime JavaScript externo nem incorporam o código de GrapesJS, Penpot ou OpenPage.
+
 ### Projetos
 - Projetos com múltiplas páginas e URLs/slug exclusivos.
 - Criar, abrir, salvar e salvar como.
