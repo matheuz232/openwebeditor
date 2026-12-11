@@ -525,7 +525,7 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.on_select_theme(move |id| {
             let mut state=state.borrow_mut();
             let id=id.to_string();
-            if theme::THEMES.iter().any(|entry| entry.id==id) {
+            if theme::THEMES.iter().any(|entry| entry.id==id.as_str()) {
                 state.project.theme=id; state.dirty=true; autosave(&state);
             }
             if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
