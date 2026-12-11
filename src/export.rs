@@ -141,6 +141,27 @@ mod tests {
         let _=fs::remove_dir_all(base);
     }
     #[test]
+    fn export_nests_children_inside_grid_container() {
+        let mut project = Project::default();
+        let mut container = crate::project::Element::new(ElementKind::Container);
+        container.style.layout_mode = "grid".into();
+        container.style.grid_columns = 3;
+        container.style.position_x = 24;
+        container.style.position_y = 32;
+        let container_id = container.id;
+        for element in &mut project.pages[0].elements {
+            element.parent_id = Some(container_id);
+        }
+        project.pages[0].elements.insert(0, container);
+        let output = std::env::temp_dir().join(format!("owe-grid-export-{}", std::process::id()));
+        export_site(&project, &output, &output).unwrap();
+        let html = fs::read_to_string(output.join("index.html")).unwrap();
+        assert!(html.contains("display:grid;grid-template-columns:repeat(3,minmax(0,1fr))"));
+        assert!(html.contains("<div class="owe-container""));
+        assert!(html.contains("position:relative;left:auto;top:auto"));
+        let _ = fs::remove_dir_all(output);
+    }
+    #[test]
     fn export_escapes_text_content() {
         let mut project=Project::default();
         project.pages[0].elements.clear();
