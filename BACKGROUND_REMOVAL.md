@@ -13,7 +13,7 @@ O OpenWeb Editor inclui uma ferramenta de recorte local para imagens, integrada 
 4. Clique em **Remover fundo**.
 5. O resultado é salvo como PNG com canal alfa e substitui a imagem selecionada. O arquivo original continua preservado na pasta de assets do projeto.
 
-A opção de refinamento de bordas usa alpha matting para estimar pixels parcialmente transparentes. O modelo é executado localmente; a imagem não é enviada a um serviço externo.
+A opção de refinamento de bordas usa alpha matting para estimar pixels parcialmente transparentes. Os campos **Borda** e **Suavizar** refinam a máscara alfa após a inferência: valores negativos em Borda contraem a seleção, valores positivos a expandem (−40 a +40 px), e Suavizar aplica feather (0 a 20 px). Comece com valores pequenos; expansão excessiva pode trazer fundo de volta e contração excessiva pode cortar detalhes. O modelo é executado localmente; a imagem não é enviada a um serviço externo.
 
 ## Requisitos
 
@@ -52,13 +52,13 @@ RMBG 3.0 é um modelo mais recente e a Bria publica um benchmark próprio em que
 - A inferência roda em uma thread de trabalho separada; a interface permanece responsiva durante o processamento. O botão fica bloqueado até a conclusão para evitar operações duplicadas.
 - O modelo escolhido influencia o resultado. Nenhum removedor é perfeito em todo tipo de imagem.
 - O alpha matting aumenta o tempo de processamento e pode falhar em imagens com foreground/background muito ambíguos.
-- A seleção por clique/caixa (SAM), pincel de restaurar/apagar, preview de máscara e ajuste manual de bordas ainda não fazem parte desta etapa.
+- A seleção por clique/caixa (SAM), pincéis de restaurar/apagar e preview interativo da máscara ainda não fazem parte desta etapa.
 - O resultado é raster PNG; o elemento vetorial original não é convertido em vetor.
 
 ## Próximas melhorias
 
 - Execução assíncrona sem bloquear a interface. (Implementado.)
-- Pincéis de restaurar/apagar, expandir/contrair máscara, feather e suavização.
+- Pincéis de restaurar/apagar e preview interativo da máscara. (Expansão/contração e feather já implementados.)
 - Comparação antes/depois em fundo quadriculado.
 - Seleção de múltiplos objetos e modelos especializados para anime, roupas e transparências.
 - Adaptador opcional para RMBG 3.0 com licença comercial/API do provedor, sem distribuir pesos não comerciais.
