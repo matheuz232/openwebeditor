@@ -37,6 +37,8 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
     let preview_texts: Vec<SharedString> = visible.iter().map(|e| e.content.clone().into()).collect();
     let preview_visibility: Vec<bool> = visible.iter().map(|e| e.visible).collect();
     let preview_selected: Vec<bool> = visible.iter().map(|e| state.selected_elements.contains(&e.id)).collect();
+    let preview_x: Vec<i32> = visible.iter().map(|e| e.style.position_x).collect();
+    let preview_y: Vec<i32> = visible.iter().map(|e| e.style.position_y).collect();
     let preview_colors: Vec<Color> = visible.iter().map(|e| parse_css_color(&e.style.color)).collect();
     let preview_backgrounds: Vec<Color> = visible.iter().map(|e| parse_css_color(&e.style.background)).collect();
     let preview_font_sizes: Vec<i32> = visible.iter().map(|e| e.style.font_size as i32).collect();
@@ -58,6 +60,8 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
     ui.set_preview_texts(ModelRc::new(VecModel::from(preview_texts)));
     ui.set_preview_visibility(ModelRc::new(VecModel::from(preview_visibility)));
     ui.set_preview_selected(ModelRc::new(VecModel::from(preview_selected)));
+    ui.set_preview_x(ModelRc::new(VecModel::from(preview_x)));
+    ui.set_preview_y(ModelRc::new(VecModel::from(preview_y)));
     ui.set_preview_colors(ModelRc::new(VecModel::from(preview_colors)));
     ui.set_preview_backgrounds(ModelRc::new(VecModel::from(preview_backgrounds)));
     ui.set_preview_font_sizes(ModelRc::new(VecModel::from(preview_font_sizes)));
