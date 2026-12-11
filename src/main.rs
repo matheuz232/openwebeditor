@@ -90,7 +90,7 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
         ui.set_selected_color("#202b3a".into()); ui.set_selected_background("transparent".into());
         ui.set_selected_font_size(16); ui.set_selected_align("left".into());
         ui.set_selected_name("".into()); ui.set_selected_kind("Nenhum elemento selecionado".into());
-        ui.set_selected_font_family("system-ui, sans-serif".into()); ui.set_selected_bold(false); ui.set_selected_italic(false);
+        ui.set_selected_font_family("system-ui".into()); ui.set_selected_bold(false); ui.set_selected_italic(false);
     }
     let page_name = state.project.active_page().map(|p| p.name.as_str()).unwrap_or("Sem página");
     ui.set_status(format!("{}  •  {} elemento(s)  •  {}",
