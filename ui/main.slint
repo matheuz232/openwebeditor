@@ -33,6 +33,7 @@ export component MainWindow inherits Window {
     in-out property <[string]> elements: [];
     in-out property <[int]> element_indices: [];
     in-out property <[bool]> element_visibility: [];
+    in-out property <[bool]> element_selected: [];
     in-out property <string> layer_query: "";
     in-out property <[string]> preview_texts: [];
     in-out property <[bool]> preview_visibility: [];
@@ -96,6 +97,7 @@ export component MainWindow inherits Window {
     in-out property <length> left_panel_width: 230px;
     in-out property <length> inspector_panel_width: 280px;
 
+    callback toggle_selection(int); callback select_all_elements(); callback clear_selection(); callback move_selection(int, int); callback align_selection(string); callback delete_selection(); callback duplicate_selection();
     callback add_heading(); callback add_paragraph(); callback add_button(); callback add_section();
     callback add_link(); callback add_image(); callback add_divider(); callback add_spacer();
     callback add_list(); callback add_container(); callback drop_tool(string); callback select_element(int);
@@ -252,11 +254,12 @@ export component MainWindow inherits Window {
                         for item[index] in root.elements: HorizontalLayout {
                             spacing: 3px;
                             Button {
-                                text: (root.element_indices[index] == root.selected_element_index ? "◆ " : "◇ ") + item;
+                                text: (root.element_selected[index] ? "◆ " : "◇ ") + item;
                                 horizontal-stretch: 1;
                                 clicked => { root.select_element(root.element_indices[index]); }
                             }
                             Button { text: root.element_visibility[index] ? "◉" : "○"; clicked => { root.toggle_layer_visibility(root.element_indices[index]); } }
+                            Button { text: root.element_selected[index] ? "✓" : "+"; clicked => { root.toggle_selection(root.element_indices[index]); } }
                             Button { text: "⧉"; clicked => { root.duplicate_layer(root.element_indices[index]); } }
                             Button { text: "×"; clicked => { root.delete_layer(root.element_indices[index]); } }
                         }
@@ -266,6 +269,10 @@ export component MainWindow inherits Window {
                         Button { text: "↓"; clicked => { root.move_down(); } }
                         Button { text: "Duplicar"; clicked => { root.duplicate_selected(); } }
                         Button { text: "Excluir"; clicked => { root.delete_selected(); } }
+                        Button { text: "Todos"; clicked => { root.select_all_elements(); } }
+                        Button { text: "Limpar"; clicked => { root.clear_selection(); } }
+                        Button { text: "Duplicar grupo"; clicked => { root.duplicate_selection(); } }
+                        Button { text: "Excluir grupo"; clicked => { root.delete_selection(); } }
                     }
                 }
             }
@@ -296,6 +303,10 @@ export component MainWindow inherits Window {
                         Button { text: "Desktop"; clicked => { root.preview_mode = "Desktop"; } }
                         Button { text: "Tablet"; clicked => { root.preview_mode = "Tablet"; } }
                         Button { text: "Mobile"; clicked => { root.preview_mode = "Mobile"; } }
+                        Button { text: "Mover <-"; tooltip: "Mover seleção para esquerda"; clicked => { root.move_selection(-10, 0); } }
+                        Button { text: "Mover ->"; tooltip: "Mover seleção para direita"; clicked => { root.move_selection(10, 0); } }
+                        Button { text: "Mover cima"; tooltip: "Mover seleção para cima"; clicked => { root.move_selection(0, -10); } }
+                        Button { text: "Mover baixo"; tooltip: "Mover seleção para baixo"; clicked => { root.move_selection(0, 10); } }
                         Button { text: root.theme_dark ? "☼ Claro" : "☾ Escuro"; clicked => { root.toggle_theme(); } }
                     }
                     Rectangle {
@@ -401,7 +412,18 @@ export component MainWindow inherits Window {
                             }
                         }
                     }
-                    Text { text: root.status; color: #8290a5; font-size: 10px; }
+                    HorizontalLayout {
+                        Text { text: root.status; color: #8290a5; font-size: 10px; vertical-alignment: center; }
+                        Rectangle { horizontal-stretch: 1; }
+                        Button { text: "Alinhar esquerda"; clicked => { root.align_selection("left"); } }
+                        Button { text: "Centro X"; clicked => { root.align_selection("center-x"); } }
+                        Button { text: "Direita"; clicked => { root.align_selection("right"); } }
+                        Button { text: "Topo"; clicked => { root.align_selection("top"); } }
+                        Button { text: "Centro Y"; clicked => { root.align_selection("center-y"); } }
+                        Button { text: "Base"; clicked => { root.align_selection("bottom"); } }
+                        Button { text: "Distribuir X"; clicked => { root.align_selection("distribute-x"); } }
+                        Button { text: "Distribuir Y"; clicked => { root.align_selection("distribute-y"); } }
+                    }
                 }
                 DropArea {
                     width: 100%; height: 100%;
