@@ -39,6 +39,18 @@ A focused, professional creative tool: dark graphite surfaces, restrained indigo
 - Canvas selection and resize feedback: target 120 ms.
 - Avoid continuous decorative motion in the editing workspace.
 
-## Scope note
+## Functional UI currently wired
 
-The current Slint screen is a visual foundation. The property inspector, asset library, viewport sizing, drag-and-drop, selection, resizing, and full theme switching still need their corresponding application logic before they can be considered complete.
+- The left palette inserts ten element types and supports internal drag-and-drop into the canvas.
+- The layer list selects, duplicates, deletes, and reorders elements.
+- The canvas previews content, images, text color, background, typography, padding, margin, radius, and configured widths.
+- The inspector edits names, content, links, typography, colors, spacing, dimensions, and visibility.
+- Page creation, deletion, selection, and renaming are connected to the project model.
+- Desktop, Tablet, and Mobile controls change the preview viewport width.
+- Dark/light theme state is stored in the project and updates the main workspace surfaces.
+- CSS and JavaScript editor fields are included in the project export.
+- Local declarative plugins can add element presets or append project CSS/JavaScript.
+
+## Known boundaries before first compile
+
+Direct mouse resize handles, freeform positioning, native external-file drag-and-drop, keyboard shortcuts, and advanced breakpoint-specific layout controls are not complete yet. Images can be imported with the native file picker; internal palette drag-and-drop is implemented. The first build and UI validation are still pending.
