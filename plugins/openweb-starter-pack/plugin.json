@@ -1,0 +1,26 @@
+{
+  "id": "openweb-starter-pack",
+  "name": "OpenWeb Starter Pack",
+  "version": "1.0.0",
+  "enabled": true,
+  "actions": [
+    {
+      "label": "Adicionar título de destaque",
+      "kind": "heading",
+      "name": "Título de destaque",
+      "content": "Transforme suas ideias em realidade"
+    },
+    {
+      "label": "Adicionar botão de chamada",
+      "kind": "button",
+      "name": "Chamada para ação",
+      "content": "Começar agora",
+      "href": "#contato"
+    },
+    {
+      "label": "Aplicar estilo de destaque",
+      "kind": "css",
+      "css": ".owe-highlight { color: #536dfe; font-weight: 800; letter-spacing: -0.03em; }"
+    }
+  ]
+}
