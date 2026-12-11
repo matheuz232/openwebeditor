@@ -468,3 +468,85 @@ export component MainWindow inherits Window {
         }
     }
 }
+
+export component CodeEditorWindow inherits Window {
+    title: "OpenWeb Editor · Code Studio";
+    width: 1180px;
+    height: 820px;
+    min-width: 760px;
+    min-height: 520px;
+    background: #0b0e14;
+    in-out property <string> code_text: "";
+    in-out property <string> code_file_name: "Nenhum arquivo aberto";
+    in-out property <string> code_status: "Pronto";
+    callback open_code_file();
+    callback save_code_file();
+    callback update_code_text(string);
+    VerticalLayout {
+        spacing: 0px;
+        Rectangle {
+            height: 56px;
+            background: #111722;
+            HorizontalLayout {
+                padding-left: 18px;
+                padding-right: 18px;
+                spacing: 10px;
+                Text { text: "〈/〉"; color: #8da0ff; font-size: 18px; font-weight: 800; vertical-alignment: center; }
+                Text { text: "CODE STUDIO"; color: #f4f6fb; font-size: 11px; font-weight: 800; vertical-alignment: center; }
+                Rectangle { horizontal-stretch: 1; }
+                Text { text: root.code_file_name; color: #aeb9ca; font-size: 10px; vertical-alignment: center; }
+                Button { text: "Abrir arquivo"; clicked => { root.open_code_file(); } }
+                Button { text: "Salvar  Ctrl+S"; clicked => { root.save_code_file(); } }
+            }
+        }
+        Rectangle {
+            background: #0b0e14;
+            vertical-stretch: 1;
+            HorizontalLayout {
+                spacing: 0px;
+                Rectangle {
+                    width: 190px;
+                    background: #111722;
+                    VerticalLayout {
+                        padding: 12px;
+                        spacing: 8px;
+                        Text { text: "EXPLORADOR"; color: #8290a5; font-size: 9px; font-weight: 800; }
+                        Text { text: "Abra arquivos HTML, CSS, JS, JSON, Rust e outros formatos de texto pelo botão acima."; color: #aeb9ca; font-size: 10px; wrap: word-wrap; }
+                        Rectangle { vertical-stretch: 1; }
+                        Text { text: "Editor integrado · Sem VS Code"; color: #7187ff; font-size: 9px; }
+                    }
+                }
+                Rectangle { width: 1px; background: #273243; }
+                VerticalLayout {
+                    padding: 10px;
+                    spacing: 0px;
+                    Rectangle {
+                        height: 34px;
+                        background: #151e2b;
+                        HorizontalLayout {
+                            padding-left: 12px;
+                            Text { text: root.code_file_name; color: #dce3ed; font-size: 10px; vertical-alignment: center; }
+                        }
+                    }
+                    TextEdit {
+                        text <=> root.code_text;
+                        vertical-stretch: 1;
+                        font-size: 13px;
+                        edited(text) => { root.update_code_text(text); }
+                    }
+                }
+            }
+        }
+        Rectangle {
+            height: 25px;
+            background: #536dfe;
+            HorizontalLayout {
+                padding-left: 12px;
+                Text { text: root.code_status; color: #ffffff; font-size: 9px; vertical-alignment: center; }
+                Rectangle { horizontal-stretch: 1; }
+                Text { text: "OPENWEB EDITOR · CODE STUDIO"; color: #ffffff; font-size: 8px; vertical-alignment: center; }
+                Rectangle { width: 10px; }
+            }
+        }
+    }
+}
