@@ -108,3 +108,36 @@ impl EditorState {
         self.project.save(path)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::project::{ElementKind, Element};
+    #[test]
+    fn add_undo_and_redo_work() {
+        let mut state=EditorState::new(Project::default());
+        let initial=state.project.active_page().unwrap().elements.len();
+        state.add_element(Element::new(ElementKind::Heading));
+        assert_eq!(state.project.active_page().unwrap().elements.len(),initial+1);
+        assert!(state.undo());
+        assert_eq!(state.project.active_page().unwrap().elements.len(),initial);
+        assert!(state.redo());
+        assert_eq!(state.project.active_page().unwrap().elements.len(),initial+1);
+    }
+    #[test]
+    fn duplicate_and_delete_selected_work() {
+        let mut state=EditorState::new(Project::default());
+        let id=state.project.active_page().unwrap().elements[0].id;
+        state.select(Some(id));state.duplicate_selected();
+        assert_eq!(state.project.active_page().unwrap().elements.len(),4);
+        state.delete_selected();
+        assert_eq!(state.project.active_page().unwrap().elements.len(),3);
+    }
+    #[test]
+    fn selected_element_can_be_reordered() {
+        let mut state=EditorState::new(Project::default());
+        let id=state.project.active_page().unwrap().elements[0].id;
+        state.select(Some(id));state.move_selected(1);
+        assert_eq!(state.project.active_page().unwrap().elements[1].id,id);
+    }
+}
