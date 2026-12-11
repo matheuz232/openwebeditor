@@ -56,6 +56,97 @@ impl EditorState {
             self.selected_element = self.selected_elements.last().copied();
         }
     }
+    pub fn create_component_from_selection(&mut self) -> bool {
+        let ids = self.selected_elements.clone();
+        if ids.is_empty() { return false; }
+        let Some(page) = self.project.active_page() else { return false; };
+        let templates = page.elements.iter().filter(|element| ids.contains(&element.id)).cloned().collect::<Vec<_>>();
+        if templates.is_empty() { return false; }
+        self.checkpoint();
+        let name = format!("Componente {}", self.project.components.len() + 1);
+        let component = crate::project::ReusableComponent::new(&name, templates.clone());
+        let component_id = component.id;
+        let instance_id = crate::project::generate_id();
+        for template in &templates {
+            if let Some(element) = self.project.active_page_mut().and_then(|page| page.elements.iter_mut().find(|item| item.id == template.id)) {
+                element.component_id = Some(component_id);
+                element.component_instance_id = Some(instance_id);
+                element.component_part_id = Some(template.id);
+            }
+        }
+        self.project.components.push(component);
+        self.dirty = true;
+        true
+    }
+    pub fn insert_last_component(&mut self) -> bool {
+        let Some(component) = self.project.components.last().cloned() else { return false; };
+        self.insert_component(component.id)
+    }
+    pub fn insert_component(&mut self, component_id: u64) -> bool {
+        let Some(component) = self.project.components.iter().find(|component| component.id == component_id).cloned() else { return false; };
+        if component.elements.is_empty() { return false; }
+        let Some(base_y) = self.project.active_page().map(|page| page.elements.iter().map(|element| {
+            let height = element.style.height.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(100);
+            element.style.position_y.saturating_add(height)
+        }).max().unwrap_or(-100).saturating_add(80).max(0)) else { return false; };
+        self.checkpoint();
+        let instance_id = crate::project::generate_id();
+        let mut inserted = Vec::with_capacity(component.elements.len());
+        for template in component.elements {
+            let part_id = template.id;
+            let mut element = template;
+            element.id = crate::project::generate_id();
+            element.style.position_y = element.style.position_y.saturating_add(base_y);
+            element.component_id = Some(component_id);
+            element.component_instance_id = Some(instance_id);
+            element.component_part_id = Some(part_id);
+            inserted.push(element);
+        }
+        let ids = inserted.iter().map(|element| element.id).collect::<Vec<_>>();
+        let Some(page) = self.project.active_page_mut() else { return false; };
+        page.elements.extend(inserted);
+        self.selected_elements = ids;
+        self.selected_element = self.selected_elements.last().copied();
+        self.dirty = true;
+        true
+    }
+    pub fn sync_linked_components(&mut self) {
+        let Some(selected_id) = self.selected_element else { return; };
+        let Some(source) = self.project.active_page().and_then(|page| page.elements.iter().find(|element| element.id == selected_id)).cloned() else { return; };
+        let (Some(component_id), Some(part_id)) = (source.component_id, source.component_part_id) else { return; };
+        let Some(component) = self.project.components.iter_mut().find(|component| component.id == component_id) else { return; };
+        let Some(template) = component.elements.iter_mut().find(|element| element.id == part_id) else { return; };
+        template.kind = source.kind;
+        template.name = source.name.clone();
+        template.content = source.content.clone();
+        template.href = source.href.clone();
+        template.asset_path = source.asset_path.clone();
+        template.visible = source.visible;
+        let x = template.style.position_x;
+        let y = template.style.position_y;
+        template.style = source.style.clone();
+        template.style.position_x = x;
+        template.style.position_y = y;
+        let updated = template.clone();
+        for page in &mut self.project.pages {
+            for element in &mut page.elements {
+                if element.component_id == Some(component_id) && element.component_part_id == Some(part_id) {
+                    let x = element.style.position_x;
+                    let y = element.style.position_y;
+                    element.kind = updated.kind;
+                    element.name = updated.name.clone();
+                    element.content = updated.content.clone();
+                    element.href = updated.href.clone();
+                    element.asset_path = updated.asset_path.clone();
+                    element.visible = updated.visible;
+                    element.style = updated.style.clone();
+                    element.style.position_x = x;
+                    element.style.position_y = y;
+                }
+            }
+        }
+        self.dirty = true;
+    }
     pub fn selected(&self) -> Option<&Element> {
         let id = self.selected_element?;
         self.project.active_page()?.elements.iter().find(|e| e.id == id)
@@ -365,6 +456,28 @@ mod tests {
         assert_eq!(selected.style.height,"108px");
         assert!(state.undo());
         assert_eq!(state.project.active_page().unwrap().elements[0].style.width,"auto");
+    }
+    #[test]
+    fn reusable_component_instances_sync_across_pages_but_keep_local_positions() {
+        let mut state = EditorState::new(Project::default());
+        let ids = state.project.active_page().unwrap().elements.iter().take(2).map(|element| element.id).collect::<Vec<_>>();
+        state.select(Some(ids[0]));
+        state.toggle_selection(ids[1]);
+        assert!(state.create_component_from_selection());
+        let component_id = state.project.components[0].id;
+        let first_instance = state.project.active_page().unwrap().elements.iter().filter(|element| element.component_id == Some(component_id)).map(|element| element.id).collect::<Vec<_>>();
+        assert_eq!(first_instance.len(), 2);
+        state.add_page("Sobre");
+        assert!(state.insert_component(component_id));
+        let second_instance = state.project.active_page().unwrap().elements.iter().filter(|element| element.component_id == Some(component_id)).map(|element| element.id).collect::<Vec<_>>();
+        assert_eq!(second_instance.len(), 2);
+        let second_y = state.project.active_page().unwrap().elements.iter().find(|element| element.id == second_instance[0]).unwrap().style.position_y;
+        state.select(Some(second_instance[0]));
+        state.update_selected(|element| element.content = "Conteúdo sincronizado".into());
+        state.sync_linked_components();
+        assert!(state.project.pages[0].elements.iter().filter(|element| element.component_id == Some(component_id)).all(|element| element.content == "Conteúdo sincronizado"));
+        assert!(state.project.pages[1].elements.iter().filter(|element| element.component_id == Some(component_id)).all(|element| element.content == "Conteúdo sincronizado"));
+        assert_eq!(state.project.pages[1].elements.iter().find(|element| element.id == second_instance[0]).unwrap().style.position_y, second_y);
     }
     #[test]
     fn selected_element_can_be_reordered() {
