@@ -131,8 +131,32 @@ impl Project {
         if project.schema_version < 6 { project.schema_version = 6; }
         if project.schema_version < 7 { project.schema_version = 7; }
         project.active_page=project.active_page.min(project.pages.len()-1);
-        let max_id=project.pages.iter().flat_map(|page|std::iter::once(page.id).chain(page.elements.iter().map(|element|element.id))).chain(project.components.iter().flat_map(|component|std::iter::once(component.id).chain(component.elements.iter().map(|element|element.id)))).max().unwrap_or(0);
-        NEXT_ID.fetch_max(max_id.saturating_add(1),Ordering::Relaxed);
+        let max_id = project.pages.iter()
+            .flat_map(|page| {
+                std::iter::once(page.id).chain(page.elements.iter().flat_map(|element| {
+                    [
+                        element.id,
+                        element.parent_id.unwrap_or(0),
+                        element.component_id.unwrap_or(0),
+                        element.component_instance_id.unwrap_or(0),
+                        element.component_part_id.unwrap_or(0),
+                    ]
+                }))
+            })
+            .chain(project.components.iter().flat_map(|component| {
+                std::iter::once(component.id).chain(component.elements.iter().flat_map(|element| {
+                    [
+                        element.id,
+                        element.parent_id.unwrap_or(0),
+                        element.component_id.unwrap_or(0),
+                        element.component_instance_id.unwrap_or(0),
+                        element.component_part_id.unwrap_or(0),
+                    ]
+                }))
+            }))
+            .max()
+            .unwrap_or(0);
+        NEXT_ID.fetch_max(max_id.saturating_add(1), Ordering::Relaxed);
         Ok(project)
     }
     pub fn add_page(&mut self,name:&str){
@@ -191,6 +215,18 @@ mod tests {
         assert!(new_element.id>7);
         let _=fs::remove_file(path);
     }
+    #[test]
+    fn loading_reserves_ids_used_by_component_instance_references() {
+        let path = std::env::temp_dir().join(format!("owe-id-reservation-{}.owe", std::process::id()));
+        let mut project = Project::default();
+        project.pages[0].elements[0].component_instance_id = Some(50_000);
+        project.save(&path).unwrap();
+        let _loaded = Project::load(&path).unwrap();
+        let next = Element::new(ElementKind::Paragraph);
+        assert!(next.id > 50_000);
+        let _ = fs::remove_file(path);
+    }
+
     #[test]
     fn project_round_trip_preserves_pages() {
         let path=std::env::temp_dir().join(format!("owe-roundtrip-{}.owe",std::process::id()));
