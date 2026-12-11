@@ -212,8 +212,11 @@ export component MainWindow inherits Window {
                                                                 Rectangle { height: 32px; background: transparent; }
                                                             } else if root.preview_kinds[index] == "Botão" {
                                                                 Rectangle {
-                                                                    background: #536dfe; border-radius: 7px; padding: 10px;
-                                                                    Text { text: text_item; color: #ffffff; font-size: root.preview_font_sizes[index] * 1px; font-weight: root.preview_font_weights[index]; horizontal-alignment: center; }
+                                                                    background: #536dfe; border-radius: 7px;
+                                                                    VerticalLayout {
+                                                                        padding: 10px;
+                                                                        Text { text: text_item; color: #ffffff; font-size: root.preview_font_sizes[index] * 1px; font-weight: root.preview_font_weights[index]; horizontal-alignment: center; }
+                                                                    }
                                                                 }
                                                             } else {
                                                                 Text {
