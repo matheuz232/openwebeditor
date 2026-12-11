@@ -3,10 +3,12 @@ mod export;
 mod project;
 mod plugins;
 mod theme;
+mod library;
 
 use editor::EditorState;
 use project::{Element, ElementKind, Project};
 use plugins::PluginRegistry;
+use library::build_preset;
 use slint::{Color, Image, ModelRc, SharedString, VecModel};
 use std::{cell::RefCell, rc::Rc, path::{Path, PathBuf}, fs};
 
@@ -503,6 +505,23 @@ fn main() -> Result<(), slint::PlatformError> {
                     } else {
                         let mut state = state.borrow_mut();
                         state.add_element(Element::new(kind));
+                        autosave(&state);
+                        if let Some(window) = weak.upgrade() { refresh_ui(&window, &state); }
+                    }
+                }
+                "Inserir hero / destaque" | "Inserir grade de recursos" | "Inserir indicadores"
+                | "Inserir depoimentos" | "Inserir planos e preços" | "Inserir perguntas frequentes"
+                | "Inserir chamada para ação" | "Inserir contato" | "Inserir newsletter" | "Inserir rodapé" => {
+                    let preset_id = match label {
+                        "Inserir hero / destaque" => "hero", "Inserir grade de recursos" => "features",
+                        "Inserir indicadores" => "stats", "Inserir depoimentos" => "testimonials",
+                        "Inserir planos e preços" => "pricing", "Inserir perguntas frequentes" => "faq",
+                        "Inserir chamada para ação" => "cta", "Inserir contato" => "contact",
+                        "Inserir newsletter" => "newsletter", _ => "footer",
+                    };
+                    if let Some(elements) = build_preset(preset_id) {
+                        let mut state = state.borrow_mut();
+                        state.add_elements(elements);
                         autosave(&state);
                         if let Some(window) = weak.upgrade() { refresh_ui(&window, &state); }
                     }
