@@ -62,7 +62,7 @@ OpenWeb Editor é um aplicativo desktop multiplataforma para criar páginas web 
 - Plugins não executam binários nem código arbitrário durante a descoberta.
 - Assinatura de pacotes, marketplace remoto, permissões efetivas e runtime WASM ainda não estão implementados; consulte PLUGIN_PLATFORM.md.
 
-## Marketplace e expansão 10K+\n\n- Janela Marketplace nativa para descobrir categorias de extensões e abrir o gerenciador.\n- Importação local de pacotes por pasta, com validação do manifesto e limites de segurança.\n- O Marketplace atual não é uma loja online: catálogo remoto, contas, avaliações, pagamentos e atualizações automáticas ainda não estão disponíveis.\n- O programa 10K+ define 10.240 blueprints combinatórios de recursos para priorização. Eles são propostas de desenvolvimento, não 10.240 funcionalidades prontas. Gere o catálogo com `python3 tools/generate_feature_catalog.py --output feature-catalog/blueprints.json`.\n\n## Tecnologias
+## Expansão do software principal 10K+\n\n- O foco do roadmap são funcionalidades nativas do editor, não plugins.\n- O catálogo combina 32 módulos do software, 16 capacidades e 20 fluxos de trabalho, gerando 10.240 blueprints de recursos nativos.\n- São propostas de backlog, não funcionalidades já entregues. Gere o catálogo com `python3 tools/generate_feature_catalog.py --output feature-catalog/core-features.json`.\n- O gerenciador de plugins permanece como recurso opcional e secundário.\n\n## Tecnologias
 
 - Rust — núcleo, modelo de projeto, edição, histórico, arquivos e exportação.
 - Slint — interface gráfica nativa, canvas e animações.
@@ -120,7 +120,7 @@ plugins/    Pacotes de extensões locais
 - Formato dos plugins: plugins/README.md
 - Schema JSON dos plugins: plugins/plugin.schema.json
 - Arquitetura da plataforma: PLUGIN_PLATFORM.md
-- Plano de expansão: ROADMAP_72_FEATURES.md
+- Roadmap de funcionalidades nativas: ROADMAP_72_FEATURES.md
 - Catálogo de temas: themes/catalog.json
 - Tema Midnight: themes/midnight.json
 - Tema Daylight: themes/daylight.json
