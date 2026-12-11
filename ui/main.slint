@@ -78,6 +78,10 @@ export component MainWindow inherits Window {
     in-out property <string> selected_height: "auto";
     in-out property <int> selected_x: 0;
     in-out property <int> selected_y: 0;
+    in-out property <string> selected_layout_mode: "flex";
+    in-out property <string> selected_flex_direction: "row";
+    in-out property <int> selected_layout_gap: 16;
+    in-out property <int> selected_grid_columns: 2;
     in-out property <string> custom_css: "";
     in-out property <string> custom_js: "";
     in-out property <int> selected_margin: 8;
@@ -125,6 +129,7 @@ export component MainWindow inherits Window {
     callback search_commands(string); callback run_command(string);
     callback duplicate_layer(int); callback delete_layer(int); callback toggle_layer_visibility(int); callback search_layers(string);
     callback select_component(int); callback update_component_name(string); callback insert_component(int); callback delete_component(int);
+    callback wrap_selection_in_container(); callback set_container_layout(string); callback set_container_direction(string); callback set_container_gap(int); callback set_container_columns(int);
 
     MenuBar {
         Menu {
@@ -595,6 +600,33 @@ export component MainWindow inherits Window {
                         Rectangle { horizontal-stretch: 1; }
                         Button { text: "−"; clicked => { root.update_selected_radius(root.selected_radius - 2); } }
                         Button { text: "+"; clicked => { root.update_selected_radius(root.selected_radius + 2); } }
+                    }
+                    Button { text: "Agrupar seleção em container"; clicked => { root.wrap_selection_in_container(); } }
+                    if root.selected_kind == "Container": VerticalLayout {
+                        spacing: 5px;
+                        Rectangle { height: 1px; background: root.theme_dark ? #273243 : #e1e7ef; }
+                        Text { text: "LAYOUT DO CONTAINER"; color: #8290a5; font-size: 9px; font-weight: 800; }
+                        HorizontalLayout {
+                            Button { text: root.selected_layout_mode == "flex" ? "Flex ✓" : "Flex"; clicked => { root.set_container_layout("flex"); } }
+                            Button { text: root.selected_layout_mode == "grid" ? "Grid ✓" : "Grid"; clicked => { root.set_container_layout("grid"); } }
+                        }
+                        if root.selected_layout_mode == "flex": HorizontalLayout {
+                            Button { text: root.selected_flex_direction == "row" ? "Linha ✓" : "Linha"; clicked => { root.set_container_direction("row"); } }
+                            Button { text: root.selected_flex_direction == "column" ? "Coluna ✓" : "Coluna"; clicked => { root.set_container_direction("column"); } }
+                        }
+                        if root.selected_layout_mode == "grid": HorizontalLayout {
+                            Text { text: "Colunas: " + root.selected_grid_columns; color: root.theme_text; font-size: 10px; vertical-alignment: center; }
+                            Rectangle { horizontal-stretch: 1; }
+                            Button { text: "−"; clicked => { root.set_container_columns(root.selected_grid_columns - 1); } }
+                            Button { text: "+"; clicked => { root.set_container_columns(root.selected_grid_columns + 1); } }
+                        }
+                        HorizontalLayout {
+                            Text { text: "Gap: " + root.selected_layout_gap + "px"; color: root.theme_text; font-size: 10px; vertical-alignment: center; }
+                            Rectangle { horizontal-stretch: 1; }
+                            Button { text: "−"; clicked => { root.set_container_gap(root.selected_layout_gap - 2); } }
+                            Button { text: "+"; clicked => { root.set_container_gap(root.selected_layout_gap + 2); } }
+                        }
+                        Text { text: "A exportação gera Flexbox/Grid e mantém os filhos dentro do container."; color: #8290a5; font-size: 8px; wrap: word-wrap; }
                     }
                     Text { text: "Dimensões (auto, 100%, 240px)"; color: #8290a5; font-size: 9px; }
                     TextInput { text <=> root.selected_width; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_width(self.text); } }
