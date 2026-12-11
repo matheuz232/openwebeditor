@@ -191,7 +191,7 @@ fn copy_plugin_tree(source: &Path, destination: &Path, copied: &mut usize, total
             if *copied > 500 { return Err("O pacote excede 500 arquivos.".into()); }
             let size = entry.metadata().map_err(|e| e.to_string())?.len();
             if size > 20 * 1024 * 1024 { return Err("Um arquivo do pacote excede 20 MiB.".into()); }
-            *total_bytes = total_bytes.saturating_add(size);
+            *total_bytes = (*total_bytes).saturating_add(size);
             if *total_bytes > 100 * 1024 * 1024 { return Err("O pacote excede 100 MiB no total.".into()); }
             fs::copy(entry.path(), target).map_err(|e| format!("Falha ao copiar arquivo: {e}"))?;
         }
