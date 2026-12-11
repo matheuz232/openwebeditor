@@ -5,7 +5,6 @@ import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
-from rembg import new_session, remove
 
 
 def main() -> int:
@@ -52,6 +51,9 @@ def main() -> int:
         result = source.copy()
         result.putalpha(alpha)
     else:
+        # Import the segmentation engine only when generating a new cutout. Manual
+        # mask edits need Pillow alone and do not load the model runtime.
+        from rembg import new_session, remove
         # The first invocation downloads the selected ONNX weights. They are cached
         # by rembg and reused for subsequent images.
         session = new_session(args.model)
