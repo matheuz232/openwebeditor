@@ -31,7 +31,7 @@ OpenWeb Editor é um aplicativo desktop multiplataforma para criar páginas web 
 
 ### Componentes reutilizáveis vinculados
 - Crie um componente a partir de um ou vários elementos selecionados usando o Command Menu: **Criar componente reutilizável da seleção**.
-- Insira outra instância vinculada com **Inserir último componente da biblioteca**.
+- Insira instâncias vinculadas diretamente pela área de componentes na barra lateral ou pelo Command Menu.
 - A biblioteca de componentes é salva dentro do projeto .owe e sobrevive ao fechamento/reabertura.
 - Alterações no conteúdo, links, visibilidade e estilos do elemento selecionado são sincronizadas com as demais instâncias durante o autosave.
 - A posição X/Y permanece independente em cada instância, permitindo reutilizar o mesmo componente em diferentes regiões e páginas.
