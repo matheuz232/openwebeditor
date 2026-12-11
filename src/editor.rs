@@ -6,6 +6,7 @@ pub struct EditorState {
     pub project: Project,
     pub selected_element: Option<u64>,
     pub selected_elements: Vec<u64>,
+    transform_active: bool,
     pub project_path: Option<PathBuf>,
     pub undo: Vec<Project>,
     pub redo: Vec<Project>,
@@ -64,6 +65,18 @@ impl EditorState {
         self.selected_elements.clear();
         self.selected_element = None;
     }
+    pub fn move_selection_drag(&mut self, dx: i32, dy: i32) {
+        let ids = self.selected_elements.clone();
+        if ids.is_empty() { return; }
+        if !self.transform_active { self.checkpoint(); self.transform_active = true; }
+        if let Some(page) = self.project.active_page_mut() {
+            for element in page.elements.iter_mut().filter(|element| ids.contains(&element.id)) {
+                element.style.position_x = element.style.position_x.saturating_add(dx).clamp(-4000, 4000);
+                element.style.position_y = element.style.position_y.saturating_add(dy).clamp(-4000, 4000);
+            }
+        }
+    }
+    pub fn finish_transform(&mut self) { self.transform_active = false; }
     pub fn move_selection(&mut self, dx: i32, dy: i32) {
         let ids = self.selected_elements.clone();
         if ids.is_empty() { return; }
@@ -114,6 +127,16 @@ impl EditorState {
                     _ => {}
                 }
             }
+        }
+    }
+    pub fn resize_selected_drag(&mut self, width_delta: i32, height_delta: i32) {
+        if self.selected().is_none() { return; }
+        if !self.transform_active { self.checkpoint(); self.transform_active = true; }
+        if let Some(element) = self.selected_mut() {
+            let current_width = element.style.width.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(320);
+            let current_height = element.style.height.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(160);
+            element.style.width = format!("{}px", current_width.saturating_add(width_delta).clamp(24, 4000));
+            element.style.height = format!("{}px", current_height.saturating_add(height_delta).clamp(24, 4000));
         }
     }
     pub fn resize_selected(&mut self, width_delta: i32, height_delta: i32) {
