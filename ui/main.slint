@@ -94,7 +94,7 @@ export component MainWindow inherits Window {
     in-out property <bool> selected_cutout_available: false;
     in-out property <bool> mask_brush_enabled: false;
     in-out property <string> mask_brush_mode: "Apagar";
-    in-out property <string> mask_brush_size: "36";
+    in-out property <int> mask_brush_size: 36;
     in-out property <string> custom_css: "";
     in-out property <string> custom_js: "";
     in-out property <int> selected_margin: 8;
@@ -146,7 +146,7 @@ export component MainWindow inherits Window {
     callback update_selected_filter(string); callback update_selected_blend_mode(string); callback update_selected_box_shadow(string); callback update_selected_text_shadow(string);
     callback remove_background(string, string, string);
     callback restore_original_background();
-    callback mask_brush_point(int, int, int, bool);
+    callback mask_brush_point(int, int, int, bool, bool);
     callback apply_mask_brush();
     callback clear_mask_brush();
 
@@ -417,12 +417,12 @@ export component MainWindow inherits Window {
                                                                         width: 100%; height: 100%;
                                                                         pointer-event(event) => {
                                                                             if (event.kind == PointerEventKind.down) {
-                                                                                root.mask_brush_point(((self.mouse-x / parent.width) * 10000) as int, ((self.mouse-y / parent.height) * 10000) as int, ((root.mask_brush_size / (parent.width / 1px)) * 10000) as int, root.mask_brush_mode == "Apagar");
+                                                                                root.mask_brush_point(((self.mouse-x / parent.width) * 10000) as int, ((self.mouse-y / parent.height) * 10000) as int, ((root.mask_brush_size / (parent.width / 1px)) * 10000) as int, root.mask_brush_mode == "Apagar", true);
                                                                             }
                                                                         }
                                                                         moved => {
                                                                             if (self.pressed) {
-                                                                                root.mask_brush_point(((self.mouse-x / parent.width) * 10000) as int, ((self.mouse-y / parent.height) * 10000) as int, ((root.mask_brush_size / (parent.width / 1px)) * 10000) as int, root.mask_brush_mode == "Apagar");
+                                                                                root.mask_brush_point(((self.mouse-x / parent.width) * 10000) as int, ((self.mouse-y / parent.height) * 10000) as int, ((root.mask_brush_size / (parent.width / 1px)) * 10000) as int, root.mask_brush_mode == "Apagar", false);
                                                                             }
                                                                         }
                                                                     }
@@ -606,7 +606,7 @@ export component MainWindow inherits Window {
                             Text { text: "AJUSTE MANUAL DA MÁSCARA"; color: #8290a5; font-size: 9px; font-weight: 800; }
                             Button { text: root.mask_brush_enabled ? "✓  Pincel ativo no canvas" : "✎  Editar máscara no canvas"; clicked => { root.mask_brush_enabled = !root.mask_brush_enabled; } }
                             ComboBox { model: ["Apagar", "Restaurar"]; current-value: root.mask_brush_mode; selected(value) => { root.mask_brush_mode = value; } }
-                            HorizontalLayout { spacing: 5px; Text { text: "Diâmetro do pincel (px)"; color: #8290a5; font-size: 9px; vertical-alignment: center; } TextInput { text <=> root.mask_brush_size; width: 54px; } }
+                            HorizontalLayout { spacing: 5px; Text { text: "Diâmetro do pincel"; color: #8290a5; font-size: 9px; vertical-alignment: center; } Button { text: "−"; clicked => { root.mask_brush_size = root.mask_brush_size > 4 ? root.mask_brush_size - 4 : 4; } } Text { text: root.mask_brush_size + " px"; color: root.theme_text; font-size: 10px; vertical-alignment: center; } Button { text: "+"; clicked => { root.mask_brush_size = root.mask_brush_size < 240 ? root.mask_brush_size + 4 : 240; } } }
                             HorizontalLayout {
                                 Button { text: "Aplicar traços"; enabled: !root.background_removal_running && root.mask_brush_enabled; clicked => { root.apply_mask_brush(); } }
                                 Button { text: "Limpar"; enabled: root.mask_brush_enabled; clicked => { root.clear_mask_brush(); } }
