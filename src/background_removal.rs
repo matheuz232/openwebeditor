@@ -4,7 +4,7 @@ const WORKER: &str = include_str!("../tools/remove_background.py");
 
 /// Runs the local BiRefNet worker. Model weights are downloaded by rembg on
 /// first use and cached outside the project.
-pub fn run(input: &Path, output: &Path, model: &str, refine_edges: bool) -> Result<(), String> {
+pub fn run(input: &Path, output: &Path, model: &str, refine_edges: bool, mask_expand: i32, mask_feather: i32) -> Result<(), String> {
     if !input.is_file() {
         return Err("A imagem selecionada não existe mais.".into());
     }
@@ -34,6 +34,8 @@ pub fn run(input: &Path, output: &Path, model: &str, refine_edges: bool) -> Resu
         if refine_edges {
             command.arg("--refine-edges");
         }
+        command.arg("--mask-expand").arg(mask_expand.clamp(-40, 40).to_string());
+        command.arg("--mask-feather").arg(mask_feather.clamp(0, 20).to_string());
 
         match command.output() {
             Ok(result) if result.status.success() && output.is_file() => {
