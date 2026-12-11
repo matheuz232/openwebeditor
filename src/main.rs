@@ -828,10 +828,13 @@ fn main() -> Result<(), slint::PlatformError> {
     {
         let weak = ui.as_weak();
         let state = state.clone();
+        let background_timer = Rc::new(RefCell::new(slint::Timer::default()));
         ui.on_remove_background(move |model: SharedString| {
-            let source = {
+            let (source, selected_id) = {
                 let state = state.borrow();
-                state.selected().and_then(|element| {
+                let selected = state.selected();
+                let selected_id = selected.map(|element| element.id);
+                let source = selected.and_then(|element| {
                     if element.kind != ElementKind::Image || element.asset_path.is_empty() {
                         None
                     } else {
@@ -839,60 +842,100 @@ fn main() -> Result<(), slint::PlatformError> {
                             .and_then(Path::parent).unwrap_or_else(|| Path::new("."));
                         Some(root.join(&element.asset_path))
                     }
-                })
-            }.or_else(|| rfd::FileDialog::new()
+                });
+                (source, selected_id)
+            };
+            let source = source.or_else(|| rfd::FileDialog::new()
                 .add_filter("Imagens", &["png", "jpg", "jpeg", "webp", "bmp", "tif", "tiff"])
                 .pick_file());
-
             let Some(source) = source else { return; };
+
             let output = std::env::temp_dir().join(format!(
                 "owe-cutout-{}-{}.png",
                 std::process::id(),
                 std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
                     .map(|duration| duration.as_nanos()).unwrap_or(0)
             ));
-            if let Some(window) = weak.upgrade() {
-                window.set_status("Removendo o fundo com IA… a primeira execução pode baixar o modelo.".into());
-            }
-
             let model_id = match model.as_str() {
                 "Retrato • cabelo" => "birefnet-portrait",
                 "Lite • rápido" => "birefnet-general-lite",
                 _ => "birefnet-general",
             };
-            let result = run_background_removal(&source, &output, model_id, true);
-            match result {
-                Ok(()) => {
-                    let mut state = state.borrow_mut();
-                    let project_path = state.project_path.clone();
-                    match state.project.import_asset(&output, project_path.as_deref()) {
-                        Ok(relative) => {
-                            state.update_selected(|element| {
-                                if element.kind == ElementKind::Image {
-                                    element.asset_path = relative;
+
+            if let Some(window) = weak.upgrade() {
+                window.set_status("Remoção de fundo em andamento… você pode continuar editando.".into());
+            }
+
+            // A inferência roda fora da thread da interface. O Timer consome o
+            // resultado no thread do Slint, onde o estado do editor pode ser alterado.
+            let result_slot = std::sync::Arc::new(std::sync::Mutex::new(None::<Result<(), String>>));
+            let worker_result = result_slot.clone();
+            let worker_source = source.clone();
+            let worker_output = output.clone();
+            let worker_model = model_id.to_string();
+            std::thread::spawn(move || {
+                let result = run_background_removal(&worker_source, &worker_output, &worker_model, true);
+                if let Ok(mut slot) = worker_result.lock() {
+                    *slot = Some(result);
+                }
+            });
+
+            let weak_window = weak.clone();
+            let editor_state = state.clone();
+            let timer_handle = background_timer.clone();
+            let result_output = output.clone();
+            let target_element_id = selected_id;
+            background_timer.borrow_mut().start(
+                slint::TimerMode::Repeated,
+                std::time::Duration::from_millis(150),
+                move || {
+                    let completed = result_slot.lock().ok().and_then(|mut slot| slot.take());
+                    let Some(result) = completed else { return; };
+                    timer_handle.borrow_mut().stop();
+
+                    match result {
+                        Ok(()) => {
+                            let mut state = editor_state.borrow_mut();
+                            let still_selected = target_element_id
+                                .map(|id| state.selected().map(|element| element.id) == Some(id))
+                                .unwrap_or(false);
+                            if !still_selected {
+                                if let Some(window) = weak_window.upgrade() {
+                                    window.set_status("Fundo removido, mas a seleção mudou. Selecione a imagem original para aplicar o resultado.".into());
                                 }
-                            });
-                            autosave(&mut state);
-                            if let Some(window) = weak.upgrade() {
-                                refresh_ui(&window, &state);
-                                window.set_status("Fundo removido! PNG transparente aplicado à imagem.".into());
+                            } else {
+                                let project_path = state.project_path.clone();
+                                match state.project.import_asset(&result_output, project_path.as_deref()) {
+                                    Ok(relative) => {
+                                        state.update_selected(|element| {
+                                            if element.kind == ElementKind::Image {
+                                                element.asset_path = relative;
+                                            }
+                                        });
+                                        autosave(&mut state);
+                                        if let Some(window) = weak_window.upgrade() {
+                                            refresh_ui(&window, &state);
+                                            window.set_status("Fundo removido! PNG transparente aplicado à imagem.".into());
+                                        }
+                                    }
+                                    Err(error) => {
+                                        if let Some(window) = weak_window.upgrade() {
+                                            window.set_status(format!("Fundo removido, mas não foi possível importar o PNG: {error}").into());
+                                        }
+                                    }
+                                }
                             }
                         }
                         Err(error) => {
-                            if let Some(window) = weak.upgrade() {
-                                window.set_status(format!("Fundo removido, mas não foi possível importar o PNG: {error}").into());
+                            if let Some(window) = weak_window.upgrade() {
+                                refresh_ui(&window, &editor_state.borrow());
+                                window.set_status(format!("Falha ao remover fundo: {error}").into());
                             }
                         }
                     }
-                }
-                Err(error) => {
-                    if let Some(window) = weak.upgrade() {
-                        refresh_ui(&window, &state.borrow());
-                        window.set_status(format!("Falha ao remover fundo: {error}").into());
-                    }
-                }
-            }
-            let _ = fs::remove_file(&output);
+                    let _ = fs::remove_file(&result_output);
+                },
+            );
         });
     }
     {
