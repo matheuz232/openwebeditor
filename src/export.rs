@@ -1,9 +1,18 @@
 use crate::project::{ElementKind, Project};
 use std::{fs, io, path::Path};
 
-pub fn export_site(project: &Project, destination: impl AsRef<Path>) -> io::Result<()> {
+pub fn export_site(project: &Project, destination: impl AsRef<Path>, project_root: impl AsRef<Path>) -> io::Result<()> {
     let destination = destination.as_ref();
     fs::create_dir_all(destination)?;
+    let project_root = project_root.as_ref();
+    for asset in &project.assets {
+        let source = project_root.join(asset);
+        let target = destination.join(asset);
+        if source.is_file() {
+            if let Some(parent) = target.parent() { fs::create_dir_all(parent)?; }
+            fs::copy(source, target)?;
+        }
+    }
     let mut nav = String::new();
     for (index, page) in project.pages.iter().enumerate() {
         nav.push_str(&format!("<a href=\"{}\">{}</a>", page_filename(&page.slug, index), escape_html(&page.name)));
