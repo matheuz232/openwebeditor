@@ -1,8 +1,8 @@
-import { Button, ScrollView } from "std-widgets.slint";
+import { Button, ScrollView, TextEdit } from "std-widgets.slint";
 
 export component MainWindow inherits Window {
     title: "OpenWeb Editor"; width: 1500px; height: 940px; min-width: 1100px; min-height: 700px;
-    background: theme_dark ? #0b0e14 : #f1f4f8;
+    background: root.theme_dark ? #0b0e14 : #f1f4f8;
     in-out property <[string]> elements: [];
     in-out property <[string]> preview_texts: [];
     in-out property <[string]> pages: [];
@@ -15,6 +15,14 @@ export component MainWindow inherits Window {
     in-out property <string> selected_align: "left";
     in-out property <string> selected_name: "";
     in-out property <string> selected_kind: "Nenhum elemento selecionado";
+    in-out property <string> selected_width: "auto";
+    in-out property <string> selected_height: "auto";
+    in-out property <string> custom_css: "";
+    in-out property <string> custom_js: "";
+    in-out property <int> selected_margin: 8;
+    in-out property <int> selected_padding: 8;
+    in-out property <int> selected_radius: 0;
+    in-out property <bool> selected_visible: true;
     in-out property <int> selected_font_size: 16;
     in-out property <int> selected_element_index: -1;
     in-out property <int> active_page: 0;
@@ -28,6 +36,9 @@ export component MainWindow inherits Window {
     callback update_selected_text(string); callback update_selected_href(string);
     callback update_selected_color(string); callback update_selected_background(string);
     callback update_selected_font_size(int); callback update_selected_align(string);
+    callback update_selected_margin(int); callback update_selected_padding(int); callback update_selected_radius(int);
+    callback update_selected_width(string); callback update_selected_height(string); callback toggle_element_visibility();
+    callback update_custom_css(string); callback update_custom_js(string);
     callback delete_selected(); callback duplicate_selected(); callback move_up(); callback move_down();
     callback undo(); callback redo(); callback add_page(); callback delete_page(); callback select_page(int);
     callback toggle_theme(); callback new_project(); callback open_project(); callback save_project();
@@ -36,7 +47,7 @@ export component MainWindow inherits Window {
     VerticalLayout {
         spacing: 0px;
         Rectangle {
-            height: 62px; background: theme_dark ? #111722 : #ffffff;
+            height: 62px; background: root.theme_dark ? #111722 : #ffffff;
             HorizontalLayout {
                 padding-left: 18px; padding-right: 18px; spacing: 10px;
                 Rectangle {
@@ -45,10 +56,10 @@ export component MainWindow inherits Window {
                 }
                 VerticalLayout {
                     alignment: center; spacing: 0px;
-                    Text { text: "OpenWeb Editor"; color: theme_dark ? #f4f6fb : #172234; font-size: 14px; font-weight: 800; }
+                    Text { text: "OpenWeb Editor"; color: root.theme_dark ? #f4f6fb : #172234; font-size: 14px; font-weight: 800; }
                     Text { text: "VISUAL WEBSITE STUDIO"; color: #77859b; font-size: 8px; font-weight: 700; }
                 }
-                TextInput { text: root.project_name; color: theme_dark ? #dce3ed : #344054; edited => { root.update_project_name(self.text); } }
+                TextInput { text: root.project_name; color: root.theme_dark ? #dce3ed : #344054; edited => { root.update_project_name(self.text); } }
                 Rectangle { horizontal-stretch: 1; }
                 Button { text: "Novo"; clicked => { root.new_project(); } }
                 Button { text: "Abrir"; clicked => { root.open_project(); } }
@@ -60,7 +71,7 @@ export component MainWindow inherits Window {
         HorizontalLayout {
             spacing: 0px;
             Rectangle {
-                width: 230px; background: theme_dark ? #111722 : #ffffff;
+                width: 230px; background: root.theme_dark ? #111722 : #ffffff;
                 VerticalLayout {
                     padding: 13px; spacing: 7px;
                     Text { text: "CONSTRUIR"; color: #8290a5; font-size: 9px; font-weight: 800; }
@@ -74,7 +85,7 @@ export component MainWindow inherits Window {
                     Button { text: "↕  Espaçador"; clicked => { root.add_spacer(); } }
                     Button { text: "☷  Lista"; clicked => { root.add_list(); } }
                     Button { text: "▢  Container"; clicked => { root.add_container(); } }
-                    Rectangle { height: 1px; background: theme_dark ? #273243 : #e1e7ef; }
+                    Rectangle { height: 1px; background: root.theme_dark ? #273243 : #e1e7ef; }
                     Text { text: "PÁGINAS"; color: #8290a5; font-size: 9px; font-weight: 800; }
                     HorizontalLayout {
                         Button { text: "+ Página"; clicked => { root.add_page(); } }
@@ -87,7 +98,7 @@ export component MainWindow inherits Window {
                             clicked => { root.select_page(index); }
                         }
                     }
-                    Rectangle { height: 1px; background: theme_dark ? #273243 : #e1e7ef; }
+                    Rectangle { height: 1px; background: root.theme_dark ? #273243 : #e1e7ef; }
                     Text { text: "CAMADAS / ELEMENTOS"; color: #8290a5; font-size: 9px; font-weight: 800; }
                     ScrollView {
                         vertical-stretch: 1;
@@ -105,21 +116,21 @@ export component MainWindow inherits Window {
                 }
             }
             Rectangle {
-                background: theme_dark ? #0b0e14 : #f1f4f8; horizontal-stretch: 1;
+                background: root.theme_dark ? #0b0e14 : #f1f4f8; horizontal-stretch: 1;
                 VerticalLayout {
                     padding: 16px; spacing: 10px;
                     HorizontalLayout {
-                        Text { text: "Canvas"; color: theme_dark ? #eef2f8 : #172234; font-size: 16px; font-weight: 800; vertical-alignment: center; }
+                        Text { text: "Canvas"; color: root.theme_dark ? #eef2f8 : #172234; font-size: 16px; font-weight: 800; vertical-alignment: center; }
                         Rectangle { horizontal-stretch: 1; }
                         Button { text: "Desfazer"; clicked => { root.undo(); } }
                         Button { text: "Refazer"; clicked => { root.redo(); } }
                         Button { text: "Desktop"; clicked => { root.preview_mode = "Desktop"; } }
                         Button { text: "Tablet"; clicked => { root.preview_mode = "Tablet"; } }
                         Button { text: "Mobile"; clicked => { root.preview_mode = "Mobile"; } }
-                        Button { text: theme_dark ? "☼ Claro" : "☾ Escuro"; clicked => { root.toggle_theme(); } }
+                        Button { text: root.theme_dark ? "☼ Claro" : "☾ Escuro"; clicked => { root.toggle_theme(); } }
                     }
                     Rectangle {
-                        background: theme_dark ? #151c28 : #e4eaf2; border-radius: 12px; vertical-stretch: 1; clip: true;
+                        background: root.theme_dark ? #151c28 : #e4eaf2; border-radius: 12px; vertical-stretch: 1; clip: true;
                         VerticalLayout {
                             padding: 14px; spacing: 9px;
                             HorizontalLayout {
@@ -170,7 +181,7 @@ export component MainWindow inherits Window {
                 }
             }
             if root.show_inspector: Rectangle {
-                width: 280px; background: theme_dark ? #111722 : #ffffff;
+                width: 280px; background: root.theme_dark ? #111722 : #ffffff;
                 VerticalLayout {
                     padding: 14px; spacing: 8px;
                     HorizontalLayout {
@@ -178,20 +189,20 @@ export component MainWindow inherits Window {
                         Rectangle { horizontal-stretch: 1; }
                         Button { text: "×"; clicked => { root.show_inspector = false; } }
                     }
-                    Text { text: root.selected_kind; color: theme_dark ? #e6ebf3 : #172234; font-size: 13px; font-weight: 700; }
+                    Text { text: root.selected_kind; color: root.theme_dark ? #e6ebf3 : #172234; font-size: 13px; font-weight: 700; }
                     Text { text: "Nome"; color: #8290a5; font-size: 9px; }
-                    Text { text: root.selected_name; color: theme_dark ? #c5cfdd : #344054; font-size: 11px; }
+                    Text { text: root.selected_name; color: root.theme_dark ? #c5cfdd : #344054; font-size: 11px; }
                     Text { text: "Conteúdo"; color: #8290a5; font-size: 9px; }
-                    TextInput { text: root.selected_text; color: theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_text(self.text); } }
+                    TextInput { text: root.selected_text; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_text(self.text); } }
                     Text { text: "Link / URL"; color: #8290a5; font-size: 9px; }
-                    TextInput { text: root.selected_href; color: theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_href(self.text); } }
-                    Rectangle { height: 1px; background: theme_dark ? #273243 : #e1e7ef; }
+                    TextInput { text: root.selected_href; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_href(self.text); } }
+                    Rectangle { height: 1px; background: root.theme_dark ? #273243 : #e1e7ef; }
                     Text { text: "TIPOGRAFIA"; color: #8290a5; font-size: 9px; font-weight: 800; }
                     HorizontalLayout {
-                        Text { text: "Tamanho"; color: theme_dark ? #c5cfdd : #344054; font-size: 10px; vertical-alignment: center; }
+                        Text { text: "Tamanho"; color: root.theme_dark ? #c5cfdd : #344054; font-size: 10px; vertical-alignment: center; }
                         Rectangle { horizontal-stretch: 1; }
                         Button { text: "−"; clicked => { root.update_selected_font_size(root.selected_font_size - 1); } }
-                        Text { text: root.selected_font_size + " px"; color: theme_dark ? #e6ebf3 : #172234; font-size: 10px; vertical-alignment: center; }
+                        Text { text: root.selected_font_size + " px"; color: root.theme_dark ? #e6ebf3 : #172234; font-size: 10px; vertical-alignment: center; }
                         Button { text: "+"; clicked => { root.update_selected_font_size(root.selected_font_size + 1); } }
                     }
                     Text { text: "Alinhamento"; color: #8290a5; font-size: 9px; }
@@ -201,20 +212,48 @@ export component MainWindow inherits Window {
                         Button { text: "Dir."; clicked => { root.update_selected_align("right"); } }
                     }
                     Text { text: "Cor do texto"; color: #8290a5; font-size: 9px; }
-                    TextInput { text: root.selected_color; color: theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_color(self.text); } }
+                    TextInput { text: root.selected_color; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_color(self.text); } }
                     Text { text: "Cor de fundo"; color: #8290a5; font-size: 9px; }
-                    TextInput { text: root.selected_background; color: theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_background(self.text); } }
+                    TextInput { text: root.selected_background; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_background(self.text); } }
+                    Text { text: "Espaçamento"; color: #8290a5; font-size: 9px; }
+                    HorizontalLayout {
+                        Text { text: "Margem " + root.selected_margin + "px"; color: root.theme_dark ? #c5cfdd : #344054; font-size: 10px; }
+                        Rectangle { horizontal-stretch: 1; }
+                        Button { text: "−"; clicked => { root.update_selected_margin(root.selected_margin - 2); } }
+                        Button { text: "+"; clicked => { root.update_selected_margin(root.selected_margin + 2); } }
+                    }
+                    HorizontalLayout {
+                        Text { text: "Padding " + root.selected_padding + "px"; color: root.theme_dark ? #c5cfdd : #344054; font-size: 10px; }
+                        Rectangle { horizontal-stretch: 1; }
+                        Button { text: "−"; clicked => { root.update_selected_padding(root.selected_padding - 2); } }
+                        Button { text: "+"; clicked => { root.update_selected_padding(root.selected_padding + 2); } }
+                    }
+                    HorizontalLayout {
+                        Text { text: "Raio " + root.selected_radius + "px"; color: root.theme_dark ? #c5cfdd : #344054; font-size: 10px; }
+                        Rectangle { horizontal-stretch: 1; }
+                        Button { text: "−"; clicked => { root.update_selected_radius(root.selected_radius - 2); } }
+                        Button { text: "+"; clicked => { root.update_selected_radius(root.selected_radius + 2); } }
+                    }
+                    Text { text: "Dimensões (auto, 100%, 240px)"; color: #8290a5; font-size: 9px; }
+                    TextInput { text: root.selected_width; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_width(self.text); } }
+                    TextInput { text: root.selected_height; color: root.theme_dark ? #e6ebf3 : #172234; edited => { root.update_selected_height(self.text); } }
+                    Button { text: root.selected_visible ? "Ocultar elemento" : "Mostrar elemento"; clicked => { root.toggle_element_visibility(); } }
+                    Rectangle { height: 1px; background: root.theme_dark ? #273243 : #e1e7ef; }
+                    Text { text: "CSS PERSONALIZADO"; color: #8290a5; font-size: 9px; font-weight: 800; }
+                    TextEdit { text: root.custom_css; height: 72px; edited => { root.update_custom_css(self.text); } }
+                    Text { text: "JAVASCRIPT PERSONALIZADO"; color: #8290a5; font-size: 9px; font-weight: 800; }
+                    TextEdit { text: root.custom_js; height: 72px; edited => { root.update_custom_js(self.text); } }
                     Rectangle { vertical-stretch: 1; }
                     Button { text: "Recolher inspetor"; clicked => { root.show_inspector = false; } }
                 }
             }
             if !root.show_inspector: Rectangle {
-                width: 42px; background: theme_dark ? #111722 : #ffffff;
+                width: 42px; background: root.theme_dark ? #111722 : #ffffff;
                 Button { text: "‹"; clicked => { root.show_inspector = true; } }
             }
         }
         Rectangle {
-            height: 28px; background: theme_dark ? #111722 : #ffffff;
+            height: 28px; background: root.theme_dark ? #111722 : #ffffff;
             HorizontalLayout {
                 padding-left: 14px; padding-right: 14px;
                 Text { text: "●"; color: #59c58b; font-size: 8px; vertical-alignment: center; }
