@@ -1,28 +1,27 @@
 # Plugins do OpenWeb Editor
 
-O sistema atual aceita pacotes declarativos plugin.json. A descoberta não executa binários, bibliotecas nativas, scripts de instalação ou código do plugin dentro do processo do editor.
+O sistema aceita pacotes declarativos plugin.json. A descoberta não executa binários, bibliotecas nativas, scripts de instalação ou código de terceiros dentro do processo do editor.
 
 ## Instalação manual
 
-Coloque uma pasta por extensão em um destes locais:
-
+Coloque uma pasta por extensão em:
 - ./plugins/<id>/plugin.json no diretório de trabalho;
 - plugins/<id>/plugin.json ao lado do executável;
 - %APPDATA%/OpenWebEditor/plugins/<id>/plugin.json no Windows;
 - $XDG_DATA_HOME/OpenWebEditor/plugins/<id>/plugin.json no Linux;
 - ~/.local/share/OpenWebEditor/plugins/<id>/plugin.json como fallback.
 
-Reinicie o editor para recarregar o catálogo. O gerenciador visual com instalação, atualização e remoção sem reiniciar está no plano de implementação.
+Reinicie o editor para recarregar o catálogo. Instalação, atualização e remoção pela interface ainda são etapas futuras.
 
-## Manifesto v1 compatível
+## Manifesto v1
 
 ~~~json
 {
   "id": "meu-plugin",
   "name": "Meu Plugin",
   "version": "1.0.0",
-  "description": "Componentes extras para meu fluxo",
-  "author": "Nome do autor",
+  "description": "Componentes extras",
+  "author": "Autor",
   "license": "MIT",
   "homepage": "https://example.com",
   "enabled": true,
@@ -34,7 +33,7 @@ Reinicie o editor para recarregar o catálogo. O gerenciador visual com instala�
   "actions": [
     {
       "label": "Adicionar título",
-      "description": "Insere um título de destaque",
+      "description": "Insere um título",
       "kind": "heading",
       "name": "Título do plugin",
       "content": "Olá, mundo"
@@ -43,32 +42,21 @@ Reinicie o editor para recarregar o catálogo. O gerenciador visual com instala�
 }
 ~~~
 
-Os campos novos são opcionais; manifests antigos continuam aceitos. Tipos de ação: heading, paragraph, button, section, link, image, divider, spacer, list, container, css e js.
+Os campos novos são opcionais; manifests antigos continuam aceitos. Tipos: heading, paragraph, button, section, link, image, divider, spacer, list, container, css e js.
 
-## Regras de validação atuais
+## Validação atual
 
-- ID em slug minúsculo, com números e hífens; até 64 caracteres.
-- Manifesto limitado a 1 MiB.
-- Até 100 ações por extensão.
-- Rótulo de ação limitado a 120 caracteres.
-- Campos individuais de conteúdo limitados a 128 KiB.
+- ID slug minúsculo com números e hífens, até 64 caracteres.
+- Manifesto até 1 MiB; até 100 ações.
+- Rótulo até 120 caracteres; campos até 128 KiB.
 - Tipos de ação em allowlist.
 - Compatibilidade por api_version e min_editor_version.
 - IDs duplicados, manifestos inválidos e ações inválidas geram diagnósticos.
-- enabled: false mantém o pacote no inventário, mas não disponibiliza suas ações.
+- enabled=false mantém o pacote no inventário, mas não registra suas ações.
 - A descoberta não executa código.
 
-## Segurança e permissões
+## Segurança
 
-permissions é metadado declarativo nesta versão, não uma concessão de acesso. Nenhuma permissão de filesystem, rede, processo, shell ou sistema operacional é concedida a plugins. CSS e JavaScript são trechos adicionados ao site que o usuário está construindo; eles não são executados pelo processo nativo do editor durante a descoberta. Revise esses trechos antes de exportar/publicar.
+permissions é metadado declarativo, não concessão de acesso. Nenhuma permissão de filesystem, rede, processo ou shell é concedida. CSS e JavaScript são trechos adicionados ao site do usuário; não são executados pelo editor durante a descoberta. Revise-os antes de exportar/publicar.
 
-Não instale pacotes de origem desconhecida. A assinatura criptográfica, verificação de hash, sandbox WASM, tela de consentimento granular e atualização segura fazem parte das etapas futuras da plataforma.
-
-## Diretrizes para autores
-
-- Use IDs estáveis e versões semânticas.
-- Declare apenas permissões estritamente necessárias.
-- Não inclua segredos, tokens ou credenciais.
-- Prefira ações pequenas, previsíveis e reversíveis.
-- Documente fontes externas, licenças e uso de dados.
-- Mantenha compatibilidade com a API declarada.
+Assinaturas, hashes, sandbox WASM, consentimento granular e atualização segura ainda não estão implementados. Não instale pacotes de origem desconhecida.
