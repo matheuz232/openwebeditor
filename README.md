@@ -13,13 +13,20 @@ OpenWeb Editor é um aplicativo desktop multiplataforma para criar páginas web 
 - Arrastar elementos da paleta para o canvas.
 - Importar imagens por diálogo nativo, copiá-las para a pasta de assets e reutilizá-las na biblioteca do projeto.
 - O arrastar arquivos do sistema operacional para o app depende do suporte externo de drag-and-drop do backend Slint; por enquanto, use o seletor de arquivos.
-- Seleção de elementos pelo canvas ou pela lista de camadas.
+- Seleção individual e múltipla pela lista de camadas, seleção de todos os elementos visíveis e limpeza da seleção.
+- Canvas em posicionamento livre: os elementos são renderizados pelas coordenadas X/Y persistidas no projeto.
+- Arrastar elementos diretamente no canvas; elementos selecionados em conjunto se movem como um grupo.
+- Alças visuais para redimensionar largura e altura diretamente no canvas.
+- Alinhamento de grupos à esquerda, centro, direita, topo e base, além de distribuição horizontal e vertical.
+- Mover grupos por controles direcionais; duplicar e excluir seleções múltiplas.
 - Command Menu pesquisável (Ctrl+K) com execução de ações nativas para criar elementos/páginas, salvar, exportar, navegar no histórico, ajustar tema e abrir ferramentas.
 - Painéis laterais redimensionáveis por divisórias arrastáveis, com limites de largura para preservar a área de trabalho.
 - Busca de camadas por nome e ações rápidas para selecionar, alternar visibilidade, duplicar e excluir cada elemento.
 - Editar conteúdo, links, cores, fundo, família tipográfica, tamanho, negrito, itálico e alinhamento.
 - Ajustar largura, altura, margem, padding e raio de borda, com prévia de dimensões de imagem.
 - Ocultar/mostrar, duplicar, excluir e reordenar elementos.
+- Coordenadas e dimensões persistidas no arquivo .owe e aplicadas na exportação CSS.
+- Atalhos de seleção Ctrl+A e Ctrl+Shift+A; Ctrl+D e Delete respeitam seleção múltipla.
 - Pré-visualização de texto, imagens e estilos no canvas.
 
 ### Projetos
@@ -139,10 +146,10 @@ plugins/    Pacotes de extensões locais
 ## Limitações e próximos passos
 
 As mudanças recentes do Command Menu e dos painéis foram adicionadas ao código, mas ainda precisam de compilação e validação em execução. Entre os próximos aprimoramentos estão:
-- Ajuste fino do arrastar/soltar e redimensionamento direto com alças no canvas.
+- Validar e refinar o comportamento do canvas livre e das alças de redimensionamento em diferentes resoluções.
 - Edição de nomes e URLs das páginas, gerenciamento visual avançado de assets.
 - Mais controles de layout e responsividade por breakpoint.
-- Redimensionamento direto com alças no canvas e controles responsivos por breakpoint.
+- Controles responsivos independentes por breakpoint (Desktop, Tablet e Mobile).
 - Code Studio avançado com realce sintático, abas, busca, autocomplete e integração de ferramentas.
 - Atalhos de teclado, preferências globais e acessibilidade.
 - Ajuste final das paletas a partir das imagens de referência e validação visual.
