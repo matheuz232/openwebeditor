@@ -864,6 +864,7 @@ fn main() -> Result<(), slint::PlatformError> {
 
             if let Some(window) = weak.upgrade() {
                 window.set_status("Remoção de fundo em andamento… você pode continuar editando.".into());
+                window.set_background_removal_running(true);
             }
 
             // A inferência roda fora da thread da interface. O Timer consome o
@@ -892,6 +893,7 @@ fn main() -> Result<(), slint::PlatformError> {
                     let completed = result_slot.lock().ok().and_then(|mut slot| slot.take());
                     let Some(result) = completed else { return; };
                     timer_handle.borrow_mut().stop();
+                    if let Some(window) = weak_window.upgrade() { window.set_background_removal_running(false); }
 
                     match result {
                         Ok(()) => {
