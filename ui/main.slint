@@ -13,17 +13,13 @@ component ToolTile inherits Rectangle {
     height: 34px;
     horizontal-stretch: 1;
     background: transparent;
-    DragArea {
+    border-radius: 6px;
+    Text { text: root.label; color: #c5cfdd; font-size: 11px; vertical-alignment: center; x: 10px; }
+    touch := TouchArea { clicked => { root.clicked(); } }
+    drag := DragArea {
         width: 100%; height: 100%;
         data: EditorDnd.string-to-transfer(root.kind);
         allow-copy: true;
-        Rectangle {
-            width: 100%; height: 100%;
-            background: touch.pressed ? #293a57 : (touch.has-hover ? #202d42 : #182231);
-            border-radius: 6px;
-            Text { text: root.label; color: #c5cfdd; font-size: 11px; vertical-alignment: center; x: 10px; }
-            touch := TouchArea { clicked => { root.clicked(); } }
-        }
     }
 }
 
