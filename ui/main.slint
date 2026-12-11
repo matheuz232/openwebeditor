@@ -91,6 +91,10 @@ export component MainWindow inherits Window {
     in-out property <string> background_removal_expand: "0";
     in-out property <string> background_removal_feather: "0";
     in-out property <bool> selected_original_available: false;
+    in-out property <bool> selected_cutout_available: false;
+    in-out property <bool> mask_brush_enabled: false;
+    in-out property <string> mask_brush_mode: "Apagar";
+    in-out property <string> mask_brush_size: "36";
     in-out property <string> custom_css: "";
     in-out property <string> custom_js: "";
     in-out property <int> selected_margin: 8;
@@ -142,6 +146,9 @@ export component MainWindow inherits Window {
     callback update_selected_filter(string); callback update_selected_blend_mode(string); callback update_selected_box_shadow(string); callback update_selected_text_shadow(string);
     callback remove_background(string, string, string);
     callback restore_original_background();
+    callback mask_brush_point(int, int, int, bool);
+    callback apply_mask_brush();
+    callback clear_mask_brush();
 
     MenuBar {
         Menu {
@@ -402,7 +409,24 @@ export component MainWindow inherits Window {
                                                             padding: root.preview_paddings[index] * 1px;
                                                             Rectangle { height: root.preview_margins[index] * 1px; background: transparent; }
                                                             if root.preview_kinds[index] == "Imagem" {
-                                                                Image { source: root.preview_images[index]; width: root.preview_widths[index] > 0 ? root.preview_widths[index] * 1px : 100%; height: root.preview_heights[index] > 0 ? root.preview_heights[index] * 1px : 180px; }
+                                                                Rectangle {
+                                                                    width: root.preview_widths[index] > 0 ? root.preview_widths[index] * 1px : 100%;
+                                                                    height: root.preview_heights[index] > 0 ? root.preview_heights[index] * 1px : 180px;
+                                                                    Image { source: root.preview_images[index]; width: 100%; height: 100%; }
+                                                                    if root.mask_brush_enabled && root.preview_selected[index] && root.selected_cutout_available: TouchArea {
+                                                                        width: 100%; height: 100%;
+                                                                        pointer-event(event) => {
+                                                                            if (event.kind == PointerEventKind.down) {
+                                                                                root.mask_brush_point(((self.mouse-x / parent.width) * 10000) as int, ((self.mouse-y / parent.height) * 10000) as int, ((root.mask_brush_size / (parent.width / 1px)) * 10000) as int, root.mask_brush_mode == "Apagar");
+                                                                            }
+                                                                        }
+                                                                        moved => {
+                                                                            if (self.pressed) {
+                                                                                root.mask_brush_point(((self.mouse-x / parent.width) * 10000) as int, ((self.mouse-y / parent.height) * 10000) as int, ((root.mask_brush_size / (parent.width / 1px)) * 10000) as int, root.mask_brush_mode == "Apagar");
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
                                                             } else if root.preview_kinds[index] == "Divisor" {
                                                                 Rectangle { height: 1px; background: #d7deea; }
                                                             } else if root.preview_kinds[index] == "Espaçador" {
@@ -576,6 +600,19 @@ export component MainWindow inherits Window {
                         HorizontalLayout { spacing: 5px; Text { text: "Suavizar (px)"; color: #8290a5; font-size: 9px; vertical-alignment: center; } TextInput { text <=> root.background_removal_feather; width: 54px; edited => { root.background_removal_feather = self.text; } } }
                         Button { text: root.background_removal_running ? "Processando IA…" : "✦  Remover fundo"; enabled: !root.background_removal_running; clicked => { root.remove_background(root.background_removal_model, root.background_removal_expand, root.background_removal_feather); } }
                         if root.selected_original_available: Button { text: "↶  Restaurar imagem original"; enabled: !root.background_removal_running; clicked => { root.restore_original_background(); } }
+                        if root.selected_cutout_available: VerticalLayout {
+                            spacing: 5px;
+                            Rectangle { height: 1px; background: root.theme_dark ? #273243 : #e1e7ef; }
+                            Text { text: "AJUSTE MANUAL DA MÁSCARA"; color: #8290a5; font-size: 9px; font-weight: 800; }
+                            Button { text: root.mask_brush_enabled ? "✓  Pincel ativo no canvas" : "✎  Editar máscara no canvas"; clicked => { root.mask_brush_enabled = !root.mask_brush_enabled; } }
+                            ComboBox { model: ["Apagar", "Restaurar"]; current-value: root.mask_brush_mode; selected(value) => { root.mask_brush_mode = value; } }
+                            HorizontalLayout { spacing: 5px; Text { text: "Diâmetro do pincel (px)"; color: #8290a5; font-size: 9px; vertical-alignment: center; } TextInput { text <=> root.mask_brush_size; width: 54px; } }
+                            HorizontalLayout {
+                                Button { text: "Aplicar traços"; enabled: !root.background_removal_running && root.mask_brush_enabled; clicked => { root.apply_mask_brush(); } }
+                                Button { text: "Limpar"; enabled: root.mask_brush_enabled; clicked => { root.clear_mask_brush(); } }
+                            }
+                            Text { text: "Pinte diretamente sobre a imagem no canvas. Apagar oculta pixels; Restaurar recupera a opacidade. Os traços só alteram a máscara ao clicar em Aplicar."; color: #8290a5; font-size: 8px; wrap: word-wrap; }
+                        }
                         Text { text: root.selected_original_available ? "Recorte não destrutivo: a imagem de origem fica preservada nos assets." : "A imagem original será preservada para permitir restauração."; color: #8290a5; font-size: 8px; wrap: word-wrap; }
                         Text { text: "BiRefNet local · preserva transparência e exporta PNG. Primeiro uso baixa o modelo (até ~1 GB)."; color: #8290a5; font-size: 8px; wrap: word-wrap; }
                     }
