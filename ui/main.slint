@@ -109,6 +109,7 @@ export component MainWindow inherits Window {
     callback toggle_theme(); callback select_theme(string); callback toggle_animations(); callback open_code_editor(); callback new_project(); callback open_project(); callback save_project();
     callback save_project_as(); callback export_site(); callback update_project_name(string);
     callback search_commands(string); callback run_command(string);
+    callback duplicate_layer(int); callback delete_layer(int);
 
     MenuBar {
         Menu {
@@ -242,9 +243,15 @@ export component MainWindow inherits Window {
                     Text { text: "CAMADAS / ELEMENTOS"; color: #8290a5; font-size: 9px; font-weight: 800; }
                     ScrollView {
                         vertical-stretch: 1;
-                        for item[index] in root.elements: Button {
-                            text: (index == root.selected_element_index ? "◆ " : "◇ ") + item;
-                            clicked => { root.select_element(index); }
+                        for item[index] in root.elements: HorizontalLayout {
+                            spacing: 3px;
+                            Button {
+                                text: (index == root.selected_element_index ? "◆ " : "◇ ") + item;
+                                horizontal-stretch: 1;
+                                clicked => { root.select_element(index); }
+                            }
+                            Button { text: "⧉"; clicked => { root.duplicate_layer(index); } }
+                            Button { text: "×"; clicked => { root.delete_layer(index); } }
                         }
                     }
                     HorizontalLayout {
