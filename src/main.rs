@@ -29,7 +29,7 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
     let root_path = state.project_path.as_deref().and_then(|p| p.parent()).unwrap_or_else(|| std::path::Path::new("."));
     let preview_images: Vec<Image> = visible.iter().map(|e| {
         if e.asset_path.is_empty() { Image::default() }
-        else { Image::load_from_path(root_path.join(&e.asset_path)).unwrap_or_default() }
+        else { Image::load_from_path(&root_path.join(&e.asset_path)).unwrap_or_default() }
     }).collect();
     ui.set_preview_texts(ModelRc::new(VecModel::from(preview_texts)));
     ui.set_preview_colors(ModelRc::new(VecModel::from(preview_colors)));
