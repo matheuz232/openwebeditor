@@ -320,6 +320,10 @@ export component MainWindow inherits Window {
                         Rectangle { horizontal-stretch: 1; }
                         Button { text: "×"; clicked => { root.show_inspector = false; } }
                     }
+                    ScrollView {
+                        vertical-stretch: 1;
+                        VerticalLayout {
+                            spacing: 8px;
                     Text { text: root.selected_kind; color: root.theme_dark ? #e6ebf3 : #172234; font-size: 13px; font-weight: 700; }
                     Text { text: "Nome"; color: #8290a5; font-size: 9px; }
                     TextInput { text <=> root.selected_name; color: root.theme_dark ? #c5cfdd : #344054; edited => { root.update_selected_name(self.text); } }
@@ -382,6 +386,8 @@ export component MainWindow inherits Window {
                     TextEdit { text <=> root.custom_js; height: 72px; edited(text) => { root.update_custom_js(text); } }
                     Rectangle { vertical-stretch: 1; }
                     Button { text: "Recolher inspetor"; clicked => { root.show_inspector = false; } }
+                        }
+                    }
                 }
             }
             if !root.show_inspector: Rectangle {
