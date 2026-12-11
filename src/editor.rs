@@ -511,6 +511,20 @@ mod tests {
         assert_eq!(state.project.pages[1].elements.iter().find(|element| element.id == second_instance[0]).unwrap().style.position_y, second_y);
     }
     #[test]
+    fn reusable_component_can_be_renamed_and_deleted_without_removing_instances() {
+        let mut state = EditorState::new(Project::default());
+        let source_id = state.project.active_page().unwrap().elements[0].id;
+        state.select(Some(source_id));
+        assert!(state.create_component_from_selection());
+        let component_id = state.project.components[0].id;
+        assert!(state.rename_component(component_id, "Cabeçalho global"));
+        assert_eq!(state.project.components[0].name, "Cabeçalho global");
+        assert!(state.delete_component(component_id));
+        assert!(state.project.components.is_empty());
+        let source = state.project.active_page().unwrap().elements.iter().find(|element| element.id == source_id).unwrap();
+        assert_eq!(source.component_id, None);
+    }
+    #[test]
     fn selected_element_can_be_reordered() {
         let mut state=EditorState::new(Project::default());
         let id=state.project.active_page().unwrap().elements[0].id;
