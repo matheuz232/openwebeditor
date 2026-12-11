@@ -60,6 +60,9 @@ OpenWeb Editor é um aplicativo desktop multiplataforma para criar páginas web 
 - Campos para CSS e JavaScript personalizados.
 - Exportação de múltiplas páginas em HTML, CSS e JavaScript responsivos.
 - Cópia dos assets do projeto para a pasta exportada.
+- Biblioteca visual de componentes reutilizáveis na barra lateral: selecionar, inserir, renomear e excluir.
+- Instâncias inseridas permanecem vinculadas ao componente; excluir o componente da biblioteca preserva as instâncias existentes como elementos independentes.
+- Componentes e instâncias são salvos dentro do arquivo de projeto.
 - Sanitização básica de links, atributos e valores CSS gerados.
 
 ### Code Studio integrado
