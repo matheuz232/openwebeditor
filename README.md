@@ -118,6 +118,7 @@ plugins/    Pacotes de extensões locais
 
 - Sistema de design: DESIGN_SYSTEM.md
 - Formato dos plugins: plugins/README.md
+- Schema JSON dos plugins: plugins/plugin.schema.json
 - Arquitetura da plataforma: PLUGIN_PLATFORM.md
 - Plano de expansão: ROADMAP_72_FEATURES.md
 - Catálogo de temas: themes/catalog.json
