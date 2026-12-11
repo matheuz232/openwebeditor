@@ -4,56 +4,72 @@ use std::{fs, io, path::Path};
 pub fn export_site(project: &Project, destination: impl AsRef<Path>) -> io::Result<()> {
     let destination = destination.as_ref();
     fs::create_dir_all(destination)?;
-
-    let mut body = String::new();
-    for element in &project.elements {
-        let escaped = escape_html(&element.content);
-        let markup = match element.kind {
-            ElementKind::Heading => format!("<h1>{escaped}</h1>"),
-            ElementKind::Paragraph => format!("<p>{escaped}</p>"),
-            ElementKind::Button => format!("<a class=\"button\" href=\"#\">{escaped}</a>"),
-            ElementKind::Section => format!("<section><h2>{escaped}</h2></section>"),
-        };
-        body.push_str("    ");
-        body.push_str(&markup);
-        body.push('\n');
+    let mut nav = String::new();
+    for (index, page) in project.pages.iter().enumerate() {
+        nav.push_str(&format!("<a href=\"{}\">{}</a>", page_filename(&page.slug, index), escape_html(&page.name)));
     }
-
-    let html = format!(r#"<!doctype html>
+    for (index, page) in project.pages.iter().enumerate() {
+        let body = page.elements.iter().filter(|e| e.visible).map(render_element).collect::<Vec<_>>().join("\n    ");
+        let html = format!(r#"<!doctype html>
 <html lang="pt-BR">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{}</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <main class="page">
-{}
-  </main>
-</body>
-</html>
-"#, escape_html(&project.name), body);
-
-    let css = r#"* { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, sans-serif; color: #20242b; background: #f5f7fa; }
-.page { width: min(100% - 32px, 960px); margin: 48px auto; padding: 40px; background: white; border-radius: 16px; }
-h1 { font-size: clamp(2rem, 5vw, 3.5rem); }
-p { line-height: 1.7; color: #525b68; }
-section { margin: 24px 0; padding: 24px; background: #f1f4f8; border-radius: 12px; }
-.button { display: inline-block; padding: 12px 20px; color: white; background: #2463eb; border-radius: 8px; text-decoration: none; }
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="OpenWeb Editor"><title>{}</title><link rel="stylesheet" href="style.css"></head>
+<body><header class="site-header"><a class="brand" href="index.html">{}</a><nav>{}</nav></header><main class="page">{}</main><footer class="site-footer">Criado com OpenWeb Editor</footer><script src="script.js"></script></body></html>
+"#, escape_html(&format!("{} — {}", project.name, page.name)), escape_html(&project.name), nav, body);
+        fs::write(destination.join(page_filename(&page.slug, index)), html)?;
+    }
+    let css = r#"*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#202b3a;background:#f5f7fb}.site-header{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px max(24px,calc((100% - 1120px)/2));background:#fff;border-bottom:1px solid #e8edf4}.brand{font-weight:800;color:#172234;text-decoration:none}.site-header nav{display:flex;gap:18px;flex-wrap:wrap}.site-header nav a{color:#667085;text-decoration:none;font-size:14px}.page{width:min(100% - 32px,1120px);min-height:65vh;margin:40px auto;padding:clamp(20px,5vw,56px);background:#fff;border:1px solid #e8edf4;border-radius:18px;box-shadow:0 16px 50px #18243a0b}.page h1{font-size:clamp(2rem,5vw,4rem);line-height:1.08;letter-spacing:-.04em}.page p{line-height:1.75;color:#596579}.page section{margin:24px 0;padding:24px;background:#f3f6fa;border-radius:12px}.page img{display:block;max-width:100%;height:auto;border-radius:10px}.button{display:inline-flex;align-items:center;justify-content:center;padding:12px 20px;color:#fff;background:#536dfe;border-radius:8px;text-decoration:none;font-weight:650;transition:transform .15s,background .15s}.button:hover{background:#4058df;transform:translateY(-1px)}.divider{border:0;border-top:1px solid #e4e9f0;margin:24px 0}.spacer{height:32px}.site-footer{text-align:center;padding:28px;color:#8b95a5;font-size:13px}@media(max-width:640px){.site-header{align-items:flex-start;flex-direction:column}.page{margin:16px auto;padding:22px;border-radius:12px}}
 "#;
-
-    fs::write(destination.join("index.html"), html)?;
     fs::write(destination.join("style.css"), css)?;
+    let js = if project.custom_js.trim().is_empty() { "document.documentElement.classList.add('js-ready');\n".to_string() } else { project.custom_js.clone() };
+    fs::write(destination.join("script.js"), js)?;
+    if !project.custom_css.trim().is_empty() {
+        use std::io::Write;
+        let mut file = fs::OpenOptions::new().append(true).open(destination.join("style.css"))?;
+        file.write_all(b"\n/* Custom CSS from OpenWeb Editor */\n")?;
+        file.write_all(project.custom_css.as_bytes())?;
+    }
     Ok(())
 }
 
+fn page_filename(slug: &str, index: usize) -> String {
+    if index == 0 { "index.html".into() } else {
+        let safe = if slug.is_empty() { format!("pagina-{}", index + 1) } else { slug.to_string() };
+        format!("{}.html", safe)
+    }
+}
+fn render_element(element: &crate::project::Element) -> String {
+    let s = &element.style;
+    let style = format!("color:{};background:{};font-size:{}px;font-weight:{};text-align:{};margin:{}px;padding:{}px;border-radius:{}px;width:{};height:{}",
+        css_value(&s.color), css_value(&s.background), s.font_size, s.font_weight,
+        css_align(&s.text_align), s.margin, s.padding, s.border_radius, css_dimension(&s.width), css_dimension(&s.height));
+    let content = escape_html(&element.content);
+    match element.kind {
+        ElementKind::Heading => format!("<h1 style=\"{}\">{}</h1>", style, content),
+        ElementKind::Paragraph => format!("<p style=\"{}\">{}</p>", style, content.replace('\n', "<br>")),
+        ElementKind::Button => format!("<a class=\"button\" style=\"{}\" href=\"{}\">{}</a>", style, escape_attr(&element.href), content),
+        ElementKind::Link => format!("<a style=\"{}\" href=\"{}\">{}</a>", style, escape_attr(&element.href), content),
+        ElementKind::Section | ElementKind::Container => format!("<section style=\"{}\">{}</section>", style, content),
+        ElementKind::Image => format!("<figure style=\"{}\"><img src=\"{}\" alt=\"{}\"></figure>", style, escape_attr(&element.asset_path), content),
+        ElementKind::Divider => "<hr class=\"divider\">".into(),
+        ElementKind::Spacer => format!("<div class=\"spacer\" style=\"height:{}\" aria-hidden=\"true\"></div>", css_dimension(&s.height)),
+        ElementKind::List => {
+            let items = element.content.lines().map(|line| format!("<li>{}</li>", escape_html(line))).collect::<String>();
+            format!("<ul style=\"{}\">{}</ul>", style, items)
+        }
+    }
+}
+fn css_value(value: &str) -> String {
+    if value.chars().all(|c| c.is_ascii_alphanumeric() || "#(),.% -".contains(c)) { value.into() } else { "inherit".into() }
+}
+fn css_align(value: &str) -> &'static str {
+    match value { "center" => "center", "right" => "right", "justify" => "justify", _ => "left" }
+}
+fn css_dimension(value: &str) -> String {
+    if value == "auto" || value == "100%" || value == "100vw" { value.into() }
+    else if let Some(number) = value.strip_suffix("px").and_then(|v| v.parse::<u32>().ok()) { format!("{}px", number) }
+    else { "auto".into() }
+}
+fn escape_attr(value: &str) -> String { escape_html(value) }
 fn escape_html(value: &str) -> String {
-    value
-        .replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
-        .replace('\'', "&#39;")
+    value.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;").replace('\'', "&#39;")
 }
