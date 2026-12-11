@@ -42,6 +42,20 @@ impl EditorState {
             let id = element.id; page.elements.push(element); self.selected_element = Some(id); self.selected_elements = vec![id];
         }
     }
+    pub fn add_elements(&mut self, mut elements: Vec<Element>) {
+        if elements.is_empty() { return; }
+        self.checkpoint();
+        if let Some(page) = self.project.active_page_mut() {
+            let base_y = page.elements.iter().map(|item| item.style.position_y.saturating_add(
+                item.style.height.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(100)
+            )).max().unwrap_or(-100).saturating_add(80).max(0);
+            for element in &mut elements { element.style.position_y = element.style.position_y.saturating_add(base_y); }
+            let ids = elements.iter().map(|element| element.id).collect::<Vec<_>>();
+            page.elements.extend(elements);
+            self.selected_elements = ids;
+            self.selected_element = self.selected_elements.last().copied();
+        }
+    }
     pub fn selected(&self) -> Option<&Element> {
         let id = self.selected_element?;
         self.project.active_page()?.elements.iter().find(|e| e.id == id)
