@@ -1,0 +1,14 @@
+name = "openwebeditor"
+product-name = "OpenWeb Editor"
+identifier = "com.openwebeditor.app"
+version = "0.1.0"
+description = "Editor visual de sites open source"
+homepage = "https://github.com/matheuz232/openwebeditor"
+category = "GraphicsAndDesign"
+out-dir = "dist"
+binaries-dir = "target/release"
+before-packaging-command = "cargo build --release"
+
+[[binaries]]
+path = "openwebeditor"
+main = true
