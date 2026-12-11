@@ -16,7 +16,7 @@ OpenWeb Editor é um aplicativo desktop multiplataforma para criar páginas web 
 - Seleção de elementos pelo canvas ou pela lista de camadas.
 - Command Menu pesquisável (Ctrl+K) com execução de ações nativas para criar elementos/páginas, salvar, exportar, navegar no histórico, ajustar tema e abrir ferramentas.
 - Painéis laterais redimensionáveis por divisórias arrastáveis, com limites de largura para preservar a área de trabalho.
-- Ações rápidas de duplicar e excluir em cada linha da lista de camadas.
+- Busca de camadas por nome e ações rápidas para selecionar, alternar visibilidade, duplicar e excluir cada elemento.
 - Editar conteúdo, links, cores, fundo, família tipográfica, tamanho, negrito, itálico e alinhamento.
 - Ajustar largura, altura, margem, padding e raio de borda, com prévia de dimensões de imagem.
 - Ocultar/mostrar, duplicar, excluir e reordenar elementos.
