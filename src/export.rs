@@ -157,7 +157,7 @@ mod tests {
         export_site(&project, &output, &output).unwrap();
         let html = fs::read_to_string(output.join("index.html")).unwrap();
         assert!(html.contains("display:grid;grid-template-columns:repeat(3,minmax(0,1fr))"));
-        assert!(html.contains("<div class="owe-container""));
+        assert!(html.contains(r#"<div class="owe-container""#));
         assert!(html.contains("position:relative;left:auto;top:auto"));
         let _ = fs::remove_dir_all(output);
     }
