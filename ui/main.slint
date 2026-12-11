@@ -33,6 +33,7 @@ export component MainWindow inherits Window {
     in-out property <[color]> preview_backgrounds: [];
     in-out property <[int]> preview_font_sizes: [];
     in-out property <[int]> preview_font_weights: [];
+    in-out property <[bool]> preview_italics: [];
     in-out property <[string]> preview_font_families: [];
     in-out property <[int]> preview_paddings: [];
     in-out property <[int]> preview_margins: [];
@@ -240,7 +241,7 @@ export component MainWindow inherits Window {
                                                                     background: #536dfe; border-radius: 7px;
                                                                     VerticalLayout {
                                                                         padding: 10px;
-                                                                        Text { text: text_item; color: #ffffff; font-size: root.preview_font_sizes[index] * 1px; font-weight: root.preview_font_weights[index]; font-family: root.preview_font_families[index]; horizontal-alignment: center; }
+                                                                        Text { text: text_item; color: #ffffff; font-size: root.preview_font_sizes[index] * 1px; font-weight: root.preview_font_weights[index]; font-family: root.preview_font_families[index]; font-italic: root.preview_italics[index]; horizontal-alignment: center; }
                                                                     }
                                                                 }
                                                             } else {
@@ -250,6 +251,7 @@ export component MainWindow inherits Window {
                                                                     font-size: root.preview_font_sizes[index] * 1px;
                                                                     font-weight: root.preview_font_weights[index];
                                                                     font-family: root.preview_font_families[index];
+                                                                    font-italic: root.preview_italics[index];
                                                                     horizontal-alignment: root.preview_aligns[index] == "center" ? center : (root.preview_aligns[index] == "right" ? right : left);
                                                                     wrap: word-wrap;
                                                                 }
