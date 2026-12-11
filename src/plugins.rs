@@ -1,17 +1,16 @@
 use serde::Deserialize;
-use std::{collections::HashSet, fs, path::{Path, PathBuf}};
+use std::{collections::HashSet, fs, path::PathBuf};
 
 #[derive(Debug, Deserialize)]
 #[serde(default)]
 struct PluginManifest {
     id: String,
     name: String,
-    version: String,
     enabled: bool,
     actions: Vec<PluginCommand>,
 }
 impl Default for PluginManifest {
-    fn default() -> Self { Self { id:String::new(), name:String::new(), version:"1.0.0".into(), enabled:true, actions:Vec::new() } }
+    fn default() -> Self { Self { id:String::new(), name:String::new(), enabled:true, actions:Vec::new() } }
 }
 
 #[derive(Debug, Clone, Deserialize, Default)]
@@ -30,7 +29,6 @@ pub struct PluginCommand {
 #[derive(Debug, Default)]
 pub struct PluginRegistry {
     pub commands: Vec<PluginCommand>,
-    pub plugin_count: usize,
 }
 
 impl PluginRegistry {
@@ -53,7 +51,6 @@ impl PluginRegistry {
                 let Ok(bytes)=fs::read(&manifest_path) else{continue;};
                 let Ok(manifest)=serde_json::from_slice::<PluginManifest>(&bytes) else{continue;};
                 if !manifest.enabled || manifest.id.is_empty() || !seen.insert(manifest.id.clone()){continue;}
-                registry.plugin_count+=1;
                 for mut action in manifest.actions {
                     if action.label.trim().is_empty(){continue;}
                     action.plugin_name=if manifest.name.is_empty(){manifest.id.clone()}else{manifest.name.clone()};
@@ -71,4 +68,3 @@ impl PluginRegistry {
     pub fn get(&self,index:usize)->Option<&PluginCommand>{self.commands.get(index)}
 }
 
-pub fn plugin_roots_documentation()->&'static Path { Path::new("plugins") }
