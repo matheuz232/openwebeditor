@@ -49,9 +49,9 @@ fn page_filename(slug: &str, index: usize) -> String {
 }
 fn render_element(element: &crate::project::Element) -> String {
     let s = &element.style;
-    let style = format!("color:{};background:{};font-size:{}px;font-weight:{};font-family:{};font-style:{};text-align:{};margin:{}px;padding:{}px;border-radius:{}px;width:{};height:{}",
+    let style = format!("color:{};background:{};font-size:{}px;font-weight:{};font-family:{};font-style:{};text-align:{};margin:{}px;padding:{}px;border-radius:{}px;width:{};height:{};position:relative;left:{}px;top:{}px",
         css_value(&s.color), css_value(&s.background), s.font_size, s.font_weight, css_value(&s.font_family), if s.font_italic { "italic" } else { "normal" },
-        css_align(&s.text_align), s.margin, s.padding, s.border_radius, css_dimension(&s.width), css_dimension(&s.height));
+        css_align(&s.text_align), s.margin, s.padding, s.border_radius, css_dimension(&s.width), css_dimension(&s.height), s.position_x, s.position_y);
     let content = escape_html(&element.content);
     match element.kind {
         ElementKind::Heading => format!("<h1 style=\"{}\">{}</h1>", style, content),
