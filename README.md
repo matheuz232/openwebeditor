@@ -61,6 +61,8 @@ OpenWeb Editor é um aplicativo desktop multiplataforma para criar páginas web 
 - Assets importados copiados para a pasta assets do projeto.
 
 ### Design, temas e exportação
+- Inspetor de efeitos visuais com pilha de filtros CSS, modos de mesclagem, sombra de camada e sombra de texto; propriedades persistidas por elemento e exportadas para CSS.
+- Catálogo pesquisado de filtros CSS/SVG, shaders GPU, efeitos fotográficos, camadas e ferramentas vetoriais em `VISUAL_EFFECTS_CATALOG.md`. O catálogo também identifica o que ainda é roadmap.
 - Central de configurações com oito paletas: Midnight, Daylight, Aurora, Ocean, Sunset, Forest, Lavender e Rose.
 - Tema escolhido salvo nas configurações do projeto e aplicado à interface em tempo real.
 - Preferência para ativar/desativar animações; transições de hover, seleção, tema e inspetor respeitam essa configuração.
@@ -178,6 +180,8 @@ As mudanças recentes do Command Menu e dos painéis foram adicionadas ao códig
 - Controles responsivos independentes por breakpoint (Desktop, Tablet e Mobile).
 - Code Studio avançado com realce sintático, abas, busca, autocomplete e integração de ferramentas.
 - Atalhos de teclado, preferências globais e acessibilidade.
+- Pré-visualização dos filtros e shaders em tempo real no canvas; nesta etapa os novos efeitos são configurados no inspetor e aplicados na exportação HTML/CSS.
+- Renderizador WebGL/GLSL e editor visual de pipelines SVG para efeitos avançados.
 - Ajuste final das paletas a partir das imagens de referência e validação visual.
 - Validação dos instaladores Windows, Linux e macOS em CI.
 
