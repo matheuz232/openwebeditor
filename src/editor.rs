@@ -327,6 +327,32 @@ mod tests {
         assert_eq!(state.project.active_page().unwrap().elements.len(),3);
     }
     #[test]
+    fn canvas_drag_is_one_undoable_operation() {
+        let mut state=EditorState::new(Project::default());
+        let ids=state.project.active_page().unwrap().elements.iter().map(|e|e.id).take(2).collect::<Vec<_>>();
+        state.select(Some(ids[0]));
+        state.toggle_selection(ids[1]);
+        state.move_selection_drag(5, 0);
+        state.move_selection_drag(7, 0);
+        state.finish_transform();
+        assert_eq!(state.project.active_page().unwrap().elements[0].style.position_x,12);
+        assert!(state.undo());
+        assert_eq!(state.project.active_page().unwrap().elements[0].style.position_x,0);
+    }
+    #[test]
+    fn resize_uses_current_canvas_bounds_and_is_undoable() {
+        let mut state=EditorState::new(Project::default());
+        let id=state.project.active_page().unwrap().elements[0].id;
+        state.select(Some(id));
+        state.resize_selected_drag(12, 8, 500, 100);
+        state.finish_transform();
+        let selected=state.selected().unwrap();
+        assert_eq!(selected.style.width,"512px");
+        assert_eq!(selected.style.height,"108px");
+        assert!(state.undo());
+        assert_eq!(state.project.active_page().unwrap().elements[0].style.width,"auto");
+    }
+    #[test]
     fn selected_element_can_be_reordered() {
         let mut state=EditorState::new(Project::default());
         let id=state.project.active_page().unwrap().elements[0].id;
