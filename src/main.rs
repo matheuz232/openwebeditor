@@ -100,6 +100,8 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
         ui.set_selected_radius(e.style.border_radius as i32);
         ui.set_selected_width(e.style.width.clone().into());
         ui.set_selected_height(e.style.height.clone().into());
+        ui.set_selected_x(e.style.position_x);
+        ui.set_selected_y(e.style.position_y);
         ui.set_selected_visible(e.visible);
         ui.set_selected_name(e.name.clone().into());
         ui.set_selected_kind(e.kind.label().into());
@@ -112,6 +114,7 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
         ui.set_selected_color("#202b3a".into()); ui.set_selected_background("transparent".into());
         ui.set_selected_font_size(16); ui.set_selected_align("left".into());
         ui.set_selected_name("".into()); ui.set_selected_kind("Nenhum elemento selecionado".into());
+        ui.set_selected_x(0); ui.set_selected_y(0);
         ui.set_selected_font_family("system-ui".into()); ui.set_selected_bold(false); ui.set_selected_italic(false);
     }
     let page_name = state.project.active_page().map(|p| p.name.as_str()).unwrap_or("Sem página");
@@ -774,6 +777,8 @@ fn main() -> Result<(), slint::PlatformError> {
     update_selected!(on_update_selected_radius, |e: &mut Element, v: &i32| e.style.border_radius=(*v).clamp(0,100) as u16);
     update_selected!(on_update_selected_width, |e: &mut Element, v: &SharedString| e.style.width=v.to_string());
     update_selected!(on_update_selected_height, |e: &mut Element, v: &SharedString| e.style.height=v.to_string());
+    update_selected!(on_update_selected_x, |e: &mut Element, v: &i32| e.style.position_x=(*v).clamp(-4000,4000));
+    update_selected!(on_update_selected_y, |e: &mut Element, v: &i32| e.style.position_y=(*v).clamp(-4000,4000));
     {
         let weak=ui.as_weak(); let state=state.clone();
         ui.on_toggle_element_visibility(move || {
