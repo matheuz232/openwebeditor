@@ -153,6 +153,31 @@ fn filtered_commands(query: &str) -> Vec<SharedString> {
         .collect()
 }
 
+
+#[cfg(test)]
+mod command_palette_tests {
+    use super::*;
+
+    #[test]
+    fn command_search_filters_case_insensitively() {
+        let results = filtered_commands("EXPORTAR");
+        assert_eq!(results.len(), 1);
+        assert_eq!(results[0].as_str(), "Exportar site");
+    }
+
+    #[test]
+    fn empty_command_search_returns_full_catalog() {
+        assert_eq!(filtered_commands("").len(), command_catalog().len());
+    }
+
+    #[test]
+    fn command_search_can_find_editor_panels() {
+        let results = filtered_commands("inspetor");
+        assert_eq!(results.len(), 1);
+        assert_eq!(results[0].as_str(), "Mostrar/recolher inspetor");
+    }
+}
+
 fn autosave(state: &EditorState) { if let Err(error) = state.autosave() { eprintln!("Autosave: {error}"); } }
 
 fn collect_code_files(root: &Path, depth: usize, out: &mut Vec<PathBuf>) {
