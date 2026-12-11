@@ -68,9 +68,9 @@ fn render_element(element: &crate::project::Element, children: &str, nested: boo
             format!("display:flex;flex-direction:{};", if s.flex_direction == "column" { "column" } else { "row" })
         }
     } else { String::new() };
-    let style = format!("color:{};background:{};font-size:{}px;font-weight:{};font-family:{};font-style:{};text-align:{};margin:{}px;padding:{}px;border-radius:{}px;width:{};height:{};{};{}gap:{}px",
+    let style = format!("color:{};background:{};font-size:{}px;font-weight:{};font-family:{};font-style:{};text-align:{};margin:{}px;padding:{}px;border-radius:{}px;width:{};height:{};{};{}gap:{}px;filter:{};mix-blend-mode:{};box-shadow:{};text-shadow:{}",
         css_value(&s.color), css_value(&s.background), s.font_size, s.font_weight, css_value(&s.font_family), if s.font_italic { "italic" } else { "normal" },
-        css_align(&s.text_align), s.margin, s.padding, s.border_radius, element_width, css_dimension(&s.height), positioning, layout, s.layout_gap);
+        css_align(&s.text_align), s.margin, s.padding, s.border_radius, element_width, css_dimension(&s.height), positioning, layout, s.layout_gap, safe_filter(&s.filter_css), safe_blend_mode(&s.blend_mode), safe_effect_value(&s.box_shadow), safe_effect_value(&s.text_shadow));
     let content = escape_html(&element.content);
     match element.kind {
         ElementKind::Heading => format!("<h1 style=\"{}\">{}</h1>", style, content),
@@ -91,6 +91,32 @@ fn render_element(element: &crate::project::Element, children: &str, nested: boo
         }
     }
 }
+
+fn safe_filter(value: &str) -> String {
+    let value = value.trim();
+    if value.is_empty() || value == "none" { return "none".into(); }
+    let allowed = ["blur", "brightness", "contrast", "drop-shadow", "grayscale", "hue-rotate", "invert", "opacity", "saturate", "sepia"];
+    if !value.chars().all(|c| c.is_ascii_alphanumeric() || "#(),.% -+".contains(c)) { return "none".into(); }
+    for part in value.split(')').filter(|part| !part.trim().is_empty()) {
+        let Some((name, args)) = part.trim().split_once('(') else { return "none".into(); };
+        if !allowed.contains(&name.trim()) || args.trim().is_empty() { return "none".into(); }
+    }
+    value.into()
+}
+fn safe_blend_mode(value: &str) -> &'static str {
+    match value {
+        "multiply" => "multiply", "screen" => "screen", "overlay" => "overlay",
+        "darken" => "darken", "lighten" => "lighten", "color-dodge" => "color-dodge",
+        "color-burn" => "color-burn", "hard-light" => "hard-light", "soft-light" => "soft-light",
+        "difference" => "difference", "exclusion" => "exclusion", "hue" => "hue",
+        "saturation" => "saturation", "color" => "color", "luminosity" => "luminosity",
+        _ => "normal",
+    }
+}
+fn safe_effect_value(value: &str) -> String {
+    if value.chars().all(|c| c.is_ascii_alphanumeric() || "#(),.% -+".contains(c)) { value.into() } else { "none".into() }
+}
+
 fn css_value(value: &str) -> String {
     if value.chars().all(|c| c.is_ascii_alphanumeric() || "#(),.% -".contains(c)) { value.into() } else { "inherit".into() }
 }
