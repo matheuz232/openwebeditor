@@ -316,6 +316,7 @@ export component MainWindow inherits Window {
                                 horizontal-stretch: 1;
                                 clicked => { root.select_element(root.element_indices[index]); }
                             }
+                            if item.contains("▾") || item.contains("▸"): Button { text: item.contains("▸") ? "▸" : "▾"; clicked => { root.toggle_layer_collapse(root.element_indices[index]); } }
                             Button { text: root.element_visibility[index] ? "◉" : "○"; clicked => { root.toggle_layer_visibility(root.element_indices[index]); } }
                             Button { text: root.element_locked[index] ? "🔒" : "🔓"; clicked => { root.toggle_layer_lock(root.element_indices[index]); } }
                             Button { text: root.element_selected[index] ? "✓" : "+"; clicked => { root.toggle_selection(root.element_indices[index]); } }
