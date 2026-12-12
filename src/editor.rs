@@ -31,7 +31,7 @@ impl EditorState {
     pub fn redo(&mut self) -> bool {
         if let Some(next) = self.redo.pop() {
             self.undo.push(self.project.clone()); self.project = next;
-            self.selected_element = None; self.selected_elements.clear(); self.dirty = true; true
+            self.selected_element = None; self.selected_elements.clear(); self.selection_anchor = None; self.dirty = true; true
         } else { false }
     }
     pub fn add_element(&mut self, element: Element) {
@@ -41,7 +41,7 @@ impl EditorState {
             if element.style.position_x == 0 && element.style.position_y == 0 && !page.elements.is_empty() {
                 element.style.position_y = page.elements.iter().map(|item| item.style.position_y).max().unwrap_or(0).saturating_add(120);
             }
-            let id = element.id; page.elements.push(element); self.selected_element = Some(id); self.selected_elements = vec![id];
+            let id = element.id; page.elements.push(element); self.selected_element = Some(id); self.selected_elements = vec![id]; self.selection_anchor = Some(id);
         }
     }
     pub fn add_elements(&mut self, mut elements: Vec<Element>) {
@@ -56,6 +56,7 @@ impl EditorState {
             page.elements.extend(elements);
             self.selected_elements = ids;
             self.selected_element = self.selected_elements.last().copied();
+            self.selection_anchor = self.selected_elements.first().copied();
         }
     }
     pub fn wrap_selection_in_container(&mut self) -> bool {
@@ -878,6 +879,19 @@ mod tests {
         state.select(Some(id));state.move_selected(1);
         assert_eq!(state.project.active_page().unwrap().elements[1].id,id);
     }
+    #[test]
+    fn clearing_selection_resets_range_anchor_and_redo_clears_it_too() {
+        let mut state = EditorState::new(Project::default());
+        let id = state.project.active_page().unwrap().elements[0].id;
+        state.select(Some(id));
+        state.clear_selection();
+        assert!(state.selection_anchor.is_none());
+        state.add_element(Element::new(crate::project::ElementKind::Paragraph));
+        assert!(state.undo());
+        assert!(state.redo());
+        assert!(state.selection_anchor.is_none());
+    }
+
     #[test]
     fn range_selection_includes_anchor_and_target_in_document_order() {
         let mut state = EditorState::new(Project::default());
