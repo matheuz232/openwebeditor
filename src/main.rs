@@ -88,6 +88,9 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
     ui.set_element_selected(ModelRc::new(VecModel::from(element_selected)));
     ui.set_element_is_container(ModelRc::new(VecModel::from(element_is_container)));
     ui.set_element_collapsed(ModelRc::new(VecModel::from(element_collapsed)));
+    ui.set_selection_count(state.selected_elements.len() as i32);
+    ui.set_snap_enabled(state.snap_enabled);
+    ui.set_snap_grid_size(state.snap_grid_size);
     let visible: Vec<&Element> = state.project.active_page().map(|p| p.elements.iter().collect()).unwrap_or_default();
     let preview_texts: Vec<SharedString> = visible.iter().map(|e| e.content.clone().into()).collect();
     let preview_visibility: Vec<bool> = visible.iter().map(|e| e.visible).collect();
@@ -1304,6 +1307,33 @@ fn main() -> Result<(), slint::PlatformError> {
             let mut state=state.borrow_mut();
             let id=state.project.active_page().and_then(|p|p.elements.get(index as usize)).map(|e|e.id);
             if let Some(id)=id { state.select(Some(id)); state.move_selected(delta as isize); autosave(&mut state); }
+            if let Some(window)=weak.upgrade(){refresh_ui(&window,&state);}
+        });
+    }
+    {
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_apply_selected_appearance(move || {
+            let mut state=state.borrow_mut();
+            if state.apply_selected_appearance_to_selection() {
+                state.sync_linked_components();
+                autosave(&mut state);
+            }
+            if let Some(window)=weak.upgrade(){refresh_ui(&window,&state);}
+        });
+    }
+    {
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_set_snap_enabled(move |enabled| {
+            let mut state=state.borrow_mut();
+            state.set_snap_enabled(enabled);
+            if let Some(window)=weak.upgrade(){refresh_ui(&window,&state);}
+        });
+    }
+    {
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_set_snap_grid_size(move |size| {
+            let mut state=state.borrow_mut();
+            state.set_snap_grid_size(size);
             if let Some(window)=weak.upgrade(){refresh_ui(&window,&state);}
         });
     }
