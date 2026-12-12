@@ -324,7 +324,7 @@ impl EditorState {
         let gap_y = if ordered_y.len() > 1 { ((bottom - top - total_height) / (ordered_y.len() as i32 - 1)).max(0) } else { 0 };
         self.checkpoint();
         if let Some(page) = self.project.active_page_mut() {
-            for element in page.elements.iter_mut().filter(|element| ids.contains(&element.id)) {
+            for element in page.elements.iter_mut().filter(|element| ids.contains(&element.id) && !element.locked) {
                 let width = element.style.width.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(0);
                 let height = element.style.height.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(0);
                 match mode {
