@@ -454,7 +454,7 @@ export component MainWindow inherits Window {
                                                                     // Checkerboard makes transparent pixels visible while editing a cutout.
                                                                     Rectangle {
                                                                         width: 100%; height: 100%; background: #e8ebf0;
-                                                                        for row in 0..8: for col in 0..8: if (row + col) % 2 == 0: Rectangle {
+                                                                        for row in 8: for col in 8: if Math.mod(row + col, 2) == 0: Rectangle {
                                                                             x: col * parent.width / 8; y: row * parent.height / 8;
                                                                             width: parent.width / 8; height: parent.height / 8;
                                                                             background: #cbd2dc;
