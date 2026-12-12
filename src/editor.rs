@@ -13,10 +13,44 @@ pub struct EditorState {
     pub dirty: bool,
     collapsed_containers: HashSet<u64>,
     selection_anchor: Option<u64>,
+    pub snap_enabled: bool,
+    pub snap_grid_size: i32,
 }
 
 impl EditorState {
-    pub fn new(project: Project) -> Self { Self { project, ..Self::default() } }
+    pub fn new(project: Project) -> Self { Self { project, snap_enabled: true, snap_grid_size: 8, ..Self::default() } }
+    pub fn set_snap_enabled(&mut self, enabled: bool) { self.snap_enabled = enabled; }
+    pub fn set_snap_grid_size(&mut self, size: i32) {
+        self.snap_grid_size = size.clamp(2, 128);
+    }
+    pub fn apply_selected_appearance_to_selection(&mut self) -> bool {
+        let Some(source_id) = self.selected_element else { return false; };
+        let Some(source) = self.project.active_page().and_then(|page| page.elements.iter().find(|element| element.id == source_id)).cloned() else { return false; };
+        let ids = self.selected_elements.iter().copied().filter(|id| *id != source_id).collect::<Vec<_>>();
+        let Some(page) = self.project.active_page() else { return false; };
+        let targets = page.elements.iter().filter(|element| ids.contains(&element.id) && !element.locked).count();
+        if targets == 0 { return false; }
+        self.checkpoint();
+        if let Some(page) = self.project.active_page_mut() {
+            for element in page.elements.iter_mut().filter(|element| ids.contains(&element.id) && !element.locked) {
+                element.style.color = source.style.color.clone();
+                element.style.background = source.style.background.clone();
+                element.style.font_size = source.style.font_size;
+                element.style.font_weight = source.style.font_weight;
+                element.style.text_align = source.style.text_align.clone();
+                element.style.font_family = source.style.font_family.clone();
+                element.style.font_italic = source.style.font_italic;
+                element.style.margin = source.style.margin;
+                element.style.padding = source.style.padding;
+                element.style.border_radius = source.style.border_radius;
+                element.style.filter_css = source.style.filter_css.clone();
+                element.style.blend_mode = source.style.blend_mode.clone();
+                element.style.box_shadow = source.style.box_shadow.clone();
+                element.style.text_shadow = source.style.text_shadow.clone();
+            }
+        }
+        true
+    }
     fn checkpoint(&mut self) {
         self.undo.push(self.project.clone());
         if self.undo.len() > 100 { self.undo.remove(0); }
@@ -414,6 +448,22 @@ impl EditorState {
     pub fn move_selection_drag(&mut self, dx: i32, dy: i32) {
         let ids = self.selected_elements.clone();
         if ids.is_empty() || !self.project.active_page().is_some_and(|page| page.elements.iter().any(|element| ids.contains(&element.id) && !element.locked)) { return; }
+        let (mut dx, mut dy) = (dx, dy);
+        if self.snap_enabled {
+            if let Some(page) = self.project.active_page() {
+                if let Some(anchor) = page.elements.iter().filter(|element| ids.contains(&element.id) && !element.locked)
+                    .min_by_key(|element| (element.style.position_y, element.style.position_x)) {
+                    let grid = self.snap_grid_size.max(2);
+                    let target_x = anchor.style.position_x.saturating_add(dx);
+                    let target_y = anchor.style.position_y.saturating_add(dy);
+                    let snapped_x = ((target_x as f64 / grid as f64).round() as i32).saturating_mul(grid);
+                    let snapped_y = ((target_y as f64 / grid as f64).round() as i32).saturating_mul(grid);
+                    dx = snapped_x.saturating_sub(anchor.style.position_x);
+                    dy = snapped_y.saturating_sub(anchor.style.position_y);
+                }
+            }
+        }
+        if dx == 0 && dy == 0 { return; }
         if !self.transform_active { self.checkpoint(); self.transform_active = true; }
         if let Some(page) = self.project.active_page_mut() {
             for element in page.elements.iter_mut().filter(|element| ids.contains(&element.id) && !element.locked) {
@@ -495,8 +545,15 @@ impl EditorState {
         if let Some(element) = self.selected_mut() {
             let current_width = element.style.width.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(canvas_width.max(24));
             let current_height = element.style.height.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(canvas_height.max(24));
-            element.style.width = format!("{}px", current_width.saturating_add(width_delta).clamp(24, 4000));
-            element.style.height = format!("{}px", current_height.saturating_add(height_delta).clamp(24, 4000));
+            let mut next_width = current_width.saturating_add(width_delta).clamp(24, 4000);
+            let mut next_height = current_height.saturating_add(height_delta).clamp(24, 4000);
+            if self.snap_enabled {
+                let grid = self.snap_grid_size.max(2);
+                next_width = (((next_width as f64 / grid as f64).round() as i32) * grid).clamp(24, 4000);
+                next_height = (((next_height as f64 / grid as f64).round() as i32) * grid).clamp(24, 4000);
+            }
+            element.style.width = format!("{}px", next_width);
+            element.style.height = format!("{}px", next_height);
         }
     }
     pub fn delete_selection(&mut self) {
@@ -1034,6 +1091,55 @@ mod tests {
         assert_eq!(state.project.active_page().unwrap().elements.iter().find(|element| element.id == ids[0]).unwrap().parent_id, Some(container_id));
         assert!(state.move_selected_out_of_container());
         assert_eq!(state.project.active_page().unwrap().elements.iter().find(|element| element.id == ids[0]).unwrap().parent_id, None);
+    }
+
+    #[test]
+    fn applying_appearance_to_selection_preserves_geometry_and_skips_locked_layers() {
+        let mut state = EditorState::new(Project::default());
+        let ids = state.project.active_page().unwrap().elements.iter().take(2).map(|element| element.id).collect::<Vec<_>>();
+        state.select(Some(ids[0]));
+        state.toggle_selection(ids[1]);
+        state.update_selected(|element| {
+            element.style.color = "#ff0000".into();
+            element.style.background = "#112233".into();
+            element.style.font_size = 28;
+            element.style.border_radius = 12;
+        });
+        state.select(Some(ids[0]));
+        state.toggle_selection(ids[1]);
+        let original_x = state.project.active_page().unwrap().elements[1].style.position_x;
+        let original_width = state.project.active_page().unwrap().elements[1].style.width.clone();
+        assert!(state.apply_selected_appearance_to_selection());
+        let target = state.project.active_page().unwrap().elements.iter().find(|element| element.id == ids[1]).unwrap();
+        assert_eq!(target.style.color, "#ff0000");
+        assert_eq!(target.style.background, "#112233");
+        assert_eq!(target.style.font_size, 28);
+        assert_eq!(target.style.border_radius, 12);
+        assert_eq!(target.style.position_x, original_x);
+        assert_eq!(target.style.width, original_width);
+        assert!(state.undo());
+        assert_ne!(state.project.active_page().unwrap().elements[1].style.color, "#ff0000");
+    }
+
+    #[test]
+    fn canvas_drag_snaps_to_grid_and_keeps_group_offsets() {
+        let mut state = EditorState::new(Project::default());
+        state.snap_grid_size = 16;
+        let ids = state.project.active_page().unwrap().elements.iter().take(2).map(|element| element.id).collect::<Vec<_>>();
+        state.select(Some(ids[0]));
+        state.toggle_selection(ids[1]);
+        state.move_selection_drag(7, 9);
+        state.finish_transform();
+        let page = state.project.active_page().unwrap();
+        assert_eq!(page.elements[0].style.position_x, 0);
+        assert_eq!(page.elements[0].style.position_y, 0);
+        assert_eq!(page.elements[1].style.position_y, 128);
+        state.move_selection_drag(10, 10);
+        state.finish_transform();
+        let page = state.project.active_page().unwrap();
+        assert_eq!(page.elements[0].style.position_x, 16);
+        assert_eq!(page.elements[0].style.position_y, 16);
+        assert_eq!(page.elements[1].style.position_y, 144);
     }
 
     #[test]
