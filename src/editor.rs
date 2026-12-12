@@ -12,6 +12,7 @@ pub struct EditorState {
     pub redo: Vec<Project>,
     pub dirty: bool,
     collapsed_containers: HashSet<u64>,
+    selection_anchor: Option<u64>,
 }
 
 impl EditorState {
@@ -24,7 +25,7 @@ impl EditorState {
     pub fn undo(&mut self) -> bool {
         if let Some(previous) = self.undo.pop() {
             self.redo.push(self.project.clone()); self.project = previous;
-            self.selected_element = None; self.selected_elements.clear(); self.dirty = true; true
+            self.selected_element = None; self.selected_elements.clear(); self.selection_anchor = None; self.dirty = true; true
         } else { false }
     }
     pub fn redo(&mut self) -> bool {
@@ -291,6 +292,7 @@ impl EditorState {
     pub fn select(&mut self, id: Option<u64>) {
         self.selected_element = id;
         self.selected_elements = id.into_iter().collect();
+        self.selection_anchor = id;
     }
     pub fn toggle_selection(&mut self, id: u64) {
         if self.selected_elements.contains(&id) {
@@ -299,7 +301,63 @@ impl EditorState {
         } else {
             self.selected_elements.push(id);
             self.selected_element = Some(id);
+            if self.selection_anchor.is_none() { self.selection_anchor = Some(id); }
         }
+    }
+    pub fn select_range(&mut self, id: u64) -> bool {
+        let Some(page) = self.project.active_page() else { return false; };
+        let Some(target) = page.elements.iter().position(|element| element.id == id) else { return false; };
+        let anchor_id = self.selection_anchor.or(self.selected_element).unwrap_or(id);
+        let Some(anchor) = page.elements.iter().position(|element| element.id == anchor_id) else {
+            self.selection_anchor = Some(id);
+            self.select(Some(id));
+            return true;
+        };
+        let start = anchor.min(target);
+        let end = anchor.max(target);
+        self.selected_elements = page.elements[start..=end].iter()
+            .filter(|element| element.visible)
+            .map(|element| element.id).collect();
+        self.selected_element = Some(id);
+        true
+    }
+    pub fn move_selected_into_container(&mut self, container_index: usize) -> bool {
+        let Some(selected_id) = self.selected_element else { return false; };
+        let Some(page) = self.project.active_page() else { return false; };
+        let Some(target) = page.elements.get(container_index) else { return false; };
+        if target.kind != crate::project::ElementKind::Container || target.locked || target.id == selected_id { return false; }
+        let target_id = target.id;
+        let target_parent = target.parent_id;
+        let Some(selected) = page.elements.iter().find(|element| element.id == selected_id) else { return false; };
+        if selected.locked || selected.parent_id == Some(target_id) { return false; }
+        let mut ancestor = Some(target_id);
+        while let Some(ancestor_id) = ancestor {
+            if ancestor_id == selected_id { return false; }
+            ancestor = page.elements.iter().find(|element| element.id == ancestor_id).and_then(|element| element.parent_id);
+        }
+        let _ = target_parent;
+        self.checkpoint();
+        if let Some(element) = self.project.active_page_mut().and_then(|page| page.elements.iter_mut().find(|element| element.id == selected_id)) {
+            element.parent_id = Some(target_id);
+        }
+        self.dirty = true;
+        true
+    }
+    pub fn move_selected_out_of_container(&mut self) -> bool {
+        let Some(selected_id) = self.selected_element else { return false; };
+        let Some(page) = self.project.active_page() else { return false; };
+        let Some(selected) = page.elements.iter().find(|element| element.id == selected_id) else { return false; };
+        if selected.locked { return false; }
+        let Some(parent_id) = selected.parent_id else { return false; };
+        let Some(parent) = page.elements.iter().find(|element| element.id == parent_id) else { return false; };
+        if parent.locked { return false; }
+        let new_parent = parent.parent_id;
+        self.checkpoint();
+        if let Some(element) = self.project.active_page_mut().and_then(|page| page.elements.iter_mut().find(|element| element.id == selected_id)) {
+            element.parent_id = new_parent;
+        }
+        self.dirty = true;
+        true
     }
     pub fn select_all(&mut self) {
         self.selected_elements = self.project.active_page().map(|page| page.elements.iter().filter(|e| e.visible).map(|e| e.id).collect()).unwrap_or_default();
@@ -820,6 +878,32 @@ mod tests {
         state.select(Some(id));state.move_selected(1);
         assert_eq!(state.project.active_page().unwrap().elements[1].id,id);
     }
+    #[test]
+    fn range_selection_includes_anchor_and_target_in_document_order() {
+        let mut state = EditorState::new(Project::default());
+        let ids = state.project.active_page().unwrap().elements.iter().map(|element| element.id).collect::<Vec<_>>();
+        state.select(Some(ids[0]));
+        assert!(state.select_range(ids[2]));
+        assert_eq!(state.selected_elements, ids);
+        assert!(state.select_range(ids[1]));
+        assert_eq!(state.selected_elements, vec![ids[0], ids[1]]);
+    }
+
+    #[test]
+    fn selected_layer_can_be_nested_and_unnested_safely() {
+        let mut state = EditorState::new(Project::default());
+        let ids = state.project.active_page().unwrap().elements.iter().map(|element| element.id).collect::<Vec<_>>();
+        let mut container = Element::new(crate::project::ElementKind::Container);
+        let container_id = container.id;
+        state.project.active_page_mut().unwrap().elements.push(container);
+        state.select(Some(ids[0]));
+        let container_index = state.project.active_page().unwrap().elements.iter().position(|element| element.id == container_id).unwrap();
+        assert!(state.move_selected_into_container(container_index));
+        assert_eq!(state.project.active_page().unwrap().elements.iter().find(|element| element.id == ids[0]).unwrap().parent_id, Some(container_id));
+        assert!(state.move_selected_out_of_container());
+        assert_eq!(state.project.active_page().unwrap().elements.iter().find(|element| element.id == ids[0]).unwrap().parent_id, None);
+    }
+
     #[test]
     fn container_collapse_state_can_be_toggled_without_changing_project_content() {
         let mut state = EditorState::new(Project::default());
