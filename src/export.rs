@@ -1,6 +1,75 @@
 use crate::project::{ElementKind, Project};
 use std::{fs, io, path::Path};
 
+
+fn copy_project_asset(project_root: &Path, destination: &Path, asset: &str) -> io::Result<()> {
+    use std::path::Component;
+
+    let relative = Path::new(asset);
+    if relative.as_os_str().is_empty()
+        || relative
+            .components()
+            .any(|component| !matches!(component, Component::Normal(_)))
+    {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            format!("Caminho de asset inválido: {asset}"),
+        ));
+    }
+
+    // Missing assets are tolerated so optional media does not block export.
+    let root = match project_root.canonicalize() {
+        Ok(path) => path,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
+        Err(error) => return Err(error),
+    };
+    let source = match root.join(relative).canonicalize() {
+        Ok(path) => path,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
+        Err(error) => return Err(error),
+    };
+    if !source.starts_with(&root) {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            format!("Asset aponta para fora da pasta do projeto: {asset}"),
+        ));
+    }
+    if !source.is_file() {
+        return Ok(());
+    }
+
+    let destination_root = destination.canonicalize()?;
+    let relative_parent = relative.parent().unwrap_or_else(|| Path::new(""));
+    let target_parent = destination.join(relative_parent);
+    fs::create_dir_all(&target_parent)?;
+    let target_parent = target_parent.canonicalize()?;
+    if !target_parent.starts_with(&destination_root) {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            format!("Destino de asset aponta para fora da exportação: {asset}"),
+        ));
+    }
+
+    let file_name = relative.file_name().ok_or_else(|| {
+        io::Error::new(io::ErrorKind::InvalidInput, "Nome de asset inválido")
+    })?;
+    let target = target_parent.join(file_name);
+    if let Ok(metadata) = fs::symlink_metadata(&target) {
+        if metadata.file_type().is_symlink() || !metadata.is_file() {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                format!("Destino de asset não é um arquivo regular: {asset}"),
+            ));
+        }
+        if target.canonicalize()? == source {
+            return Ok(());
+        }
+    }
+
+    fs::copy(source, target)?;
+    Ok(())
+}
+
 pub fn export_site(
     project: &Project,
     destination: impl AsRef<Path>,
@@ -10,22 +79,7 @@ pub fn export_site(
     fs::create_dir_all(destination)?;
     let project_root = project_root.as_ref();
     for asset in &project.assets {
-        let source = project_root.join(asset);
-        let target = destination.join(asset);
-        if source.is_file() {
-            if let Some(parent) = target.parent() {
-                fs::create_dir_all(parent)?;
-            }
-            let same_file = source
-                .canonicalize()
-                .ok()
-                .zip(target.canonicalize().ok())
-                .map(|(a, b)| a == b)
-                .unwrap_or(false);
-            if !same_file {
-                fs::copy(source, target)?;
-            }
-        }
+        copy_project_asset(project_root, destination, asset)?;
     }
     let filenames = page_filenames(project);
     let mut nav = String::new();
@@ -409,6 +463,24 @@ fn escape_html(value: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn export_rejects_asset_paths_that_escape_the_project_root() {
+        let base = std::env::temp_dir().join(format!("owe-asset-traversal-{}", std::process::id()));
+        let root = base.join("project");
+        let output = base.join("output");
+        fs::create_dir_all(&root).unwrap();
+        fs::write(base.join("outside.txt"), "must not be exported").unwrap();
+
+        let mut project = Project::default();
+        project.assets.push("../outside.txt".into());
+
+        let error = export_site(&project, &output, &root).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::InvalidInput);
+        assert!(!output.join("outside.txt").exists());
+        let _ = fs::remove_dir_all(base);
+    }
+
     #[test]
     fn export_generates_pages_css_and_js() {
         let base = std::env::temp_dir().join(format!("owe-export-{}", std::process::id()));
