@@ -16,7 +16,7 @@ Este documento acompanha a preparação da primeira versão pública. Marque um 
 - [ ] **Build multiplataforma:** executar o workflow `Quality checks` e corrigir todos os erros de formatação, compilação e testes nos três sistemas.
 - [ ] **Pacotes:** executar `Build desktop packages` e confirmar que cada sistema gera os artefatos esperados; instalar e abrir cada pacote em ambiente limpo.
 - [ ] **Remoção de fundo:** decidir como distribuir o runtime Python, dependências e pesos dos modelos. Alternativas: empacotar runtime/modelos e documentar tamanho/licenças, ou declarar a ferramenta como recurso opcional que exige configuração externa. Não anunciar o app inteiro como independente enquanto essa dependência permanecer.
-- [ ] **Identidade e metadados:** revisar nome, ícone, versão, descrição, publisher, identificadores de pacote, direitos autorais e metadados de cada instalador.
+- [ ] **Identidade e metadados:** revisar nome, ícone, versão, descrição, publisher, identificadores de pacote, direitos autorais e metadados de cada instalador. O `Cargo.toml` revisado contém metadados básicos do pacote Rust, mas não declara uma seção de configuração `package.metadata.packager`; confirmar a configuração efetiva do Cargo Packager e adicionar os campos necessários antes de confiar nos instaladores.
 - [ ] **Documentos legais:** publicar licença escolhida e revisar avisos de terceiros, especialmente dependências, fontes, ícones e pesos de IA redistribuídos.
 
 ## Validação funcional manual
@@ -42,7 +42,7 @@ Este documento acompanha a preparação da primeira versão pública. Marque um 
 | Linux | AppImage e/ou pacote `.deb` | Execução em instalação limpa e dependências documentadas |
 | macOS | `.dmg` | Abrir, permissões, assinatura/notarização conforme distribuição |
 
-O workflow atual envia os arquivos gerados em `dist/*` como artefatos do GitHub Actions. Isso não comprova, por si só, que todos os formatos estão configurados ou que os instaladores funcionam. Conferir a configuração do Cargo Packager e os artefatos reais.
+O workflow atual envia os arquivos gerados em `dist/*` como artefatos do GitHub Actions. Isso não comprova, por si só, que todos os formatos estão configurados ou que os instaladores funcionam. A configuração explícita do Cargo Packager ainda precisa ser revisada; não assumir que os três formatos descritos já serão gerados automaticamente.
 
 ## Antes de criar a GitHub Release
 
