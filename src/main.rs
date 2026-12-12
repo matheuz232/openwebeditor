@@ -23,6 +23,8 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
     let mut element_visibility: Vec<bool> = Vec::new();
     let mut element_locked: Vec<bool> = Vec::new();
     let mut element_selected: Vec<bool> = Vec::new();
+    let mut element_is_container: Vec<bool> = Vec::new();
+    let mut element_collapsed: Vec<bool> = Vec::new();
     if let Some(page) = state.project.active_page() {
         for (index, element) in page.elements.iter().enumerate() {
             let preview = element.content.lines().next().unwrap_or("").trim();
@@ -71,6 +73,8 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
                 element_visibility.push(element.visible);
                 element_locked.push(element.locked);
                 element_selected.push(state.selected_elements.contains(&element.id));
+                element_is_container.push(element.kind == crate::project::ElementKind::Container);
+                element_collapsed.push(state.is_container_collapsed(element.id));
             }
         }
     }
@@ -79,6 +83,8 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
     ui.set_element_visibility(ModelRc::new(VecModel::from(element_visibility)));
     ui.set_element_locked(ModelRc::new(VecModel::from(element_locked)));
     ui.set_element_selected(ModelRc::new(VecModel::from(element_selected)));
+    ui.set_element_is_container(ModelRc::new(VecModel::from(element_is_container)));
+    ui.set_element_collapsed(ModelRc::new(VecModel::from(element_collapsed)));
     let visible: Vec<&Element> = state.project.active_page().map(|p| p.elements.iter().collect()).unwrap_or_default();
     let preview_texts: Vec<SharedString> = visible.iter().map(|e| e.content.clone().into()).collect();
     let preview_visibility: Vec<bool> = visible.iter().map(|e| e.visible).collect();
