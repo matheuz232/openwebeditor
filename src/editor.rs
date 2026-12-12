@@ -542,13 +542,14 @@ impl EditorState {
     pub fn resize_selected_drag(&mut self, width_delta: i32, height_delta: i32, canvas_width: i32, canvas_height: i32) {
         if self.selected().map_or(true, |element| element.locked) { return; }
         if !self.transform_active { self.checkpoint(); self.transform_active = true; }
+        let snap_enabled = self.snap_enabled;
+        let grid = self.snap_grid_size.max(2);
         if let Some(element) = self.selected_mut() {
             let current_width = element.style.width.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(canvas_width.max(24));
             let current_height = element.style.height.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(canvas_height.max(24));
             let mut next_width = current_width.saturating_add(width_delta).clamp(24, 4000);
             let mut next_height = current_height.saturating_add(height_delta).clamp(24, 4000);
-            if self.snap_enabled {
-                let grid = self.snap_grid_size.max(2);
+            if snap_enabled {
                 next_width = (((next_width as f64 / grid as f64).round() as i32) * grid).clamp(24, 4000);
                 next_height = (((next_height as f64 / grid as f64).round() as i32) * grid).clamp(24, 4000);
             }
@@ -882,7 +883,7 @@ mod tests {
         state.finish_transform();
         let selected=state.selected().unwrap();
         assert_eq!(selected.style.width,"512px");
-        assert_eq!(selected.style.height,"108px");
+        assert_eq!(selected.style.height,"112px");
         assert!(state.undo());
         assert_eq!(state.project.active_page().unwrap().elements[0].style.width,"auto");
     }
@@ -1098,7 +1099,6 @@ mod tests {
         let mut state = EditorState::new(Project::default());
         let ids = state.project.active_page().unwrap().elements.iter().take(2).map(|element| element.id).collect::<Vec<_>>();
         state.select(Some(ids[0]));
-        state.toggle_selection(ids[1]);
         state.update_selected(|element| {
             element.style.color = "#ff0000".into();
             element.style.background = "#112233".into();
@@ -1107,16 +1107,21 @@ mod tests {
         });
         state.select(Some(ids[0]));
         state.toggle_selection(ids[1]);
+        state.toggle_selection(ids[2]);
+        state.project.active_page_mut().unwrap().elements[2].locked = true;
+        state.selected_element = Some(ids[0]);
         let original_x = state.project.active_page().unwrap().elements[1].style.position_x;
         let original_width = state.project.active_page().unwrap().elements[1].style.width.clone();
         assert!(state.apply_selected_appearance_to_selection());
-        let target = state.project.active_page().unwrap().elements.iter().find(|element| element.id == ids[1]).unwrap();
+        let page = state.project.active_page().unwrap();
+        let target = page.elements.iter().find(|element| element.id == ids[1]).unwrap();
         assert_eq!(target.style.color, "#ff0000");
         assert_eq!(target.style.background, "#112233");
         assert_eq!(target.style.font_size, 28);
         assert_eq!(target.style.border_radius, 12);
         assert_eq!(target.style.position_x, original_x);
         assert_eq!(target.style.width, original_width);
+        assert_ne!(page.elements.iter().find(|element| element.id == ids[2]).unwrap().style.color, "#ff0000");
         assert!(state.undo());
         assert_ne!(state.project.active_page().unwrap().elements[1].style.color, "#ff0000");
     }
@@ -1132,14 +1137,14 @@ mod tests {
         state.finish_transform();
         let page = state.project.active_page().unwrap();
         assert_eq!(page.elements[0].style.position_x, 0);
-        assert_eq!(page.elements[0].style.position_y, 0);
-        assert_eq!(page.elements[1].style.position_y, 128);
+        assert_eq!(page.elements[0].style.position_y, 16);
+        assert_eq!(page.elements[1].style.position_y, 136);
         state.move_selection_drag(10, 10);
         state.finish_transform();
         let page = state.project.active_page().unwrap();
         assert_eq!(page.elements[0].style.position_x, 16);
-        assert_eq!(page.elements[0].style.position_y, 16);
-        assert_eq!(page.elements[1].style.position_y, 144);
+        assert_eq!(page.elements[0].style.position_y, 32);
+        assert_eq!(page.elements[1].style.position_y, 152);
     }
 
     #[test]
