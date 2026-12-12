@@ -432,7 +432,8 @@ export component MainWindow inherits Window {
                                                 vertical-stretch: 1;
                                                 Rectangle {
                                                     width: 100%; height: root.preview_canvas_height * 1px;
-                                                    for text_item[index] in root.preview_texts: if root.preview_visibility[index]: Rectangle {
+                                                    for text_item[index] in root.preview_texts: Rectangle {
+                                                    visible: root.preview_visibility[index];
                                                         x: 28px + root.preview_x[index] * 1px;
                                                         y: 28px + root.preview_y[index] * 1px;
                                                         height: root.preview_heights[index] > 0 ? root.preview_heights[index] * 1px : (root.preview_kinds[index] == "Imagem" ? 220px : (root.preview_kinds[index] == "Botão" ? 56px : 96px));
@@ -447,7 +448,7 @@ export component MainWindow inherits Window {
                                                         VerticalLayout {
                                                             padding: root.preview_paddings[index] * 1px;
                                                             Rectangle { height: root.preview_margins[index] * 1px; background: transparent; }
-                                                            if root.preview_kinds[index] == "Imagem" {
+                                                            if root.preview_kinds[index] == "Imagem":
                                                                 Rectangle {
                                                                     width: root.preview_widths[index] > 0 ? root.preview_widths[index] * 1px : 100%;
                                                                     height: root.preview_heights[index] > 0 ? root.preview_heights[index] * 1px : 180px;
@@ -484,11 +485,11 @@ export component MainWindow inherits Window {
                                                                         }
                                                                     }
                                                                 }
-                                                            } else if root.preview_kinds[index] == "Divisor" {
+                                                            } else if root.preview_kinds[index] == "Divisor":
                                                                 Rectangle { height: 1px; background: #d7deea; }
-                                                            } else if root.preview_kinds[index] == "Espaçador" {
+                                                            } else if root.preview_kinds[index] == "Espaçador":
                                                                 Rectangle { height: 32px; background: transparent; }
-                                                            } else if root.preview_kinds[index] == "Botão" {
+                                                            } else if root.preview_kinds[index] == "Botão":
                                                                 Rectangle {
                                                                     background: root.theme_accent; border-radius: 7px;
                                                                     VerticalLayout {
