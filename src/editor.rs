@@ -506,20 +506,43 @@ impl EditorState {
     pub fn move_selected(&mut self, delta: isize) {
         let Some(id) = self.selected_element else { return; };
         let Some(page) = self.project.active_page() else { return; };
-        let Some(from) = page.elements.iter().position(|element| element.id == id) else { return; };
-        let Some(selected) = page.elements.get(from) else { return; };
+        let Some(selected) = page.elements.iter().find(|element| element.id == id) else { return; };
         if selected.locked { return; }
         let parent_id = selected.parent_id;
-        let siblings = page.elements.iter().enumerate()
-            .filter(|(_, element)| element.parent_id == parent_id)
-            .map(|(index, _)| index).collect::<Vec<_>>();
-        let Some(position) = siblings.iter().position(|index| *index == from) else { return; };
-        let target_position = (position as isize + delta).clamp(0, siblings.len().saturating_sub(1) as isize) as usize;
-        if target_position == position { return; }
-        let to = siblings[target_position];
+        let siblings = page.elements.iter()
+            .filter(|element| element.parent_id == parent_id)
+            .map(|element| element.id).collect::<Vec<_>>();
+        let Some(position) = siblings.iter().position(|sibling_id| *sibling_id == id) else { return; };
+        let target = (position as isize + delta).clamp(0, siblings.len().saturating_sub(1) as isize) as usize;
+        if target == position { return; }
+
+        let mut ordered = siblings;
+        ordered.swap(position, target);
+        let rank = ordered.iter().enumerate()
+            .map(|(index, sibling_id)| (*sibling_id, index))
+            .collect::<std::collections::HashMap<_, _>>();
+        let mut positions = Vec::new();
+        let mut reordered = Vec::new();
+        for (index, element) in page.elements.iter().enumerate() {
+            let mut root = element;
+            let mut depth = 0usize;
+            while root.parent_id != parent_id && depth < 64 {
+                let Some(parent) = root.parent_id.and_then(|parent_id| page.elements.iter().find(|candidate| candidate.id == parent_id)) else { break; };
+                root = parent;
+                depth += 1;
+            }
+            if rank.contains_key(&root.id) {
+                positions.push(index);
+                reordered.push((rank[&root.id], element.clone()));
+            }
+        }
+        if positions.len() < 2 { return; }
+        reordered.sort_by_key(|(order, _)| *order);
         self.checkpoint();
         if let Some(page) = self.project.active_page_mut() {
-            page.elements.swap(from, to);
+            for (index, (_, element)) in positions.into_iter().zip(reordered) {
+                page.elements[index] = element;
+            }
         }
     }
     pub fn duplicate_active_page(&mut self) -> bool {
