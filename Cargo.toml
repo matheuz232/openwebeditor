@@ -3,6 +3,7 @@ name = "openwebeditor"
 version = "0.1.0"
 edition = "2024"
 description = "Visual website editor built with Rust and Slint"
+license = "MIT OR Apache-2.0"
 repository = "https://github.com/matheuz232/openwebeditor"
 build = "build.rs"
 
