@@ -130,9 +130,7 @@ mod tests {
     #[test]
     fn every_theme_has_a_unique_id() {
         for (i, theme) in THEMES.iter().enumerate() {
-            assert!(!THEMES[i + 1..]
-                .iter()
-                .any(|other| other.id == theme.id));
+            assert!(!THEMES[i + 1..].iter().any(|other| other.id == theme.id));
         }
     }
 }
