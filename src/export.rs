@@ -170,7 +170,7 @@ fn css_dimension(value: &str) -> String {
 fn safe_href(value: &str) -> String {
     let value = value.trim();
     let lower = value.to_ascii_lowercase();
-    let has_unsafe_characters = value.chars().any(|character| character.is_control() || character == '\\\\');
+    let has_unsafe_characters = value.chars().any(|character| character.is_control() || character == '\\');
     if has_unsafe_characters {
         return "#".into();
     }
