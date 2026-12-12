@@ -1298,6 +1298,18 @@ fn main() -> Result<(), slint::PlatformError> {
     }
     {
         let weak=ui.as_weak(); let state=state.clone();
+        ui.on_ungroup_selected_container(move || {
+            let mut state=state.borrow_mut();
+            let changed = state.ungroup_selected_container();
+            if changed { autosave(&mut state); }
+            if let Some(window)=weak.upgrade(){
+                refresh_ui(&window,&state);
+                window.set_status(if changed { "Container desagrupado".into() } else { "Selecione um container com elementos".into() });
+            }
+        });
+    }
+    {
+        let weak=ui.as_weak(); let state=state.clone();
         ui.on_set_container_layout(move |mode| {
             let mut state=state.borrow_mut();
             state.set_selected_container_layout(mode.as_str()); autosave(&mut state);
