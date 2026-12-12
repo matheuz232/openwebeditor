@@ -445,6 +445,44 @@ impl EditorState {
             let element = page.elements.remove(from); page.elements.insert(to, element);
         }
     }
+    pub fn duplicate_active_page(&mut self) -> bool {
+        let Some(source) = self.project.active_page().cloned() else { return false; };
+        self.checkpoint();
+
+        let mut duplicate = crate::project::Page::new(&format!("{} (cópia)", source.name));
+        let mut id_map = std::collections::HashMap::with_capacity(source.elements.len());
+        for element in &source.elements {
+            id_map.insert(element.id, crate::project::generate_id());
+        }
+
+        let mut instance_map = std::collections::HashMap::new();
+        for element in &source.elements {
+            if let Some(instance_id) = element.component_instance_id {
+                instance_map.entry(instance_id).or_insert_with(crate::project::generate_id);
+            }
+        }
+
+        duplicate.elements = source.elements.into_iter().map(|mut element| {
+            element.id = id_map[&element.id];
+            element.parent_id = element.parent_id.and_then(|parent_id| id_map.get(&parent_id).copied());
+            element.component_instance_id = element.component_instance_id.map(|instance_id| instance_map[&instance_id]);
+            element
+        }).collect();
+
+        let base = if duplicate.slug.is_empty() { "pagina".to_string() } else { duplicate.slug.clone() };
+        let mut candidate = base.clone();
+        let mut suffix = 2;
+        while self.project.pages.iter().any(|page| page.slug == candidate) {
+            candidate = format!("{base}-{suffix}");
+            suffix += 1;
+        }
+        duplicate.slug = candidate;
+        self.project.pages.push(duplicate);
+        self.project.active_page = self.project.pages.len() - 1;
+        self.clear_selection();
+        self.dirty = true;
+        true
+    }
     pub fn add_page(&mut self, name: &str) { self.checkpoint(); self.project.add_page(name); }
     pub fn remove_active_page(&mut self) {
         if self.project.pages.len() <= 1 { return; }
@@ -596,6 +634,27 @@ mod tests {
         assert!(state.project.pages[1].elements.iter().filter(|element| element.component_id == Some(component_id) && element.component_part_id == Some(part_id)).all(|element| element.content == "Conteúdo sincronizado"));
         assert_eq!(state.project.pages[1].elements.iter().find(|element| element.id == second_instance[0]).unwrap().style.position_y, second_y);
     }
+    #[test]
+    fn duplicating_page_regenerates_element_and_parent_ids() {
+        let mut state = EditorState::new(Project::default());
+        let original = state.project.pages[0].elements.clone();
+        assert!(state.duplicate_active_page());
+        assert_eq!(state.project.pages.len(), 2);
+        assert_eq!(state.project.active_page, 1);
+        let copied = &state.project.pages[1].elements;
+        assert_eq!(copied.len(), original.len());
+        for (source, copy) in original.iter().zip(copied) {
+            assert_ne!(source.id, copy.id);
+            if let Some(parent_id) = source.parent_id {
+                assert_eq!(copy.parent_id, copied.iter().find(|item| item.id == copy.parent_id.unwrap()).map(|item| item.id));
+                assert_ne!(Some(parent_id), copy.parent_id);
+            }
+        }
+        assert_ne!(state.project.pages[0].slug, state.project.pages[1].slug);
+        assert!(state.undo());
+        assert_eq!(state.project.pages.len(), 1);
+    }
+
     #[test]
     fn reusable_component_can_be_renamed_and_deleted_without_removing_instances() {
         let mut state = EditorState::new(Project::default());
