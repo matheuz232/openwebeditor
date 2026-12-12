@@ -60,8 +60,13 @@ impl EditorState {
         let ids = self.selected_elements.clone();
         if ids.is_empty() { return false; }
         let Some(page) = self.project.active_page() else { return false; };
-        let selected = page.elements.iter().filter(|element| ids.contains(&element.id)).cloned().collect::<Vec<_>>();
-        if selected.is_empty() { return false; }
+        let selected = page.elements.iter()
+            .filter(|element| ids.contains(&element.id) && !element.locked)
+            .cloned().collect::<Vec<_>>();
+        if selected.len() < 2 || selected.len() != ids.iter().filter(|id| page.elements.iter()
+            .any(|element| element.id == **id && !element.locked)).count() { return false; }
+        let common_parent = selected[0].parent_id;
+        if selected.iter().any(|element| element.parent_id != common_parent) { return false; }
         let min_x = selected.iter().map(|element| element.style.position_x).min().unwrap_or(0);
         let min_y = selected.iter().map(|element| element.style.position_y).min().unwrap_or(0);
         let max_x = selected.iter().map(|element| element.style.position_x.saturating_add(
@@ -71,8 +76,9 @@ impl EditorState {
             element.style.height.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(80)
         )).max().unwrap_or(min_y + 80);
         let mut container = Element::new(crate::project::ElementKind::Container);
-        container.name = "Container de layout".into();
+        container.name = "Grupo".into();
         container.content.clear();
+        container.parent_id = common_parent;
         container.style.position_x = min_x;
         container.style.position_y = min_y;
         container.style.width = format!("{}px", (max_x - min_x).max(240));
@@ -84,12 +90,31 @@ impl EditorState {
         self.checkpoint();
         if let Some(page) = self.project.active_page_mut() {
             let insert_at = page.elements.iter().position(|element| ids.contains(&element.id)).unwrap_or(page.elements.len());
-            for element in page.elements.iter_mut().filter(|element| ids.contains(&element.id)) {
+            for element in page.elements.iter_mut().filter(|element| ids.contains(&element.id) && !element.locked) {
                 element.parent_id = Some(container_id);
             }
             page.elements.insert(insert_at, container);
         }
         self.select(Some(container_id));
+        self.dirty = true;
+        true
+    }
+    pub fn ungroup_selected_container(&mut self) -> bool {
+        let Some(container) = self.selected().cloned() else { return false; };
+        if container.kind != crate::project::ElementKind::Container || container.locked { return false; }
+        let Some(page) = self.project.active_page() else { return false; };
+        let children = page.elements.iter().filter(|element| element.parent_id == Some(container.id))
+            .map(|element| element.id).collect::<Vec<_>>();
+        if children.is_empty() { return false; }
+        self.checkpoint();
+        if let Some(page) = self.project.active_page_mut() {
+            for element in page.elements.iter_mut().filter(|element| element.parent_id == Some(container.id)) {
+                element.parent_id = container.parent_id;
+            }
+            page.elements.retain(|element| element.id != container.id);
+        }
+        self.selected_elements = children;
+        self.selected_element = self.selected_elements.last().copied();
         self.dirty = true;
         true
     }
