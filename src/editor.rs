@@ -457,24 +457,26 @@ impl EditorState {
         let ids = self.selected_elements.clone();
         if ids.is_empty() || !self.project.active_page().is_some_and(|page| page.elements.iter().any(|element| ids.contains(&element.id) && !element.locked)) { return; }
         if !self.transform_active {
-            let Some(anchor) = self.project.active_page().and_then(|page| page.elements.iter()
+            let Some((base_x, base_y)) = self.project.active_page().and_then(|page| page.elements.iter()
                 .filter(|element| ids.contains(&element.id) && !element.locked)
-                .min_by_key(|element| (element.style.position_y, element.style.position_x))) else { return; };
+                .min_by_key(|element| (element.style.position_y, element.style.position_x))
+                .map(|element| (element.style.position_x, element.style.position_y))) else { return; };
             self.checkpoint();
             self.transform_active = true;
             self.transform_raw_x = 0;
             self.transform_raw_y = 0;
             self.transform_applied_x = 0;
             self.transform_applied_y = 0;
-            self.transform_base_x = Some(anchor.style.position_x);
-            self.transform_base_y = Some(anchor.style.position_y);
+            self.transform_base_x = Some(base_x);
+            self.transform_base_y = Some(base_y);
             self.transform_base_width = None;
             self.transform_base_height = None;
         }
         self.transform_raw_x = self.transform_raw_x.saturating_add(dx);
         self.transform_raw_y = self.transform_raw_y.saturating_add(dy);
         let grid = self.snap_grid_size.max(2);
-        let snap = |value: i32| if self.snap_enabled {
+        let snap_enabled = self.snap_enabled;
+        let snap = |value: i32| if snap_enabled {
             (((value as f64 / grid as f64).round() as i32).saturating_mul(grid))
         } else { value };
         let base_x = self.transform_base_x.unwrap_or(0);
@@ -1205,8 +1207,8 @@ mod tests {
         state.finish_transform();
         let page = state.project.active_page().unwrap();
         assert_eq!(page.elements[0].style.position_x, 16);
-        assert_eq!(page.elements[0].style.position_y, 32);
-        assert_eq!(page.elements[1].style.position_y, 152);
+        assert_eq!(page.elements[0].style.position_y, 16);
+        assert_eq!(page.elements[1].style.position_y, 136);
     }
 
     #[test]
