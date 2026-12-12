@@ -1315,7 +1315,6 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.on_apply_selected_appearance(move || {
             let mut state=state.borrow_mut();
             if state.apply_selected_appearance_to_selection() {
-                state.sync_linked_components();
                 autosave(&mut state);
             }
             if let Some(window)=weak.upgrade(){refresh_ui(&window,&state);}
