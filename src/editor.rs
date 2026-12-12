@@ -864,6 +864,7 @@ mod tests {
     #[test]
     fn canvas_drag_is_one_undoable_operation() {
         let mut state=EditorState::new(Project::default());
+        state.snap_enabled = false;
         let ids=state.project.active_page().unwrap().elements.iter().map(|e|e.id).take(2).collect::<Vec<_>>();
         state.select(Some(ids[0]));
         state.toggle_selection(ids[1]);
