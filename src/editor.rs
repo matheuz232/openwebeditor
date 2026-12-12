@@ -15,6 +15,14 @@ pub struct EditorState {
     selection_anchor: Option<u64>,
     pub snap_enabled: bool,
     pub snap_grid_size: i32,
+    transform_raw_x: i32,
+    transform_raw_y: i32,
+    transform_applied_x: i32,
+    transform_applied_y: i32,
+    transform_base_x: Option<i32>,
+    transform_base_y: Option<i32>,
+    transform_base_width: Option<i32>,
+    transform_base_height: Option<i32>,
 }
 
 impl EditorState {
@@ -448,31 +456,54 @@ impl EditorState {
     pub fn move_selection_drag(&mut self, dx: i32, dy: i32) {
         let ids = self.selected_elements.clone();
         if ids.is_empty() || !self.project.active_page().is_some_and(|page| page.elements.iter().any(|element| ids.contains(&element.id) && !element.locked)) { return; }
-        let (mut dx, mut dy) = (dx, dy);
-        if self.snap_enabled {
-            if let Some(page) = self.project.active_page() {
-                if let Some(anchor) = page.elements.iter().filter(|element| ids.contains(&element.id) && !element.locked)
-                    .min_by_key(|element| (element.style.position_y, element.style.position_x)) {
-                    let grid = self.snap_grid_size.max(2);
-                    let target_x = anchor.style.position_x.saturating_add(dx);
-                    let target_y = anchor.style.position_y.saturating_add(dy);
-                    let snapped_x = ((target_x as f64 / grid as f64).round() as i32).saturating_mul(grid);
-                    let snapped_y = ((target_y as f64 / grid as f64).round() as i32).saturating_mul(grid);
-                    dx = snapped_x.saturating_sub(anchor.style.position_x);
-                    dy = snapped_y.saturating_sub(anchor.style.position_y);
-                }
-            }
+        if !self.transform_active {
+            let Some(anchor) = self.project.active_page().and_then(|page| page.elements.iter()
+                .filter(|element| ids.contains(&element.id) && !element.locked)
+                .min_by_key(|element| (element.style.position_y, element.style.position_x))) else { return; };
+            self.checkpoint();
+            self.transform_active = true;
+            self.transform_raw_x = 0;
+            self.transform_raw_y = 0;
+            self.transform_applied_x = 0;
+            self.transform_applied_y = 0;
+            self.transform_base_x = Some(anchor.style.position_x);
+            self.transform_base_y = Some(anchor.style.position_y);
+            self.transform_base_width = None;
+            self.transform_base_height = None;
         }
-        if dx == 0 && dy == 0 { return; }
-        if !self.transform_active { self.checkpoint(); self.transform_active = true; }
+        self.transform_raw_x = self.transform_raw_x.saturating_add(dx);
+        self.transform_raw_y = self.transform_raw_y.saturating_add(dy);
+        let grid = self.snap_grid_size.max(2);
+        let snap = |value: i32| if self.snap_enabled {
+            (((value as f64 / grid as f64).round() as i32).saturating_mul(grid))
+        } else { value };
+        let base_x = self.transform_base_x.unwrap_or(0);
+        let base_y = self.transform_base_y.unwrap_or(0);
+        let next_x = snap(base_x.saturating_add(self.transform_raw_x)).saturating_sub(base_x);
+        let next_y = snap(base_y.saturating_add(self.transform_raw_y)).saturating_sub(base_y);
+        let applied_dx = next_x.saturating_sub(self.transform_applied_x);
+        let applied_dy = next_y.saturating_sub(self.transform_applied_y);
+        self.transform_applied_x = next_x;
+        self.transform_applied_y = next_y;
+        if applied_dx == 0 && applied_dy == 0 { return; }
         if let Some(page) = self.project.active_page_mut() {
             for element in page.elements.iter_mut().filter(|element| ids.contains(&element.id) && !element.locked) {
-                element.style.position_x = element.style.position_x.saturating_add(dx).clamp(-4000, 4000);
-                element.style.position_y = element.style.position_y.saturating_add(dy).clamp(-4000, 4000);
+                element.style.position_x = element.style.position_x.saturating_add(applied_dx).clamp(-4000, 4000);
+                element.style.position_y = element.style.position_y.saturating_add(applied_dy).clamp(-4000, 4000);
             }
         }
     }
-    pub fn finish_transform(&mut self) { self.transform_active = false; }
+    pub fn finish_transform(&mut self) {
+        self.transform_active = false;
+        self.transform_raw_x = 0;
+        self.transform_raw_y = 0;
+        self.transform_applied_x = 0;
+        self.transform_applied_y = 0;
+        self.transform_base_x = None;
+        self.transform_base_y = None;
+        self.transform_base_width = None;
+        self.transform_base_height = None;
+    }
     pub fn move_selection(&mut self, dx: i32, dy: i32) {
         let ids = self.selected_elements.clone();
         let movable = self.project.active_page().map(|page| page.elements.iter()
@@ -541,18 +572,34 @@ impl EditorState {
     }
     pub fn resize_selected_drag(&mut self, width_delta: i32, height_delta: i32, canvas_width: i32, canvas_height: i32) {
         if self.selected().map_or(true, |element| element.locked) { return; }
-        if !self.transform_active { self.checkpoint(); self.transform_active = true; }
-        let snap_enabled = self.snap_enabled;
+        if !self.transform_active {
+            let Some(element) = self.selected() else { return; };
+            let base_width = element.style.width.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(canvas_width.max(24));
+            let base_height = element.style.height.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(canvas_height.max(24));
+            self.checkpoint();
+            self.transform_active = true;
+            self.transform_raw_x = 0;
+            self.transform_raw_y = 0;
+            self.transform_applied_x = 0;
+            self.transform_applied_y = 0;
+            self.transform_base_x = None;
+            self.transform_base_y = None;
+            self.transform_base_width = Some(base_width);
+            self.transform_base_height = Some(base_height);
+        }
+        self.transform_raw_x = self.transform_raw_x.saturating_add(width_delta);
+        self.transform_raw_y = self.transform_raw_y.saturating_add(height_delta);
         let grid = self.snap_grid_size.max(2);
+        let snap = |value: i32| if self.snap_enabled {
+            (((value as f64 / grid as f64).round() as i32).saturating_mul(grid))
+        } else { value };
+        let base_width = self.transform_base_width.unwrap_or(canvas_width.max(24));
+        let base_height = self.transform_base_height.unwrap_or(canvas_height.max(24));
+        let next_width = snap(base_width.saturating_add(self.transform_raw_x)).clamp(24, 4000);
+        let next_height = snap(base_height.saturating_add(self.transform_raw_y)).clamp(24, 4000);
+        self.transform_applied_x = next_width.saturating_sub(base_width);
+        self.transform_applied_y = next_height.saturating_sub(base_height);
         if let Some(element) = self.selected_mut() {
-            let current_width = element.style.width.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(canvas_width.max(24));
-            let current_height = element.style.height.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(canvas_height.max(24));
-            let mut next_width = current_width.saturating_add(width_delta).clamp(24, 4000);
-            let mut next_height = current_height.saturating_add(height_delta).clamp(24, 4000);
-            if snap_enabled {
-                next_width = (((next_width as f64 / grid as f64).round() as i32) * grid).clamp(24, 4000);
-                next_height = (((next_height as f64 / grid as f64).round() as i32) * grid).clamp(24, 4000);
-            }
             element.style.width = format!("{}px", next_width);
             element.style.height = format!("{}px", next_height);
         }
@@ -1125,6 +1172,20 @@ mod tests {
         assert_ne!(page.elements.iter().find(|element| element.id == ids[2]).unwrap().style.color, "#ff0000");
         assert!(state.undo());
         assert_ne!(state.project.active_page().unwrap().elements[1].style.color, "#ff0000");
+    }
+
+    #[test]
+    fn repeated_small_pointer_deltas_accumulate_before_grid_snapping() {
+        let mut state = EditorState::new(Project::default());
+        let id = state.project.active_page().unwrap().elements[0].id;
+        state.select(Some(id));
+        for _ in 0..8 { state.move_selection_drag(1, 0); }
+        state.finish_transform();
+        assert_eq!(state.project.active_page().unwrap().elements[0].style.position_x, 8);
+        state.resize_selected_drag(1, 0, 500, 100);
+        for _ in 1..8 { state.resize_selected_drag(1, 0, 500, 100); }
+        state.finish_transform();
+        assert_eq!(state.project.active_page().unwrap().elements[0].style.width, "512px");
     }
 
     #[test]
