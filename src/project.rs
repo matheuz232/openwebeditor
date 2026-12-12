@@ -32,7 +32,7 @@ impl Default for ElementStyle {
 #[serde(default)]
 pub struct Element {
     pub id:u64, pub kind:ElementKind, pub name:String, pub content:String, pub href:String,
-    pub asset_path:String, pub original_asset_path:String, pub visible:bool, pub style:ElementStyle, pub parent_id:Option<u64>,
+    pub asset_path:String, pub original_asset_path:String, pub visible:bool, pub locked:bool, pub style:ElementStyle, pub parent_id:Option<u64>,
     pub component_id:Option<u64>, pub component_instance_id:Option<u64>, pub component_part_id:Option<u64>,
 }
 impl Default for Element { fn default()->Self { Self::new(ElementKind::Paragraph) } }
@@ -52,7 +52,7 @@ impl Element {
             ElementKind::Section | ElementKind::Container => { style.padding=24; }
             _ => {}
         }
-        Self{id:next_id(),kind,name:name.into(),content:content.into(),href:"#".into(),asset_path:String::new(),original_asset_path:String::new(),visible:true,style,parent_id:None,component_id:None,component_instance_id:None,component_part_id:None}
+        Self{id:next_id(),kind,name:name.into(),content:content.into(),href:"#".into(),asset_path:String::new(),original_asset_path:String::new(),visible:true,locked:false,style,parent_id:None,component_id:None,component_instance_id:None,component_part_id:None}
     }
     pub fn label(&self)->String {
         let preview=self.content.lines().next().unwrap_or("");
