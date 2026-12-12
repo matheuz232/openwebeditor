@@ -6,7 +6,7 @@ Este arquivo é um inventário inicial para a preparação da versão 0.1.0. Nã
 
 | Componente | Uso | Situação da licença |
 |---|---|---|
-| Slint (`slint`, `slint-build`) | Interface gráfica e compilação da UI | **Ação necessária:** o framework oferece GPLv3, licença royalty-free ou comercial. A opção escolhida para o binário distribuído precisa ser registrada e seus termos cumpridos. |
+| Slint (`slint`, `slint-build`) | Interface gráfica e compilação da UI | **Ação necessária:** o framework oferece GPLv3, royalty-free para apps desktop/mobile/web ou comercial. Na opção royalty-free, os termos exigem o widget AboutSlint em uma janela Sobre acessível pelo menu principal **ou** o badge oficial do Slint em uma página pública, preferencialmente a página de download. Na opção GPLv3, o binário distribuído deve cumprir GPLv3. Registrar a opção e cumprir os termos da versão efetivamente utilizada. |
 | Serde | Serialização e desserialização | Verificar licença e avisos da versão efetivamente resolvida. |
 | serde_json | Persistência JSON | Verificar licença e avisos da versão efetivamente resolvida. |
 | rfd | Diálogos nativos de arquivos | Verificar licença e avisos da versão efetivamente resolvida. |
@@ -33,7 +33,7 @@ Referências de projeto:
 
 - [ ] Gerar e versionar `Cargo.lock`.
 - [ ] Exportar a lista completa de dependências Rust diretas e transitivas e verificar licenças incompatíveis.
-- [ ] Escolher e registrar a modalidade de licença Slint usada na distribuição; confirmar que a atribuição exigida está visível no app ou na página pública de download.
+- [ ] Escolher e registrar a modalidade de licença Slint usada na distribuição. Se royalty-free, manter o badge oficial em página pública onde os binários são apresentados ou incluir o widget AboutSlint em uma janela Sobre acessível pelo menu principal. Se GPLv3, preparar a distribuição do binário e do código-fonte conforme os termos GPLv3.
 - [ ] Fixar versões de dependências Python para o recurso opcional e registrar todas as licenças transitivas.
 - [ ] Identificar o checkpoint BiRefNet exato baixado por cada variante e arquivar sua licença/termos.
 - [ ] Registrar licenças e atribuições de fontes, ícones e demais assets.
