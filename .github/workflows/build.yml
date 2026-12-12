@@ -22,10 +22,13 @@ jobs:
         include:
           - os: windows-latest
             artifact: openweb-editor-windows
+            formats: nsis
           - os: ubuntu-24.04
             artifact: openweb-editor-linux
+            formats: appimage,deb
           - os: macos-latest
             artifact: openweb-editor-macos
+            formats: dmg
 
     runs-on: ${{ matrix.os }}
 
@@ -52,7 +55,7 @@ jobs:
       - name: Install Cargo Packager
         run: cargo install cargo-packager --locked
       - name: Build installers
-        run: cargo packager --release
+        run: cargo packager --release --formats "${{ matrix.formats }}"
       - name: Upload installers
         uses: actions/upload-artifact@v4
         with:
