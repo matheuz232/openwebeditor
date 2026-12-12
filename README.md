@@ -4,7 +4,13 @@
 
 OpenWeb Editor é um aplicativo desktop multiplataforma para criar páginas web visualmente, organizar conteúdo e exportar sites estáticos.
 
-> Estado: desenvolvimento ativo. A interface e o núcleo funcional estão sendo ampliados; a compilação integrada e a validação multiplataforma ainda precisam ser executadas.
+> **Versão em preparação:** 0.1.0 Early Access. O código e os recursos estão em desenvolvimento ativo. Build, testes automatizados e instaladores ainda precisam passar pela validação de lançamento; esta versão ainda não foi publicada como release.
+
+## Preparação da versão 0.1.0
+
+A primeira versão pública está sendo preparada como **Early Access / Preview**, não como versão estável. Consulte [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) para acompanhar os bloqueadores e a matriz de validação, e [CHANGELOG.md](CHANGELOG.md) para o rascunho das notas de versão.
+
+**Licença:** ainda não há um arquivo `LICENSE` no repositório. A intenção de manter o projeto open source não substitui a escolha e publicação dos termos legais. Até essa decisão ser tomada, não presuma permissões de uso, modificação ou redistribuição.
 
 ## Recursos implementados no código-fonte
 
@@ -114,7 +120,7 @@ OpenWeb Editor é um aplicativo desktop multiplataforma para criar páginas web 
 - SVG — identidade visual e ícones vetoriais.
 - rfd — diálogos nativos para abrir/salvar arquivos e importar assets.
 
-O aplicativo não depende de React, TypeScript, Node.js ou de um navegador externo para executar. JavaScript é opcional no site que o usuário estiver construindo.
+O aplicativo principal não depende de React, TypeScript, Node.js ou de um navegador externo para executar. JavaScript é opcional no site que o usuário estiver construindo. **Exceção importante:** a ferramenta de remoção de fundo com IA atualmente exige Python 3.10+, pacotes adicionais e download inicial dos pesos dos modelos; veja BACKGROUND_REMOVAL.md. Portanto, essa funcionalidade ainda não está empacotada como experiência totalmente independente.
 
 ## Para quem vai usar
 
@@ -160,6 +166,8 @@ plugins/    Pacotes de extensões locais
 
 ## Documentação e governança
 
+- Preparação e critérios da versão 0.1.0: RELEASE_CHECKLIST.md
+- Histórico de alterações: CHANGELOG.md
 - Como contribuir: CONTRIBUTING.md
 - Política de segurança e reporte responsável: SECURITY.md
 - Modelos para relatar bugs e sugerir melhorias: .github/ISSUE_TEMPLATE/
