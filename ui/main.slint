@@ -449,62 +449,58 @@ export component MainWindow inherits Window {
                                                         VerticalLayout {
                                                             padding: root.preview_paddings[index] * 1px;
                                                             Rectangle { height: root.preview_margins[index] * 1px; background: transparent; }
-                                                            if root.preview_kinds[index] == "Imagem":
+                                                            if root.preview_kinds[index] == "Imagem": Rectangle {
+                                                                width: root.preview_widths[index] > 0 ? root.preview_widths[index] * 1px : 100%;
+                                                                height: root.preview_heights[index] > 0 ? root.preview_heights[index] * 1px : 180px;
                                                                 Rectangle {
-                                                                    width: root.preview_widths[index] > 0 ? root.preview_widths[index] * 1px : 100%;
-                                                                    height: root.preview_heights[index] > 0 ? root.preview_heights[index] * 1px : 180px;
-                                                                    // Checkerboard makes transparent pixels visible while editing a cutout.
+                                                                    width: 100%; height: 100%; background: #e8ebf0;
+                                                                }
+                                                                Image { source: root.preview_images[index]; width: 100%; height: 100%; }
+                                                                if root.mask_brush_enabled && root.preview_selected[index] && root.selected_cutout_available: TouchArea {
+                                                                    width: 100%; height: 100%;
+                                                                    pointer-event(event) => {
+                                                                        if (event.kind == PointerEventKind.down) {
+                                                                            root.mask_brush_point((self.mouse-x / parent.width * 10000), (self.mouse-y / parent.height * 10000), root.mask_brush_size, (parent.width / 1px), root.mask_brush_mode == "Apagar", true);
+                                                                        }
+                                                                    }
+                                                                    moved => {
+                                                                        if (self.pressed) {
+                                                                            root.mask_brush_point((self.mouse-x / parent.width * 10000), (self.mouse-y / parent.height * 10000), root.mask_brush_size, (parent.width / 1px), root.mask_brush_mode == "Apagar", false);
+                                                                        }
+                                                                    }
                                                                     Rectangle {
-                                                                        width: 100%; height: 100%; background: #e8ebf0;
-                                                                        // Neutral background keeps transparent image areas visible.
-                                                                    }
-                                                                    Image { source: root.preview_images[index]; width: 100%; height: 100%; }
-                                                                    if root.mask_brush_enabled && root.preview_selected[index] && root.selected_cutout_available: TouchArea {
-                                                                        width: 100%; height: 100%;
-                                                                        pointer-event(event) => {
-                                                                            if (event.kind == PointerEventKind.down) {
-                                                                                root.mask_brush_point(((self.mouse-x / parent.width) * 10000), ((self.mouse-y / parent.height) * 10000), root.mask_brush_size, (parent.width / 1px), root.mask_brush_mode == "Apagar", true);
-                                                                            }
-                                                                        }
-                                                                        moved => {
-                                                                            if (self.pressed) {
-                                                                                root.mask_brush_point(((self.mouse-x / parent.width) * 10000), ((self.mouse-y / parent.height) * 10000), root.mask_brush_size, (parent.width / 1px), root.mask_brush_mode == "Apagar", false);
-                                                                            }
-                                                                        }
-                                                                        Rectangle {
-                                                                            x: self.mouse-x - root.mask_brush_size * 1px / 2;
-                                                                            y: self.mouse-y - root.mask_brush_size * 1px / 2;
-                                                                            width: root.mask_brush_size * 1px; height: root.mask_brush_size * 1px;
-                                                                            border-width: 1px; border-color: root.mask_brush_mode == "Apagar" ? #ff6b6b : #52d69a;
-                                                                            border-radius: root.mask_brush_size * 1px / 2;
-                                                                            background: transparent;
-                                                                            visible: self.pressed;
-                                                                        }
+                                                                        x: self.mouse-x - root.mask_brush_size * 1px / 2;
+                                                                        y: self.mouse-y - root.mask_brush_size * 1px / 2;
+                                                                        width: root.mask_brush_size * 1px; height: root.mask_brush_size * 1px;
+                                                                        border-width: 1px; border-color: root.mask_brush_mode == "Apagar" ? #ff6b6b : #52d69a;
+                                                                        border-radius: root.mask_brush_size * 1px / 2;
+                                                                        background: transparent;
+                                                                        visible: self.pressed;
                                                                     }
                                                                 }
-                                                            } else if root.preview_kinds[index] == "Divisor":
-                                                                Rectangle { height: 1px; background: #d7deea; }
-                                                            } else if root.preview_kinds[index] == "Espaçador":
-                                                                Rectangle { height: 32px; background: transparent; }
-                                                            } else if root.preview_kinds[index] == "Botão":
-                                                                Rectangle {
-                                                                    background: root.theme_accent; border-radius: 7px;
-                                                                    VerticalLayout {
-                                                                        padding: 10px;
-                                                                        Text { text: text_item; horizontal-stretch: 1; color: #ffffff; font-size: root.preview_font_sizes[index] * 1px; font-weight: root.preview_font_weights[index]; font-family: root.preview_font_families[index]; font-italic: root.preview_italics[index]; horizontal-alignment: center; }
-                                                                    }
+                                                            }
+                                                            if root.preview_kinds[index] == "Divisor": Rectangle {
+                                                                height: 1px; background: #d7deea;
+                                                            }
+                                                            if root.preview_kinds[index] == "Espaçador": Rectangle {
+                                                                height: 32px; background: transparent;
+                                                            }
+                                                            if root.preview_kinds[index] == "Botão": Rectangle {
+                                                                background: root.theme_accent; border-radius: 7px;
+                                                                VerticalLayout {
+                                                                    padding: 10px;
+                                                                    Text { text: text_item; horizontal-stretch: 1; color: #ffffff; font-size: root.preview_font_sizes[index] * 1px; font-weight: root.preview_font_weights[index]; font-family: root.preview_font_families[index]; font-italic: root.preview_italics[index]; horizontal-alignment: center; }
                                                                 }
-                                                            } else {
-                                                                Text {
-                                                                    text: text_item;
-                                                                    color: root.preview_colors[index];
-                                                                    font-size: root.preview_font_sizes[index] * 1px;
-                                                                    font-weight: root.preview_font_weights[index];
-                                                                    font-family: root.preview_font_families[index];
-                                                                    font-italic: root.preview_italics[index];
-                                                                    horizontal-alignment: root.preview_aligns[index] == "center" ? center : (root.preview_aligns[index] == "right" ? right : left);
-                                                                    wrap: word-wrap;
-                                                                }
+                                                            }
+                                                            if root.preview_kinds[index] != "Imagem" && root.preview_kinds[index] != "Divisor" && root.preview_kinds[index] != "Espaçador" && root.preview_kinds[index] != "Botão": Text {
+                                                                text: text_item;
+                                                                color: root.preview_colors[index];
+                                                                font-size: root.preview_font_sizes[index] * 1px;
+                                                                font-weight: root.preview_font_weights[index];
+                                                                font-family: root.preview_font_families[index];
+                                                                font-italic: root.preview_italics[index];
+                                                                horizontal-alignment: root.preview_aligns[index] == "center" ? center : (root.preview_aligns[index] == "right" ? right : left);
+                                                                wrap: word-wrap;
                                                             }
                                                             Rectangle { height: root.preview_margins[index] * 1px; background: transparent; }
                                                         }
