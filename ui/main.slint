@@ -463,12 +463,12 @@ export component MainWindow inherits Window {
                                                                         width: 100%; height: 100%;
                                                                         pointer-event(event) => {
                                                                             if (event.kind == PointerEventKind.down) {
-                                                                                root.mask_brush_point(((self.mouse-x / parent.width) * 10000) as int, ((self.mouse-y / parent.height) * 10000) as int, root.mask_brush_size, (parent.width / 1px) as int, root.mask_brush_mode == "Apagar", true);
+                                                                                root.mask_brush_point(((self.mouse-x / parent.width) * 10000), ((self.mouse-y / parent.height) * 10000), root.mask_brush_size, (parent.width / 1px), root.mask_brush_mode == "Apagar", true);
                                                                             }
                                                                         }
                                                                         moved => {
                                                                             if (self.pressed) {
-                                                                                root.mask_brush_point(((self.mouse-x / parent.width) * 10000) as int, ((self.mouse-y / parent.height) * 10000) as int, root.mask_brush_size, (parent.width / 1px) as int, root.mask_brush_mode == "Apagar", false);
+                                                                                root.mask_brush_point(((self.mouse-x / parent.width) * 10000), ((self.mouse-y / parent.height) * 10000), root.mask_brush_size, (parent.width / 1px), root.mask_brush_mode == "Apagar", false);
                                                                             }
                                                                         }
                                                                         Rectangle {
@@ -526,7 +526,7 @@ export component MainWindow inherits Window {
                                                             moved => {
                                                                 if (self.pressed) {
                                                                     if (self.mouse-x != self.last-x || self.mouse-y != self.last-y) {
-                                                                        root.move_canvas_selection(((self.mouse-x - self.last-x) / 1px) as int, ((self.mouse-y - self.last-y) / 1px) as int);
+                                                                        root.move_canvas_selection(((self.mouse-x - self.last-x) / 1px), ((self.mouse-y - self.last-y) / 1px));
                                                                         self.last-x = self.mouse-x;
                                                                         self.last-y = self.mouse-y;
                                                                         self.moved-once = true;
@@ -547,7 +547,7 @@ export component MainWindow inherits Window {
                                                                 }
                                                                 moved => {
                                                                     if (self.pressed) {
-                                                                        root.resize_selected(((self.mouse-x - self.last-x) / 1px) as int, ((self.mouse-y - self.last-y) / 1px) as int, (parent.parent.width / 1px) as int, (parent.parent.height / 1px) as int);
+                                                                        root.resize_selected(((self.mouse-x - self.last-x) / 1px), ((self.mouse-y - self.last-y) / 1px), (parent.parent.width / 1px), (parent.parent.height / 1px));
                                                                         self.last-x = self.mouse-x;
                                                                         self.last-y = self.mouse-y;
                                                                     }
