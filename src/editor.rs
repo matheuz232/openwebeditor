@@ -789,6 +789,31 @@ mod tests {
         assert!(state.project.active_page().unwrap().elements.iter().all(|element| element.parent_id != Some(container_id)));
     }
     #[test]
+    fn reordering_a_container_moves_its_descendants_as_a_block() {
+        let mut state = EditorState::new(Project::default());
+        let mut container = Element::new(crate::project::ElementKind::Container);
+        let container_id = container.id;
+        let mut child_a = Element::new(crate::project::ElementKind::Paragraph);
+        child_a.parent_id = Some(container_id);
+        let mut child_b = Element::new(crate::project::ElementKind::Button);
+        child_b.parent_id = Some(container_id);
+        let other = Element::new(crate::project::ElementKind::Heading);
+        let other_id = other.id;
+        container.name = "Grupo".into();
+        let page = state.project.active_page_mut().unwrap();
+        page.elements = vec![container, child_a.clone(), other, child_b.clone()];
+        state.select(Some(other_id));
+        state.move_selected(-1);
+        let elements = &state.project.active_page().unwrap().elements;
+        assert_eq!(elements[0].id, other_id);
+        assert_eq!(elements[1].id, container_id);
+        assert_eq!(elements[2].id, child_a.id);
+        assert_eq!(elements[3].id, child_b.id);
+        assert_eq!(elements[2].parent_id, Some(container_id));
+        assert_eq!(elements[3].parent_id, Some(container_id));
+    }
+
+    #[test]
     fn selected_element_can_be_reordered() {
         let mut state=EditorState::new(Project::default());
         let id=state.project.active_page().unwrap().elements[0].id;
