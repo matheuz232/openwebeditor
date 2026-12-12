@@ -568,9 +568,9 @@ export component MainWindow inherits Window {
                     HorizontalLayout {
                         Text { text: root.status; color: #8290a5; font-size: 10px; vertical-alignment: center; }
                         Button { text: root.snap_enabled ? "Snap ✓" : "Snap"; clicked => { root.set_snap_enabled(!root.snap_enabled); } }
-                        Button { text: "8"; clicked => { root.set_snap_grid_size(8); } }
-                        Button { text: "16"; clicked => { root.set_snap_grid_size(16); } }
-                        Button { text: "32"; clicked => { root.set_snap_grid_size(32); } }
+                        Button { text: root.snap_grid_size == 8 ? "8 ✓" : "8"; clicked => { root.set_snap_grid_size(8); } }
+                        Button { text: root.snap_grid_size == 16 ? "16 ✓" : "16"; clicked => { root.set_snap_grid_size(16); } }
+                        Button { text: root.snap_grid_size == 32 ? "32 ✓" : "32"; clicked => { root.set_snap_grid_size(32); } }
                         Rectangle { horizontal-stretch: 1; }
                         Button { text: "L"; clicked => { root.align_selection("left"); } }
                         Button { text: "CX"; clicked => { root.align_selection("center-x"); } }
