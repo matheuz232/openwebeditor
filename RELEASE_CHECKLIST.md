@@ -11,7 +11,7 @@ Este documento acompanha a preparação da primeira versão pública. Marque um 
 
 ## Bloqueadores antes da publicação
 
-- [ ] **Licença:** escolher e aprovar formalmente a licença do código; publicar o arquivo `LICENSE` e refletir a decisão no README e nos metadados aplicáveis. Não presumir permissões open source enquanto isso não existir.
+- [x] **Licença do projeto:** MIT OR Apache-2.0 aprovada pelo mantenedor e publicada em `LICENSE-MIT` e `LICENSE-APACHE`; o README e o `Cargo.toml` declaram a licença dupla. **Ainda pendente:** revisar e registrar licenças de dependências, modelos de IA, fontes, ícones e demais materiais de terceiros antes de redistribuí-los.
 - [ ] **Lockfile:** gerar e revisar `Cargo.lock` com a versão de Rust/dependências escolhida e versioná-lo no repositório. No estado revisado, esse arquivo não existe; sem ele, a resolução das dependências pode variar entre builds.
 - [ ] **Build multiplataforma:** executar o workflow `Quality checks` e corrigir todos os erros de formatação, compilação e testes nos três sistemas.
 - [ ] **Pacotes:** executar `Build desktop packages` e confirmar que cada sistema gera os artefatos esperados; instalar e abrir cada pacote em ambiente limpo.
