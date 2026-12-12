@@ -44,10 +44,23 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
                     ancestor = parent.parent_id;
                 } else { break; }
             }
-            let marker = if element.kind == crate::project::ElementKind::Container { "▾ " }
-                else if depth > 0 { "↳ " } else { "• " };
+            let mut hidden_by_collapsed_ancestor = false;
+            let mut ancestor = element.parent_id;
+            let mut visited = 0usize;
+            while let Some(parent_id) = ancestor {
+                if state.is_container_collapsed(parent_id) {
+                    hidden_by_collapsed_ancestor = true;
+                    break;
+                }
+                if visited >= 32 { break; }
+                ancestor = page.elements.iter().find(|candidate| candidate.id == parent_id).and_then(|parent| parent.parent_id);
+                visited += 1;
+            }
+            if hidden_by_collapsed_ancestor { continue; }
+            let marker = if element.kind == crate::project::ElementKind::Container {
+                if state.is_container_collapsed(element.id) { "▸ " } else { "▾ " }
+            } else if depth > 0 { "↳ " } else { "• " };
             let label = format!("{}{}{}", "  ".repeat(depth.min(12)), marker, label);
-            let label = if element.parent_id.is_some() { format!("↳ {label}") } else { label };
             let matches_query = query.is_empty()
                 || label.to_lowercase().contains(&query)
                 || element.name.to_lowercase().contains(&query)
@@ -746,6 +759,17 @@ fn main() -> Result<(), slint::PlatformError> {
             if let Some(window) = weak.upgrade() { refresh_ui(&window, &state); }
         });
     }
+    {
+        let weak = ui.as_weak();
+        let state = state.clone();
+        ui.on_toggle_layer_collapse(move |index| {
+            let mut state = state.borrow_mut();
+            if state.toggle_container_collapsed(index as usize) {
+                if let Some(window) = weak.upgrade() { refresh_ui(&window, &state); }
+            }
+        });
+    }
+
     {
         let weak = ui.as_weak();
         let state = state.clone();
