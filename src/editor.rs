@@ -273,10 +273,10 @@ impl EditorState {
     }
     pub fn move_selection_drag(&mut self, dx: i32, dy: i32) {
         let ids = self.selected_elements.clone();
-        if ids.is_empty() { return; }
+        if ids.is_empty() || !self.project.active_page().is_some_and(|page| page.elements.iter().any(|element| ids.contains(&element.id) && !element.locked)) { return; }
         if !self.transform_active { self.checkpoint(); self.transform_active = true; }
         if let Some(page) = self.project.active_page_mut() {
-            for element in page.elements.iter_mut().filter(|element| ids.contains(&element.id)) {
+            for element in page.elements.iter_mut().filter(|element| ids.contains(&element.id) && !element.locked) {
                 element.style.position_x = element.style.position_x.saturating_add(dx).clamp(-4000, 4000);
                 element.style.position_y = element.style.position_y.saturating_add(dy).clamp(-4000, 4000);
             }
@@ -348,7 +348,7 @@ impl EditorState {
         }
     }
     pub fn resize_selected_drag(&mut self, width_delta: i32, height_delta: i32, canvas_width: i32, canvas_height: i32) {
-        if self.selected().is_none() { return; }
+        if self.selected().is_none_or(|element| element.locked) { return; }
         if !self.transform_active { self.checkpoint(); self.transform_active = true; }
         if let Some(element) = self.selected_mut() {
             let current_width = element.style.width.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(canvas_width.max(24));
@@ -403,8 +403,22 @@ impl EditorState {
         self.selected_elements = new_ids;
         self.selected_element = self.selected_elements.last().copied();
     }
+    pub fn toggle_layer_lock(&mut self, index: usize) -> bool {
+        let Some(element) = self.project.active_page().and_then(|page| page.elements.get(index)) else { return false; };
+        let id = element.id;
+        self.checkpoint();
+        if let Some(element) = self.project.active_page_mut().and_then(|page| page.elements.iter_mut().find(|element| element.id == id)) {
+            element.locked = !element.locked;
+            if element.locked && self.selected_elements.contains(&id) {
+                self.transform_active = false;
+            }
+            self.dirty = true;
+            return element.locked;
+        }
+        false
+    }
     pub fn update_selected(&mut self, edit: impl FnOnce(&mut Element)) {
-        if self.selected().is_none() { return; }
+        if self.selected().is_none_or(|element| element.locked) { return; }
         self.checkpoint();
         if let Some(element) = self.selected_mut() { edit(element); }
     }
