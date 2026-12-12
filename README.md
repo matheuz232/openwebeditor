@@ -13,7 +13,7 @@ OpenWeb Editor é um aplicativo desktop multiplataforma para criar páginas web 
 - Arrastar elementos da paleta para o canvas.
 - Importar imagens por diálogo nativo, copiá-las para a pasta de assets e reutilizá-las na biblioteca do projeto.
 - O arrastar arquivos do sistema operacional para o app depende do suporte externo de drag-and-drop do backend Slint; por enquanto, use o seletor de arquivos.
-- Seleção individual e múltipla pela lista de camadas, seleção de todos os elementos visíveis e limpeza da seleção.
+- Seleção individual e múltipla pela lista de camadas, seleção de intervalo entre a camada âncora e o destino, seleção de todos os elementos visíveis e limpeza da seleção.
 - Canvas em posicionamento livre: os elementos são renderizados pelas coordenadas X/Y persistidas no projeto.
 - Arrastar elementos diretamente no canvas; elementos selecionados em conjunto se movem como um grupo.
 - Alças visuais para redimensionar largura e altura diretamente no canvas.
@@ -21,12 +21,15 @@ OpenWeb Editor é um aplicativo desktop multiplataforma para criar páginas web 
 - Mover grupos por controles direcionais; duplicar e excluir seleções múltiplas.
 - Command Menu pesquisável (Ctrl+K) com execução de ações nativas para criar elementos/páginas, salvar, exportar, navegar no histórico, ajustar tema e abrir ferramentas.
 - Painéis laterais redimensionáveis por divisórias arrastáveis, com limites de largura para preservar a área de trabalho.
-- Busca de camadas por nome e ações rápidas para selecionar, alternar visibilidade, duplicar e excluir cada elemento.
+- Busca de camadas por nome e ações rápidas para selecionar, selecionar intervalo, alternar visibilidade, bloquear, duplicar e excluir cada elemento.
+- Campo de renomeação da camada selecionada diretamente no painel de camadas.
+- Reorganização hierárquica: mover uma camada para dentro de um container, retirá-la do grupo, recolher/expandir grupos e reordenar irmãos sem separar os descendentes.
+- Atalhos para subir/descer camadas (Ctrl+Shift+↑/↓), agrupar seleção (Ctrl+Shift+G) e desagrupar (Ctrl+Shift+U).
 - Editar conteúdo, links, cores, fundo, família tipográfica, tamanho, negrito, itálico e alinhamento.
 - Ajustar largura, altura, margem, padding e raio de borda, com prévia de dimensões de imagem.
 - Ocultar/mostrar, duplicar, excluir e reordenar elementos.
 - Coordenadas e dimensões persistidas no arquivo .owe e aplicadas na exportação CSS.
-- Atalhos de seleção Ctrl+A e Ctrl+Shift+A; Ctrl+D e Delete respeitam seleção múltipla.
+- Atalhos de seleção Ctrl+A e Ctrl+Shift+A; Ctrl+D e Delete respeitam seleção múltipla. Ctrl+Shift+↑/↓ reorganiza a camada selecionada.
 - Pré-visualização de texto, imagens e estilos no canvas.
 
 ### Componentes reutilizáveis vinculados
