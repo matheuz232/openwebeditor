@@ -403,6 +403,16 @@ impl EditorState {
         self.selected_elements = new_ids;
         self.selected_element = self.selected_elements.last().copied();
     }
+    pub fn toggle_layer_visibility(&mut self, index: usize) -> bool {
+        let Some(id) = self.project.active_page().and_then(|page| page.elements.get(index)).map(|element| element.id) else { return false; };
+        self.checkpoint();
+        if let Some(element) = self.project.active_page_mut().and_then(|page| page.elements.iter_mut().find(|element| element.id == id)) {
+            element.visible = !element.visible;
+            self.dirty = true;
+            return element.visible;
+        }
+        false
+    }
     pub fn toggle_layer_lock(&mut self, index: usize) -> bool {
         let Some(element) = self.project.active_page().and_then(|page| page.elements.get(index)) else { return false; };
         let id = element.id;
