@@ -493,12 +493,25 @@ impl EditorState {
     pub fn move_selected(&mut self, delta: isize) {
         let Some(id) = self.selected_element else { return; };
         let Some(page) = self.project.active_page() else { return; };
-        let Some(from) = page.elements.iter().position(|e| e.id == id) else { return; };
-        let to = (from as isize + delta).clamp(0, page.elements.len().saturating_sub(1) as isize) as usize;
-        if from == to { return; }
+        let Some(from) = page.elements.iter().position(|element| element.id == id) else { return; };
+        let Some(selected) = page.elements.get(from) else { return; };
+        if selected.locked { return; }
+        let parent_id = selected.parent_id;
+        // Reordering is restricted to siblings so the visual hierarchy cannot
+        // accidentally change when the user presses the layer-order controls.
+        let siblings = page.elements.iter().enumerate()
+            .filter(|(_, element)| element.parent_id == parent_id)
+            .map(|(index, _)| index)
+            .collect::<Vec<_>>();
+        let Some(position) = siblings.iter().position(|index| *index == from) else { return; };
+        let next_position = (position as isize + delta).clamp(0, siblings.len().saturating_sub(1) as isize) as usize;
+        if position == next_position { return; }
+        let to = siblings[next_position];
         self.checkpoint();
         if let Some(page) = self.project.active_page_mut() {
-            let element = page.elements.remove(from); page.elements.insert(to, element);
+            let element = page.elements.remove(from);
+            let adjusted_to = if from < to { to } else { to };
+            page.elements.insert(adjusted_to, element);
         }
     }
     pub fn duplicate_active_page(&mut self) -> bool {
