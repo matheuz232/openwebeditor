@@ -592,7 +592,8 @@ impl EditorState {
         self.transform_raw_x = self.transform_raw_x.saturating_add(width_delta);
         self.transform_raw_y = self.transform_raw_y.saturating_add(height_delta);
         let grid = self.snap_grid_size.max(2);
-        let snap = |value: i32| if self.snap_enabled {
+        let snap_enabled = self.snap_enabled;
+        let snap = |value: i32| if snap_enabled {
             (((value as f64 / grid as f64).round() as i32).saturating_mul(grid))
         } else { value };
         let base_width = self.transform_base_width.unwrap_or(canvas_width.max(24));
