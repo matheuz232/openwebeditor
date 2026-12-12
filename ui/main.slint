@@ -138,7 +138,7 @@ export component MainWindow inherits Window {
     callback update_custom_css(string); callback update_custom_js(string);
     callback delete_selected(); callback duplicate_selected(); callback move_up(); callback move_down();
     callback run_plugin(int); callback insert_asset(int); callback open_plugin_manager(); callback open_marketplace();
-    callback undo(); callback redo(); callback add_page(); callback delete_page(); callback select_page(int);
+    callback undo(); callback redo(); callback add_page(); callback duplicate_page(); callback delete_page(); callback select_page(int);
     callback toggle_theme(); callback select_theme(string); callback toggle_animations(); callback open_code_editor(); callback new_project(); callback open_project(); callback save_project();
     callback save_project_as(); callback export_site(); callback update_project_name(string);
     callback search_commands(string); callback run_command(string);
@@ -257,6 +257,7 @@ export component MainWindow inherits Window {
                     Text { text: "PÁGINAS"; color: #8290a5; font-size: 9px; font-weight: 800; }
                     HorizontalLayout {
                         Button { text: "+ Página"; clicked => { root.add_page(); } }
+                        Button { text: "Duplicar"; clicked => { root.duplicate_page(); } }
                         Button { text: "Excluir"; clicked => { root.delete_page(); } }
                     }
                     ScrollView {
