@@ -772,6 +772,23 @@ mod tests {
         state.select(Some(id));state.move_selected(1);
         assert_eq!(state.project.active_page().unwrap().elements[1].id,id);
     }
+    #[test]
+    fn container_collapse_state_can_be_toggled_without_changing_project_content() {
+        let mut state = EditorState::new(Project::default());
+        let ids = state.project.active_page().unwrap().elements.iter().take(2)
+            .map(|element| element.id).collect::<Vec<_>>();
+        state.select(Some(ids[0]));
+        state.toggle_selection(ids[1]);
+        assert!(state.wrap_selection_in_container());
+        let container_id = state.selected().unwrap().id;
+        let index = state.project.active_page().unwrap().elements.iter()
+            .position(|element| element.id == container_id).unwrap();
+        assert!(!state.is_container_collapsed(container_id));
+        assert!(state.toggle_container_collapsed(index));
+        assert!(state.is_container_collapsed(container_id));
+        assert!(state.toggle_container_collapsed(index));
+        assert!(!state.is_container_collapsed(container_id));
+    }
 }
 
 fn autosave_path() -> PathBuf {
