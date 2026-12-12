@@ -13,6 +13,10 @@ on:
       - '.github/workflows/quality.yml'
   pull_request:
     branches: [main]
+  workflow_run:
+    workflows: ["Format Rust sources"]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
