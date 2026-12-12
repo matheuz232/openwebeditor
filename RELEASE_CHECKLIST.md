@@ -13,7 +13,7 @@ Este documento acompanha a preparação da primeira versão pública. Marque um 
 
 - [x] **Licença do código próprio:** MIT OR Apache-2.0 aprovada pelo mantenedor e publicada em `LICENSE-MIT` e `LICENSE-APACHE`; o README e o `Cargo.toml` declaram a licença dupla. **Ainda pendente:** concluir a compatibilidade e os avisos de dependências, modelos de IA, fontes, ícones e demais materiais de terceiros antes de redistribuí-los.
 - [ ] **Lockfile:** gerar e revisar `Cargo.lock` com a versão de Rust/dependências escolhida e versioná-lo no repositório. No estado revisado, esse arquivo não existe; sem ele, a resolução das dependências pode variar entre builds.
-- [ ] **Build multiplataforma:** executar o workflow `Quality checks` (agora acionado em pushes e pull requests para `main`, além do acionamento manual) e corrigir todos os erros de formatação, compilação e testes nos três sistemas.
+- [ ] **Build multiplataforma:** validar com sucesso o workflow `Quality checks` em Windows, Linux e macOS. O workflow é acionado em pushes para `main`, pull requests para `main` e manualmente. A execução mais recente falhou na etapa de formatação de `src/theme.rs`; compilação, testes e build otimizado ainda não foram executados nessa tentativa.
 - [ ] **Pacotes:** executar `Build desktop packages` e confirmar que cada sistema gera os artefatos esperados (Windows NSIS, Linux AppImage + DEB, macOS DMG); instalar e abrir cada pacote em ambiente limpo.
 - [ ] **Checksums:** conferir o `SHA256SUMS` gerado pelo workflow e validar cada arquivo baixado antes da instalação. O script `tools/generate_checksums.py` gera o manifesto SHA-256 sem dependências externas.
 - [ ] **Ícones de instalador:** criar e incluir ícones rasterizados adequados para Windows (.ico), macOS (.icns) e Linux (PNG em tamanhos apropriados). O repositório contém atualmente apenas SVGs; os formatos nativos ainda não foram gerados nem configurados no `Packager.toml`.
@@ -74,4 +74,4 @@ cargo generate-lockfile
 git diff -- Cargo.lock
 ```
 
-Depois execute os comandos acima. Nenhum deles foi executado como parte desta preparação. O workflow `Quality checks` está disponível apenas por acionamento manual; o workflow de empacotamento também roda em tags `v*`.
+Depois execute os comandos acima. Nenhum deles foi executado como parte desta preparação. O workflow `Quality checks` roda em pushes para `main`, pull requests para `main` e por acionamento manual. O workflow de empacotamento também roda em tags `v*` e manualmente.
