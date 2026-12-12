@@ -325,8 +325,8 @@ export component MainWindow inherits Window {
                                 clicked => { root.select_element(root.element_indices[index]); }
                             }
                             if root.element_is_container[index]: Button { text: root.element_collapsed[index] ? "▸" : "▾"; clicked => { root.toggle_layer_collapse(root.element_indices[index]); } }
-                            if root.element_is_container[index]: Button { text: "↳"; tooltip: "Mover seleção para este grupo"; clicked => { root.move_selected_into_container(root.element_indices[index]); } }
-                            Button { text: "⇧"; tooltip: "Selecionar intervalo"; clicked => { root.select_range_element(root.element_indices[index]); } }
+                            if root.element_is_container[index]: Button { text: "↳"; clicked => { root.move_selected_into_container(root.element_indices[index]); } }
+                            Button { text: "⇧"; clicked => { root.select_range_element(root.element_indices[index]); } }
                             Button { text: root.element_visibility[index] ? "◉" : "○"; clicked => { root.toggle_layer_visibility(root.element_indices[index]); } }
                             Button { text: root.element_locked[index] ? "🔒" : "🔓"; clicked => { root.toggle_layer_lock(root.element_indices[index]); } }
                             Button { text: root.element_selected[index] ? "✓" : "+"; clicked => { root.toggle_selection(root.element_indices[index]); } }
@@ -337,7 +337,7 @@ export component MainWindow inherits Window {
                     HorizontalLayout {
                         Button { text: "↑"; clicked => { root.move_up(); } }
                         Button { text: "↓"; clicked => { root.move_down(); } }
-                        Button { text: "↰"; tooltip: "Retirar do grupo"; clicked => { root.move_selected_out_of_container(); } }
+                        Button { text: "↰"; clicked => { root.move_selected_out_of_container(); } }
                         Button { text: "Duplicar"; clicked => { root.duplicate_selected(); } }
                         Button { text: "Excluir"; clicked => { root.delete_selected(); } }
                         Button { text: "Todos"; clicked => { root.select_all_elements(); } }
