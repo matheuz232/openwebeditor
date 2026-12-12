@@ -16,6 +16,8 @@ OpenWeb Editor é um aplicativo desktop multiplataforma para criar páginas web 
 - Seleção individual e múltipla pela lista de camadas, seleção de intervalo entre a camada âncora e o destino, seleção de todos os elementos visíveis e limpeza da seleção.
 - Canvas em posicionamento livre: os elementos são renderizados pelas coordenadas X/Y persistidas no projeto.
 - Arrastar elementos diretamente no canvas; elementos selecionados em conjunto se movem como um grupo.
+- Encaixe configurável em grade de 8, 16 ou 32 px durante movimento e redimensionamento, com opção para desativar o snap.
+- Aplicar em lote a aparência do elemento ativo aos demais selecionados: cores, tipografia, espaçamentos, filtros e sombras, preservando posição e dimensões individuais.
 - Alças visuais para redimensionar largura e altura diretamente no canvas.
 - Alinhamento de grupos à esquerda, centro, direita, topo e base, além de distribuição horizontal e vertical.
 - Mover grupos por controles direcionais; duplicar e excluir seleções múltiplas.
