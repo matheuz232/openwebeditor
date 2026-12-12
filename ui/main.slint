@@ -33,6 +33,7 @@ export component MainWindow inherits Window {
     in-out property <[string]> elements: [];
     in-out property <[int]> element_indices: [];
     in-out property <[bool]> element_visibility: [];
+    in-out property <[bool]> element_locked: [];
     in-out property <[bool]> element_selected: [];
     in-out property <string> layer_query: "";
     in-out property <[string]> preview_texts: [];
@@ -142,7 +143,7 @@ export component MainWindow inherits Window {
     callback toggle_theme(); callback select_theme(string); callback toggle_animations(); callback open_code_editor(); callback new_project(); callback open_project(); callback save_project();
     callback save_project_as(); callback export_site(); callback update_project_name(string);
     callback search_commands(string); callback run_command(string);
-    callback duplicate_layer(int); callback delete_layer(int); callback toggle_layer_visibility(int); callback search_layers(string);
+    callback duplicate_layer(int); callback delete_layer(int); callback toggle_layer_visibility(int); callback toggle_layer_lock(int); callback search_layers(string);
     callback select_component(int); callback update_component_name(string); callback insert_component(int); callback delete_component(int);
     callback wrap_selection_in_container(); callback set_container_layout(string); callback set_container_direction(string); callback set_container_gap(int); callback set_container_columns(int);
     callback update_selected_filter(string); callback update_selected_blend_mode(string); callback update_selected_box_shadow(string); callback update_selected_text_shadow(string);
@@ -316,6 +317,7 @@ export component MainWindow inherits Window {
                                 clicked => { root.select_element(root.element_indices[index]); }
                             }
                             Button { text: root.element_visibility[index] ? "◉" : "○"; clicked => { root.toggle_layer_visibility(root.element_indices[index]); } }
+                            Button { text: root.element_locked[index] ? "🔒" : "🔓"; clicked => { root.toggle_layer_lock(root.element_indices[index]); } }
                             Button { text: root.element_selected[index] ? "✓" : "+"; clicked => { root.toggle_selection(root.element_indices[index]); } }
                             Button { text: "⧉"; clicked => { root.duplicate_layer(root.element_indices[index]); } }
                             Button { text: "×"; clicked => { root.delete_layer(root.element_indices[index]); } }
