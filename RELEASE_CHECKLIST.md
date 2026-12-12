@@ -14,9 +14,10 @@ Este documento acompanha a preparação da primeira versão pública. Marque um 
 - [x] **Licença do projeto:** MIT OR Apache-2.0 aprovada pelo mantenedor e publicada em `LICENSE-MIT` e `LICENSE-APACHE`; o README e o `Cargo.toml` declaram a licença dupla. **Ainda pendente:** revisar e registrar licenças de dependências, modelos de IA, fontes, ícones e demais materiais de terceiros antes de redistribuí-los.
 - [ ] **Lockfile:** gerar e revisar `Cargo.lock` com a versão de Rust/dependências escolhida e versioná-lo no repositório. No estado revisado, esse arquivo não existe; sem ele, a resolução das dependências pode variar entre builds.
 - [ ] **Build multiplataforma:** executar o workflow `Quality checks` e corrigir todos os erros de formatação, compilação e testes nos três sistemas.
-- [ ] **Pacotes:** executar `Build desktop packages` e confirmar que cada sistema gera os artefatos esperados; instalar e abrir cada pacote em ambiente limpo.
+- [ ] **Pacotes:** executar `Build desktop packages` e confirmar que cada sistema gera os artefatos esperados (Windows NSIS, Linux AppImage + DEB, macOS DMG); instalar e abrir cada pacote em ambiente limpo.
+- [ ] **Ícones de instalador:** criar e incluir ícones rasterizados adequados para Windows (.ico), macOS (.icns) e Linux (PNG em tamanhos apropriados). O SVG atual é marca vetorial para a interface/documentação, não substitui automaticamente esses formatos.
 - [ ] **Remoção de fundo:** decidir como distribuir o runtime Python, dependências e pesos dos modelos. Alternativas: empacotar runtime/modelos e documentar tamanho/licenças, ou declarar a ferramenta como recurso opcional que exige configuração externa. Não anunciar o app inteiro como independente enquanto essa dependência permanecer.
-- [ ] **Identidade e metadados:** revisar nome, ícone, versão, descrição, publisher, identificadores de pacote, direitos autorais e metadados de cada instalador. O `Cargo.toml` revisado contém metadados básicos do pacote Rust, mas não declara uma seção de configuração `package.metadata.packager`; confirmar a configuração efetiva do Cargo Packager e adicionar os campos necessários antes de confiar nos instaladores.
+- [ ] **Identidade e metadados:** revisar nome, ícone, versão, descrição, publisher, identificadores de pacote, direitos autorais e metadados de cada instalador. A configuração inicial do Cargo Packager está em `Packager.toml` (nome, identificador, versão, diretórios e binário). O workflow passa os formatos específicos de cada sistema pela CLI. Ainda é necessário validar a configuração em runners reais, confirmar os metadados finais e adicionar ícones nativos nos formatos exigidos antes de considerar os instaladores prontos.
 - [ ] **Documentos legais:** publicar licença escolhida e revisar avisos de terceiros, especialmente dependências, fontes, ícones e pesos de IA redistribuídos.
 
 ## Validação funcional manual
@@ -39,10 +40,10 @@ Este documento acompanha a preparação da primeira versão pública. Marque um 
 | Plataforma | Artefato esperado | Evidência necessária |
 |---|---|---|
 | Windows | Instalador NSIS `.exe` | Instalação, abertura, salvar/exportar e desinstalação |
-| Linux | AppImage e/ou pacote `.deb` | Execução em instalação limpa e dependências documentadas |
+| Linux | AppImage + pacote `.deb` | Execução em instalação limpa e dependências documentadas |
 | macOS | `.dmg` | Abrir, permissões, assinatura/notarização conforme distribuição |
 
-O workflow atual envia os arquivos gerados em `dist/*` como artefatos do GitHub Actions. Isso não comprova, por si só, que todos os formatos estão configurados ou que os instaladores funcionam. A configuração explícita do Cargo Packager ainda precisa ser revisada; não assumir que os três formatos descritos já serão gerados automaticamente.
+O workflow atual envia os arquivos gerados em `dist/*` como artefatos do GitHub Actions e seleciona os formatos por sistema operacional. Isso não comprova, por si só, que todos os formatos geram corretamente ou que os instaladores funcionam. A configuração de `Packager.toml` e a seleção de formatos ainda precisam ser validadas executando o workflow.
 
 ## Antes de criar a GitHub Release
 
