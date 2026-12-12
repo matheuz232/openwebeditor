@@ -1366,6 +1366,14 @@ fn main() -> Result<(), slint::PlatformError> {
     }
     {
         let weak=ui.as_weak(); let state=state.clone();
+        ui.on_duplicate_page(move || {
+            let mut state=state.borrow_mut();
+            if state.duplicate_active_page() { autosave(&mut state); }
+            if let Some(ui)=weak.upgrade(){refresh_ui(&ui,&state);}
+        });
+    }
+    {
+        let weak=ui.as_weak(); let state=state.clone();
         ui.on_delete_page(move || {
             let mut state=state.borrow_mut();
             if state.project.pages.len()>1 { state.remove_active_page(); autosave(&mut state); }
