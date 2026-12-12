@@ -172,6 +172,10 @@ export component MainWindow inherits Window {
             MenuItem { title: "Desfazer"; shortcut: @keys(Control + Z); activated => { root.undo(); } }
             MenuItem { title: "Refazer"; shortcut: @keys(Control + Y); activated => { root.redo(); } }
             MenuSeparator {}
+            MenuItem { title: "Subir camada"; shortcut: @keys(Control + Shift + Up); activated => { root.move_up(); } }
+            MenuItem { title: "Descer camada"; shortcut: @keys(Control + Shift + Down); activated => { root.move_down(); } }
+            MenuItem { title: "Agrupar seleção"; shortcut: @keys(Control + Shift + G); activated => { root.wrap_selection_in_container(); } }
+            MenuItem { title: "Desagrupar container"; shortcut: @keys(Control + Shift + U); activated => { root.ungroup_selected_container(); } }
             MenuItem { title: "Duplicar elemento"; shortcut: @keys(Control + D); activated => { root.duplicate_selected(); } }
             MenuItem { title: "Excluir elemento(s)"; shortcut: @keys(Delete); activated => { root.delete_selected(); } }
             MenuItem { title: "Selecionar tudo"; shortcut: @keys(Control + A); activated => { root.select_all_elements(); } }
@@ -307,6 +311,8 @@ export component MainWindow inherits Window {
                         edited => { root.update_component_name(self.text); }
                     }
                     Text { text: "Selecione um componente para renomear; ＋ insere uma instância vinculada."; color: #8290a5; font-size: 8px; wrap: word-wrap; }
+                    Text { text: "NOME DA CAMADA SELECIONADA"; color: #8290a5; font-size: 8px; font-weight: 700; }
+                    TextInput { text <=> root.selected_name; placeholder-text: "Renomear camada..."; edited => { root.update_selected_name(self.text); } }
                     Text { text: "CAMADAS / ELEMENTOS"; color: #8290a5; font-size: 9px; font-weight: 800; }
                     TextInput { text <=> root.layer_query; placeholder-text: "Buscar camada..."; edited => { root.search_layers(self.text); } }
                     ScrollView {
