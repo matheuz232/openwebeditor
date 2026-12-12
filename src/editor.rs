@@ -327,7 +327,6 @@ impl EditorState {
         let Some(target) = page.elements.get(container_index) else { return false; };
         if target.kind != crate::project::ElementKind::Container || target.locked || target.id == selected_id { return false; }
         let target_id = target.id;
-        let target_parent = target.parent_id;
         let Some(selected) = page.elements.iter().find(|element| element.id == selected_id) else { return false; };
         if selected.locked || selected.parent_id == Some(target_id) { return false; }
         let mut ancestor = Some(target_id);
@@ -335,7 +334,6 @@ impl EditorState {
             if ancestor_id == selected_id { return false; }
             ancestor = page.elements.iter().find(|element| element.id == ancestor_id).and_then(|element| element.parent_id);
         }
-        let _ = target_parent;
         self.checkpoint();
         if let Some(element) = self.project.active_page_mut().and_then(|page| page.elements.iter_mut().find(|element| element.id == selected_id)) {
             element.parent_id = Some(target_id);
@@ -362,10 +360,12 @@ impl EditorState {
     pub fn select_all(&mut self) {
         self.selected_elements = self.project.active_page().map(|page| page.elements.iter().filter(|e| e.visible).map(|e| e.id).collect()).unwrap_or_default();
         self.selected_element = self.selected_elements.last().copied();
+        self.selection_anchor = self.selected_elements.first().copied();
     }
     pub fn clear_selection(&mut self) {
         self.selected_elements.clear();
         self.selected_element = None;
+        self.selection_anchor = None;
     }
     pub fn move_selection_drag(&mut self, dx: i32, dy: i32) {
         let ids = self.selected_elements.clone();
@@ -887,6 +887,23 @@ mod tests {
         assert_eq!(state.selected_elements, ids);
         assert!(state.select_range(ids[1]));
         assert_eq!(state.selected_elements, vec![ids[0], ids[1]]);
+    }
+
+    #[test]
+    fn nesting_a_container_inside_its_descendant_is_rejected() {
+        let mut state = EditorState::new(Project::default());
+        let mut parent = Element::new(crate::project::ElementKind::Container);
+        let parent_id = parent.id;
+        let mut child = Element::new(crate::project::ElementKind::Container);
+        let child_id = child.id;
+        child.parent_id = Some(parent_id);
+        let page = state.project.active_page_mut().unwrap();
+        page.elements.push(parent);
+        page.elements.push(child);
+        state.select(Some(parent_id));
+        let child_index = state.project.active_page().unwrap().elements.iter().position(|element| element.id == child_id).unwrap();
+        assert!(!state.move_selected_into_container(child_index));
+        assert_eq!(state.project.active_page().unwrap().elements.iter().find(|element| element.id == parent_id).unwrap().parent_id, None);
     }
 
     #[test]
