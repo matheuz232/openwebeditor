@@ -647,6 +647,22 @@ impl EditorState {
             }
         }
     }
+    pub fn reorder_layer(&mut self, source_index: usize, target_index: usize) -> bool {
+        let Some(page) = self.project.active_page() else { return false; };
+        let Some(source) = page.elements.get(source_index) else { return false; };
+        let Some(target) = page.elements.get(target_index) else { return false; };
+        if source.id == target.id || source.locked || source.parent_id != target.parent_id { return false; }
+        let source_id = source.id;
+        let parent_id = source.parent_id;
+        let siblings = page.elements.iter().filter(|element| element.parent_id == parent_id)
+            .map(|element| element.id).collect::<Vec<_>>();
+        let Some(from) = siblings.iter().position(|id| *id == source_id) else { return false; };
+        let Some(to) = siblings.iter().position(|id| *id == target.id) else { return false; };
+        if from == to { return false; }
+        self.select(Some(source_id));
+        self.move_selected(to as isize - from as isize);
+        true
+    }
     pub fn duplicate_active_page(&mut self) -> bool {
         let Some(source) = self.project.active_page().cloned() else { return false; };
         self.checkpoint();
