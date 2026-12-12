@@ -11,6 +11,7 @@ component ToolTile inherits Rectangle {
     in property <string> kind;
     in property <image> icon;
     in property <bool> dark: true;
+    in property <bool> animations_enabled: true;
     callback clicked;
     height: 30px;
     horizontal-stretch: 1;
@@ -255,16 +256,16 @@ export component MainWindow inherits Window {
                 VerticalLayout {
                     padding: 13px; spacing: 7px;
                     Text { text: "CONSTRUIR"; color: #8290a5; font-size: 9px; font-weight: 800; }
-                    ToolTile { label: "＋  Título"; kind: "heading"; dark: root.theme_dark; icon: @image-url("../assets/icons/heading.svg"); clicked => { root.add_heading(); } }
-                    ToolTile { label: "≡  Parágrafo"; kind: "paragraph"; dark: root.theme_dark; icon: @image-url("../assets/icons/paragraph.svg"); clicked => { root.add_paragraph(); } }
-                    ToolTile { label: "▣  Botão"; kind: "button"; dark: root.theme_dark; icon: @image-url("../assets/icons/button.svg"); clicked => { root.add_button(); } }
-                    ToolTile { label: "▤  Seção"; kind: "section"; dark: root.theme_dark; icon: @image-url("../assets/icons/section.svg"); clicked => { root.add_section(); } }
-                    ToolTile { label: "↗  Link"; kind: "link"; dark: root.theme_dark; icon: @image-url("../assets/icons/link.svg"); clicked => { root.add_link(); } }
-                    ToolTile { label: "▧  Imagem"; kind: "image"; dark: root.theme_dark; icon: @image-url("../assets/icons/image.svg"); clicked => { root.add_image(); } }
-                    ToolTile { label: "―  Divisor"; kind: "divider"; dark: root.theme_dark; icon: @image-url("../assets/icons/divider.svg"); clicked => { root.add_divider(); } }
-                    ToolTile { label: "↕  Espaçador"; kind: "spacer"; dark: root.theme_dark; icon: @image-url("../assets/icons/spacer.svg"); clicked => { root.add_spacer(); } }
-                    ToolTile { label: "☷  Lista"; kind: "list"; dark: root.theme_dark; icon: @image-url("../assets/icons/list.svg"); clicked => { root.add_list(); } }
-                    ToolTile { label: "▢  Container"; kind: "container"; dark: root.theme_dark; icon: @image-url("../assets/icons/container.svg"); clicked => { root.add_container(); } }
+                    ToolTile { label: "＋  Título"; kind: "heading"; dark: root.theme_dark; animations_enabled: root.animations_enabled; icon: @image-url("../assets/icons/heading.svg"); clicked => { root.add_heading(); } }
+                    ToolTile { label: "≡  Parágrafo"; kind: "paragraph"; dark: root.theme_dark; animations_enabled: root.animations_enabled; icon: @image-url("../assets/icons/paragraph.svg"); clicked => { root.add_paragraph(); } }
+                    ToolTile { label: "▣  Botão"; kind: "button"; dark: root.theme_dark; animations_enabled: root.animations_enabled; icon: @image-url("../assets/icons/button.svg"); clicked => { root.add_button(); } }
+                    ToolTile { label: "▤  Seção"; kind: "section"; dark: root.theme_dark; animations_enabled: root.animations_enabled; icon: @image-url("../assets/icons/section.svg"); clicked => { root.add_section(); } }
+                    ToolTile { label: "↗  Link"; kind: "link"; dark: root.theme_dark; animations_enabled: root.animations_enabled; icon: @image-url("../assets/icons/link.svg"); clicked => { root.add_link(); } }
+                    ToolTile { label: "▧  Imagem"; kind: "image"; dark: root.theme_dark; animations_enabled: root.animations_enabled; icon: @image-url("../assets/icons/image.svg"); clicked => { root.add_image(); } }
+                    ToolTile { label: "―  Divisor"; kind: "divider"; dark: root.theme_dark; animations_enabled: root.animations_enabled; icon: @image-url("../assets/icons/divider.svg"); clicked => { root.add_divider(); } }
+                    ToolTile { label: "↕  Espaçador"; kind: "spacer"; dark: root.theme_dark; animations_enabled: root.animations_enabled; icon: @image-url("../assets/icons/spacer.svg"); clicked => { root.add_spacer(); } }
+                    ToolTile { label: "☷  Lista"; kind: "list"; dark: root.theme_dark; animations_enabled: root.animations_enabled; icon: @image-url("../assets/icons/list.svg"); clicked => { root.add_list(); } }
+                    ToolTile { label: "▢  Container"; kind: "container"; dark: root.theme_dark; animations_enabled: root.animations_enabled; icon: @image-url("../assets/icons/container.svg"); clicked => { root.add_container(); } }
                     Rectangle { height: 1px; background: root.theme_dark ? #273243 : #e1e7ef; }
                     Text { text: "PÁGINAS"; color: #8290a5; font-size: 9px; font-weight: 800; }
                     HorizontalLayout {
@@ -455,11 +456,7 @@ export component MainWindow inherits Window {
                                                                     // Checkerboard makes transparent pixels visible while editing a cutout.
                                                                     Rectangle {
                                                                         width: 100%; height: 100%; background: #e8ebf0;
-                                                                        for row in 8: for col in 8: if Math.mod(row + col, 2) == 0: Rectangle {
-                                                                            x: col * parent.width / 8; y: row * parent.height / 8;
-                                                                            width: parent.width / 8; height: parent.height / 8;
-                                                                            background: #cbd2dc;
-                                                                        }
+                                                                        // Neutral background keeps transparent image areas visible.
                                                                     }
                                                                     Image { source: root.preview_images[index]; width: 100%; height: 100%; }
                                                                     if root.mask_brush_enabled && root.preview_selected[index] && root.selected_cutout_available: TouchArea {
