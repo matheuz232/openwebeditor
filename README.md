@@ -10,7 +10,7 @@ OpenWeb Editor é um aplicativo desktop multiplataforma para criar páginas web 
 
 A primeira versão pública está sendo preparada como **Early Access / Preview**, não como versão estável. Consulte [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) para acompanhar os bloqueadores e a matriz de validação, e [CHANGELOG.md](CHANGELOG.md) para o rascunho das notas de versão.
 
-**Licença:** ainda não há um arquivo `LICENSE` no repositório. A intenção de manter o projeto open source não substitui a escolha e publicação dos termos legais. Até essa decisão ser tomada, não presuma permissões de uso, modificação ou redistribuição.
+**Licença:** MIT OR Apache-2.0 (licenciamento duplo). Você pode escolher aplicar os termos da [MIT](LICENSE-MIT) ou da [Apache License 2.0](LICENSE-APACHE). O campo `license` do Cargo.toml declara a mesma expressão SPDX. Dependências, modelos de IA, fontes, ícones e outros materiais de terceiros podem ter licenças próprias; consulte os respectivos avisos antes de redistribuir.
 
 ## Recursos implementados no código-fonte
 
