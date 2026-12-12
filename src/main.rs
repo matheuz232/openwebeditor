@@ -748,10 +748,7 @@ fn main() -> Result<(), slint::PlatformError> {
         let state = state.clone();
         ui.on_toggle_layer_visibility(move |index| {
             let mut state = state.borrow_mut();
-            let id = state.project.active_page().and_then(|page| page.elements.get(index as usize)).map(|element| element.id);
-            if let Some(id) = id {
-                state.select(Some(id));
-                state.update_selected(|element| element.visible = !element.visible);
+            if state.toggle_layer_visibility(index as usize) {
                 autosave(&mut state);
             }
             if let Some(window) = weak.upgrade() { refresh_ui(&window, &state); }
