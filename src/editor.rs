@@ -932,6 +932,24 @@ mod tests {
     }
 
     #[test]
+    fn drag_reordering_keeps_container_children_attached() {
+        let mut state = EditorState::new(Project::default());
+        let mut container = Element::new(crate::project::ElementKind::Container);
+        let container_id = container.id;
+        let mut child = Element::new(crate::project::ElementKind::Paragraph);
+        child.parent_id = Some(container_id);
+        let other = Element::new(crate::project::ElementKind::Heading);
+        let other_id = other.id;
+        state.project.active_page_mut().unwrap().elements = vec![container, child.clone(), other];
+        assert!(state.reorder_layer(2, 0));
+        let elements = &state.project.active_page().unwrap().elements;
+        assert_eq!(elements[0].id, other_id);
+        assert_eq!(elements[1].id, container_id);
+        assert_eq!(elements[2].id, child.id);
+        assert_eq!(elements[2].parent_id, Some(container_id));
+    }
+
+    #[test]
     fn selected_element_can_be_reordered() {
         let mut state=EditorState::new(Project::default());
         let id=state.project.active_page().unwrap().elements[0].id;
