@@ -10,7 +10,9 @@ OpenWeb Editor é um aplicativo desktop multiplataforma para criar páginas web 
 
 A primeira versão pública está sendo preparada como **Early Access / Preview**, não como versão estável. Consulte [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) para acompanhar os bloqueadores e a matriz de validação, e [CHANGELOG.md](CHANGELOG.md) para o rascunho das notas de versão.
 
-**Licença:** MIT OR Apache-2.0 (licenciamento duplo). Você pode escolher aplicar os termos da [MIT](LICENSE-MIT) ou da [Apache License 2.0](LICENSE-APACHE). O campo `license` do Cargo.toml declara a mesma expressão SPDX. Dependências, modelos de IA, fontes, ícones e outros materiais de terceiros podem ter licenças próprias; consulte os respectivos avisos antes de redistribuir.
+**Licença do código-fonte do projeto:** MIT OR Apache-2.0 (licenciamento duplo). Você pode escolher aplicar os termos da [MIT](LICENSE-MIT) ou da [Apache License 2.0](LICENSE-APACHE). O campo `license` do Cargo.toml declara a mesma expressão SPDX. Essa declaração cobre os arquivos próprios do projeto, não substitui as licenças de dependências ou materiais de terceiros. Em particular, o framework Slint possui termos próprios (GPLv3, licença royalty-free ou comercial); a distribuição do aplicativo deve cumprir uma dessas opções. Consulte [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) antes de redistribuir.
+
+[![Made with Slint](https://raw.githubusercontent.com/slint-ui/slint/master/logo/MadeWithSlint-logo-whitebg.png)](https://slint.dev/)
 
 ## Recursos implementados no código-fonte
 
