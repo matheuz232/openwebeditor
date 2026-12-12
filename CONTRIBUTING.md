@@ -1,60 +1,39 @@
-# Checklist de lançamento — OpenWeb Editor 0.1.0
+# Contribuindo com o OpenWeb Editor
 
-Este documento acompanha a preparação da primeira versão pública. Marque um item somente depois de executar e registrar a evidência correspondente.
+Obrigado por ajudar a melhorar o OpenWeb Editor. O projeto é um aplicativo desktop open source construído em Rust e Slint.
 
-## Estado da versão
+## Antes de começar
 
-- Versão declarada em `Cargo.toml`: `0.1.0`.
-- Classificação recomendada: **0.1.0 Early Access / Preview**, não uma versão estável.
-- Estado neste commit: preparação documental e automação adicionadas; release ainda não validada.
-- Nenhuma tag ou GitHub Release deve ser criada até os bloqueadores abaixo serem resolvidos.
+1. Leia o README para entender o estado atual e as limitações.
+2. Consulte SECURITY.md para reportar vulnerabilidades; não publique detalhes exploráveis em issues públicas.
+3. Para mudanças maiores, abra uma issue ou discussão antes de investir em uma implementação extensa.
+4. Verifique se a funcionalidade já existe ou está descrita no roadmap.
 
-## Bloqueadores antes da publicação
+## Diretrizes de implementação
 
-- [ ] **Licença:** escolher e aprovar formalmente a licença do código; publicar o arquivo `LICENSE` e refletir a decisão no README e nos metadados aplicáveis. Não presumir permissões open source enquanto isso não existir.
-- [ ] **Build multiplataforma:** executar o workflow `Quality checks` e corrigir todos os erros de formatação, compilação e testes nos três sistemas.
-- [ ] **Pacotes:** executar `Build desktop packages` e confirmar que cada sistema gera os artefatos esperados; instalar e abrir cada pacote em ambiente limpo.
-- [ ] **Remoção de fundo:** decidir como distribuir o runtime Python, dependências e pesos dos modelos. Alternativas: empacotar runtime/modelos e documentar tamanho/licenças, ou declarar a ferramenta como recurso opcional que exige configuração externa. Não anunciar o app inteiro como independente enquanto essa dependência permanecer.
-- [ ] **Identidade e metadados:** revisar nome, ícone, versão, descrição, publisher, identificadores de pacote, direitos autorais e metadados de cada instalador.
-- [ ] **Documentos legais:** publicar licença escolhida e revisar avisos de terceiros, especialmente dependências, fontes, ícones e pesos de IA redistribuídos.
+- Mantenha o núcleo do aplicativo em Rust e a interface em Slint.
+- Prefira dependências pequenas e justificadas; explique novas dependências no pull request.
+- Preserve compatibilidade dos projetos .owe sempre que possível. Mudanças no schema devem considerar migração e rejeição segura de versões futuras.
+- Não execute código arbitrário durante descoberta de plugins. Respeite o modelo declarativo e as ações explicitamente permitidas em PLUGIN_PLATFORM.md.
+- Valide caminhos, nomes de arquivos, links, conteúdo importado e dados persistidos como entradas não confiáveis.
+- Não inclua credenciais, tokens, arquivos pessoais, binários gerados ou dependências Python instaladas no repositório.
+- Atualize documentação e changelog quando uma mudança alterar comportamento visível ou formato de projeto.
 
-## Validação funcional manual
+## Pull requests
 
-- [ ] Criar projeto, criar/renomear páginas, salvar, fechar e reabrir.
-- [ ] Confirmar autosave, recuperação, backup, desfazer/refazer e comportamento após encerramento inesperado.
-- [ ] Importar imagens, confirmar cópia de assets, reabrir projeto e exportar sem caminhos quebrados.
-- [ ] Testar seleção, multi-seleção, camadas, reordenação, containers, bloqueio e visibilidade.
-- [ ] Testar mover, redimensionar, snap de grade e alinhamento em diferentes escalas de tela.
-- [ ] Testar componentes reutilizáveis, sincronização de instâncias e persistência.
-- [ ] Exportar projeto com várias páginas e verificar HTML, CSS, JavaScript, links, imagens e slugs.
-- [ ] Abrir a exportação em pelo menos dois navegadores e conferir Desktop, Tablet e Mobile.
-- [ ] Testar CSS/JavaScript personalizados e deixar claro que código inserido pelo usuário será exportado para o site.
-- [ ] Testar plugins declarativos inválidos, IDs duplicados e pacotes com links simbólicos; confirmar que descoberta não executa código.
-- [ ] Testar remoção de fundo em instalação limpa, primeira execução com download, execução offline após cache e falha sem Python/dependências.
-- [ ] Confirmar que o app inicia sem ferramentas de desenvolvimento instaladas, exceto a limitação explicitamente documentada da remoção de fundo.
+Descreva no PR:
 
-## Matriz de distribuição
+- O problema que a mudança resolve e a abordagem escolhida.
+- Os arquivos e áreas afetadas.
+- Mudanças de compatibilidade, schema, dependências ou licenças.
+- Como a mudança foi validada.
+- Limitações conhecidas e trabalho futuro.
 
-| Plataforma | Artefato esperado | Evidência necessária |
-|---|---|---|
-| Windows | Instalador NSIS `.exe` | Instalação, abertura, salvar/exportar e desinstalação |
-| Linux | AppImage e/ou pacote `.deb` | Execução em instalação limpa e dependências documentadas |
-| macOS | `.dmg` | Abrir, permissões, assinatura/notarização conforme distribuição |
+Mantenha cada PR focado. Inclua testes automatizados para novas regras de negócio e regressões quando for viável. Não declare testes ou builds como aprovados sem executá-los e registrar o resultado.
 
-O workflow atual envia os arquivos gerados em `dist/*` como artefatos do GitHub Actions. Isso não comprova, por si só, que todos os formatos estão configurados ou que os instaladores funcionam. Conferir a configuração do Cargo Packager e os artefatos reais.
+## Validação local
 
-## Antes de criar a GitHub Release
-
-- [ ] Atualizar `CHANGELOG.md` com alterações finais e limitações reais.
-- [ ] Atualizar README com link para instaladores e instruções específicas por sistema.
-- [ ] Anexar notas de versão, checksums SHA-256 e avisos de dependências/licenças.
-- [ ] Confirmar que os artefatos foram testados em máquinas limpas.
-- [ ] Criar tag `v0.1.0` somente após aprovação dos bloqueadores.
-- [ ] Publicar como **Pre-release** se ainda houver limitações importantes ou validação incompleta.
-
-## Comandos de validação local
-
-Execute em ambiente de desenvolvimento com Rust estável e dependências nativas do Slint:
+Com Rust estável e as dependências nativas exigidas pelo Slint instaladas:
 
 ```bash
 cargo fmt --all -- --check
@@ -63,19 +42,16 @@ cargo test
 cargo build --release
 ```
 
-Os comandos acima estão documentados; nenhum deles foi executado como parte da preparação desta checklist.
+Os workflows do GitHub Actions também documentam verificações de qualidade e empacotamento. O workflow Quality checks é manual; o empacotamento pode ser acionado manualmente ou por uma tag v*. A existência desses workflows não significa que uma execução já tenha passado.
 
+## Dependências e atualizações
 
-## Preparar uma versão
+O Dependabot verifica semanalmente atualizações do ecossistema Cargo e das GitHub Actions. Revise cada pull request antes de mesclar: confira changelogs, alterações de licença, compatibilidade com a versão mínima de Rust e impacto na plataforma. Não aceite atualizações automaticamente sem revisão.
 
-Antes de propor uma release:
+Mantenha Cargo.lock versionado quando for gerado para estabilizar a resolução usada nos builds do aplicativo.
 
-1. Confirme a versão em `Cargo.toml` e atualize `CHANGELOG.md`.
-2. Gere e versione `Cargo.lock`; revise atualizações transitivas e mantenha a mesma resolução nas plataformas.
-3. Consulte `RELEASE_CHECKLIST.md` e não marque itens sem evidência.
-4. Execute `Quality checks` no GitHub Actions e registre os resultados.
-5. Para uma tag de release, execute `Build desktop packages`; instale e teste os artefatos em máquinas limpas.
-6. Confirme licença, avisos de terceiros, dependências opcionais e limitações conhecidas.
-7. Não crie tag ou publique release enquanto houver bloqueadores abertos.
+## Preparação de release
 
-O workflow `Quality checks` é manual para evitar compilações/testes automáticos inesperados em cada push. O workflow de empacotamento roda manualmente ou quando uma tag `v*` é enviada.
+Consulte RELEASE_CHECKLIST.md. Não crie tags nem publique binários até que build, testes, pacotes, licenças de terceiros, ícones, persistência, exportação e validação em ambientes limpos tenham evidências registradas.
+
+A licença do código próprio é dupla: MIT ou Apache-2.0. Dependências, modelos de IA, fontes, ícones e outros materiais de terceiros continuam sujeitos aos próprios termos; consulte THIRD_PARTY_NOTICES.md.
