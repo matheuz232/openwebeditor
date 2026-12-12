@@ -134,7 +134,7 @@ Os compiladores e empacotadores serão usados somente no processo de desenvolvim
 | Linux | AppImage e pacote .deb |
 | macOS | .dmg |
 
-O workflow de empacotamento está em .github/workflows/build.yml. Ainda precisa ser executado com sucesso antes de publicar instaladores.
+O empacotamento usa [`Packager.toml`](Packager.toml) e o workflow `.github/workflows/build.yml`, que seleciona NSIS no Windows, AppImage + DEB no Linux e DMG no macOS. A configuração ainda precisa ser validada por uma execução real em cada runner antes de publicar instaladores.
 
 **Nota sobre Linux:** o AppImage reúne o aplicativo e boa parte das bibliotecas necessárias, mas bibliotecas fundamentais fornecidas pela própria distribuição Linux ainda podem ser exigidas pelo sistema.
 
@@ -142,27 +142,27 @@ O workflow de empacotamento está em .github/workflows/build.yml. Ainda precisa 
 
 Para compilar a partir do código-fonte, desenvolvedores precisam instalar Rust estável e as dependências nativas exigidas pelo Slint e pelos diálogos nativos no sistema operacional.
 
-\`\`\`bash
+```bash
 cargo run
-\`\`\`
+```
 
 Compilação otimizada:
 
-\`\`\`bash
+```bash
 cargo build --release
-\`\`\`
+```
 
 Essas etapas são para desenvolvimento; **não são necessárias para quem baixar uma versão pronta**.
 
 ## Estrutura
 
-\`\`\`text
+```text
 src/        Núcleo Rust, projetos, editor, plugins e exportação
 ui/         Interface declarativa Slint
 assets/     Recursos visuais e ícones
 themes/     Tokens dos temas
 plugins/    Pacotes de extensões locais
-\`\`\`
+```
 
 ## Documentação e governança
 
@@ -200,4 +200,4 @@ As mudanças recentes do Command Menu e dos painéis foram adicionadas ao códig
 
 ## Licença
 
-O projeto ainda não contém um arquivo `LICENSE`. A intenção é desenvolver o OpenWeb Editor como software livre, mas os termos legais de uso, modificação e redistribuição precisam ser definidos pelos mantenedores antes de anunciar uma licença específica. Não presuma permissões de reutilização enquanto essa decisão não estiver publicada.
+O OpenWeb Editor é distribuído sob licenciamento duplo **MIT OR Apache-2.0**. Consulte [`LICENSE-MIT`](LICENSE-MIT) e [`LICENSE-APACHE`](LICENSE-APACHE). Dependências, modelos, fontes, ícones e outros materiais de terceiros podem ter termos próprios; verifique os avisos correspondentes antes de redistribuir.
