@@ -1,7 +1,6 @@
 use crate::project::{ElementKind, Project};
 use std::{fs, io, path::Path};
 
-
 fn copy_project_asset(project_root: &Path, destination: &Path, asset: &str) -> io::Result<()> {
     use std::path::Component;
 
@@ -50,9 +49,9 @@ fn copy_project_asset(project_root: &Path, destination: &Path, asset: &str) -> i
         ));
     }
 
-    let file_name = relative.file_name().ok_or_else(|| {
-        io::Error::new(io::ErrorKind::InvalidInput, "Nome de asset inválido")
-    })?;
+    let file_name = relative
+        .file_name()
+        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "Nome de asset inválido"))?;
     let target = target_parent.join(file_name);
     if let Ok(metadata) = fs::symlink_metadata(&target) {
         if metadata.file_type().is_symlink() || !metadata.is_file() {
