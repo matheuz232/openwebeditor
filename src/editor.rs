@@ -285,10 +285,12 @@ impl EditorState {
     pub fn finish_transform(&mut self) { self.transform_active = false; }
     pub fn move_selection(&mut self, dx: i32, dy: i32) {
         let ids = self.selected_elements.clone();
-        if ids.is_empty() { return; }
+        let movable = self.project.active_page().map(|page| page.elements.iter()
+            .any(|element| ids.contains(&element.id) && !element.locked)).unwrap_or(false);
+        if !movable { return; }
         self.checkpoint();
         if let Some(page) = self.project.active_page_mut() {
-            for element in page.elements.iter_mut().filter(|element| ids.contains(&element.id)) {
+            for element in page.elements.iter_mut().filter(|element| ids.contains(&element.id) && !element.locked) {
                 element.style.position_x = element.style.position_x.saturating_add(dx).clamp(-4000, 4000);
                 element.style.position_y = element.style.position_y.saturating_add(dy).clamp(-4000, 4000);
             }
@@ -299,7 +301,7 @@ impl EditorState {
         if ids.len() < 2 { return; }
         let Some(page) = self.project.active_page() else { return; };
         let selected: Vec<(u64, i32, i32, i32, i32)> = page.elements.iter()
-            .filter(|element| ids.contains(&element.id))
+            .filter(|element| ids.contains(&element.id) && !element.locked)
             .map(|element| {
                 let width = element.style.width.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(0);
                 let height = element.style.height.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(0);
@@ -348,7 +350,7 @@ impl EditorState {
         }
     }
     pub fn resize_selected_drag(&mut self, width_delta: i32, height_delta: i32, canvas_width: i32, canvas_height: i32) {
-        if self.selected().is_none_or(|element| element.locked) { return; }
+        if self.selected().map_or(true, |element| element.locked) { return; }
         if !self.transform_active { self.checkpoint(); self.transform_active = true; }
         if let Some(element) = self.selected_mut() {
             let current_width = element.style.width.trim().strip_suffix("px").and_then(|v| v.parse::<i32>().ok()).unwrap_or(canvas_width.max(24));
@@ -359,6 +361,9 @@ impl EditorState {
     }
     pub fn delete_selection(&mut self) {
         let ids = self.selected_elements.clone();
+        let ids = self.project.active_page().map(|page| page.elements.iter()
+            .filter(|element| ids.contains(&element.id) && !element.locked)
+            .map(|element| element.id).collect::<Vec<_>>()).unwrap_or_default();
         if ids.is_empty() { return; }
         self.checkpoint();
         if let Some(page) = self.project.active_page_mut() {
@@ -378,7 +383,8 @@ impl EditorState {
     pub fn duplicate_selection(&mut self) {
         let ids = self.selected_elements.clone();
         if ids.is_empty() { return; }
-        let originals: Vec<_> = self.project.active_page().map(|page| page.elements.iter().filter(|element| ids.contains(&element.id)).cloned().collect()).unwrap_or_default();
+        let originals: Vec<_> = self.project.active_page().map(|page| page.elements.iter()
+            .filter(|element| ids.contains(&element.id) && !element.locked).cloned().collect()).unwrap_or_default();
         if originals.is_empty() { return; }
         self.checkpoint();
         let mut copies = Vec::new();
@@ -435,6 +441,7 @@ impl EditorState {
     pub fn delete_selected(&mut self) {
         if self.selected_elements.len() > 1 { self.delete_selection(); return; }
         let Some(id) = self.selected_element else { return; };
+        if self.selected().map_or(true, |element| element.locked) { return; }
         self.checkpoint();
         if let Some(page) = self.project.active_page_mut() {
             let parent_id = page.elements.iter().find(|element| element.id == id).and_then(|element| element.parent_id);
