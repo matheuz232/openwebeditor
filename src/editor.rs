@@ -323,37 +323,80 @@ impl EditorState {
         true
     }
     pub fn move_selected_into_container(&mut self, container_index: usize) -> bool {
-        let Some(selected_id) = self.selected_element else { return false; };
         let Some(page) = self.project.active_page() else { return false; };
         let Some(target) = page.elements.get(container_index) else { return false; };
-        if target.kind != crate::project::ElementKind::Container || target.locked || target.id == selected_id { return false; }
+        if target.kind != crate::project::ElementKind::Container || target.locked { return false; }
         let target_id = target.id;
-        let Some(selected) = page.elements.iter().find(|element| element.id == selected_id) else { return false; };
-        if selected.locked || selected.parent_id == Some(target_id) { return false; }
-        let mut ancestor = Some(target_id);
-        while let Some(ancestor_id) = ancestor {
-            if ancestor_id == selected_id { return false; }
-            ancestor = page.elements.iter().find(|element| element.id == ancestor_id).and_then(|element| element.parent_id);
+        let selected_ids = if self.selected_elements.is_empty() {
+            self.selected_element.into_iter().collect::<Vec<_>>()
+        } else { self.selected_elements.clone() };
+        if selected_ids.is_empty() || selected_ids.contains(&target_id) { return false; }
+        let mut roots = Vec::new();
+        for id in &selected_ids {
+            let Some(element) = page.elements.iter().find(|element| element.id == *id) else { continue; };
+            if element.locked { continue; }
+            let mut ancestor = element.parent_id;
+            let mut nested_in_selection = false;
+            let mut depth = 0usize;
+            while let Some(ancestor_id) = ancestor {
+                if selected_ids.contains(&ancestor_id) { nested_in_selection = true; break; }
+                ancestor = page.elements.iter().find(|candidate| candidate.id == ancestor_id).and_then(|candidate| candidate.parent_id);
+                depth += 1;
+                if depth >= 64 { break; }
+            }
+            if nested_in_selection { continue; }
+            let mut target_ancestor = Some(target_id);
+            let mut depth = 0usize;
+            while let Some(ancestor_id) = target_ancestor {
+                if ancestor_id == *id { return false; }
+                target_ancestor = page.elements.iter().find(|candidate| candidate.id == ancestor_id).and_then(|candidate| candidate.parent_id);
+                depth += 1;
+                if depth >= 64 { break; }
+            }
+            if element.parent_id != Some(target_id) { roots.push(*id); }
         }
+        if roots.is_empty() { return false; }
         self.checkpoint();
-        if let Some(element) = self.project.active_page_mut().and_then(|page| page.elements.iter_mut().find(|element| element.id == selected_id)) {
-            element.parent_id = Some(target_id);
+        if let Some(page) = self.project.active_page_mut() {
+            for element in page.elements.iter_mut().filter(|element| roots.contains(&element.id)) {
+                element.parent_id = Some(target_id);
+            }
         }
         self.dirty = true;
         true
     }
     pub fn move_selected_out_of_container(&mut self) -> bool {
-        let Some(selected_id) = self.selected_element else { return false; };
         let Some(page) = self.project.active_page() else { return false; };
-        let Some(selected) = page.elements.iter().find(|element| element.id == selected_id) else { return false; };
-        if selected.locked { return false; }
-        let Some(parent_id) = selected.parent_id else { return false; };
-        let Some(parent) = page.elements.iter().find(|element| element.id == parent_id) else { return false; };
-        if parent.locked { return false; }
-        let new_parent = parent.parent_id;
+        let selected_ids = if self.selected_elements.is_empty() {
+            self.selected_element.into_iter().collect::<Vec<_>>()
+        } else { self.selected_elements.clone() };
+        if selected_ids.is_empty() { return false; }
+        let mut moves = Vec::new();
+        for id in &selected_ids {
+            let Some(element) = page.elements.iter().find(|element| element.id == *id) else { continue; };
+            if element.locked { continue; }
+            let Some(parent_id) = element.parent_id else { continue; };
+            let Some(parent) = page.elements.iter().find(|candidate| candidate.id == parent_id) else { continue; };
+            if parent.locked { continue; }
+            let mut ancestor = parent.parent_id;
+            let mut nested_in_selection = false;
+            let mut depth = 0usize;
+            while let Some(ancestor_id) = ancestor {
+                if selected_ids.contains(&ancestor_id) { nested_in_selection = true; break; }
+                ancestor = page.elements.iter().find(|candidate| candidate.id == ancestor_id).and_then(|candidate| candidate.parent_id);
+                depth += 1;
+                if depth >= 64 { break; }
+            }
+            if !nested_in_selection { moves.push((*id, parent.parent_id)); }
+        }
+        if moves.is_empty() { return false; }
         self.checkpoint();
-        if let Some(element) = self.project.active_page_mut().and_then(|page| page.elements.iter_mut().find(|element| element.id == selected_id)) {
-            element.parent_id = new_parent;
+        if let Some(page) = self.project.active_page_mut() {
+            for (id, new_parent) in moves {
+                if let Some(element) = page.elements.iter_mut().find(|element| element.id == id) {
+                    element.parent_id = new_parent;
+                }
+            }
         }
         self.dirty = true;
         true
@@ -901,6 +944,30 @@ mod tests {
         assert_eq!(state.selected_elements, ids);
         assert!(state.select_range(ids[1]));
         assert_eq!(state.selected_elements, vec![ids[0], ids[1]]);
+    }
+
+    #[test]
+    fn multiple_selected_layers_move_into_a_container_without_flattening_nested_children() {
+        let mut state = EditorState::new(Project::default());
+        let mut target = Element::new(crate::project::ElementKind::Container);
+        let target_id = target.id;
+        let mut group = Element::new(crate::project::ElementKind::Container);
+        let group_id = group.id;
+        let mut child = Element::new(crate::project::ElementKind::Paragraph);
+        child.parent_id = Some(group_id);
+        let sibling = Element::new(crate::project::ElementKind::Button);
+        let sibling_id = sibling.id;
+        let page = state.project.active_page_mut().unwrap();
+        page.elements.extend([target, group, child.clone(), sibling]);
+        state.select(Some(group_id));
+        state.toggle_selection(child.id);
+        state.toggle_selection(sibling_id);
+        let target_index = state.project.active_page().unwrap().elements.iter().position(|element| element.id == target_id).unwrap();
+        assert!(state.move_selected_into_container(target_index));
+        let page = state.project.active_page().unwrap();
+        assert_eq!(page.elements.iter().find(|element| element.id == group_id).unwrap().parent_id, Some(target_id));
+        assert_eq!(page.elements.iter().find(|element| element.id == sibling_id).unwrap().parent_id, Some(target_id));
+        assert_eq!(page.elements.iter().find(|element| element.id == child.id).unwrap().parent_id, Some(group_id));
     }
 
     #[test]
