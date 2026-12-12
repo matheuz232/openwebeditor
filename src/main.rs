@@ -58,7 +58,7 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
                 ancestor = page.elements.iter().find(|candidate| candidate.id == parent_id).and_then(|parent| parent.parent_id);
                 visited += 1;
             }
-            if hidden_by_collapsed_ancestor { continue; }
+            if hidden_by_collapsed_ancestor && query.is_empty() { continue; }
             let marker = if element.kind == crate::project::ElementKind::Container {
                 if state.is_container_collapsed(element.id) { "▸ " } else { "▾ " }
             } else if depth > 0 { "↳ " } else { "• " };
