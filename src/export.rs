@@ -1,6 +1,5 @@
 use crate::project::{ElementKind, Project};
 use std::{fs, io, path::Path};
-
 fn copy_project_asset(project_root: &Path, destination: &Path, asset: &str) -> io::Result<()> {
     use std::path::Component;
 
