@@ -1,5 +1,5 @@
 use crate::project::{Element, Project};
-use std::{fs, io, path::PathBuf, time::{SystemTime, UNIX_EPOCH}};
+use std::{collections::HashSet, fs, io, path::PathBuf, time::{SystemTime, UNIX_EPOCH}};
 
 #[derive(Default)]
 pub struct EditorState {
@@ -11,6 +11,7 @@ pub struct EditorState {
     pub undo: Vec<Project>,
     pub redo: Vec<Project>,
     pub dirty: bool,
+    collapsed_containers: HashSet<u64>,
 }
 
 impl EditorState {
@@ -98,6 +99,18 @@ impl EditorState {
         self.select(Some(container_id));
         self.dirty = true;
         true
+    }
+    pub fn toggle_container_collapsed(&mut self, index: usize) -> bool {
+        let Some(element) = self.project.active_page().and_then(|page| page.elements.get(index)) else { return false; };
+        if element.kind != crate::project::ElementKind::Container { return false; }
+        let id = element.id;
+        if !self.collapsed_containers.remove(&id) {
+            self.collapsed_containers.insert(id);
+        }
+        true
+    }
+    pub fn is_container_collapsed(&self, id: u64) -> bool {
+        self.collapsed_containers.contains(&id)
     }
     pub fn ungroup_selected_container(&mut self) -> bool {
         let Some(container) = self.selected().cloned() else { return false; };
@@ -497,21 +510,16 @@ impl EditorState {
         let Some(selected) = page.elements.get(from) else { return; };
         if selected.locked { return; }
         let parent_id = selected.parent_id;
-        // Reordering is restricted to siblings so the visual hierarchy cannot
-        // accidentally change when the user presses the layer-order controls.
         let siblings = page.elements.iter().enumerate()
             .filter(|(_, element)| element.parent_id == parent_id)
-            .map(|(index, _)| index)
-            .collect::<Vec<_>>();
+            .map(|(index, _)| index).collect::<Vec<_>>();
         let Some(position) = siblings.iter().position(|index| *index == from) else { return; };
-        let next_position = (position as isize + delta).clamp(0, siblings.len().saturating_sub(1) as isize) as usize;
-        if position == next_position { return; }
-        let to = siblings[next_position];
+        let target_position = (position as isize + delta).clamp(0, siblings.len().saturating_sub(1) as isize) as usize;
+        if target_position == position { return; }
+        let to = siblings[target_position];
         self.checkpoint();
         if let Some(page) = self.project.active_page_mut() {
-            let element = page.elements.remove(from);
-            let adjusted_to = if from < to { to } else { to };
-            page.elements.insert(adjusted_to, element);
+            page.elements.swap(from, to);
         }
     }
     pub fn duplicate_active_page(&mut self) -> bool {
