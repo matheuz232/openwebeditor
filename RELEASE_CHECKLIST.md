@@ -12,6 +12,7 @@ Este documento acompanha a preparação da primeira versão pública. Marque um 
 ## Bloqueadores antes da publicação
 
 - [ ] **Licença:** escolher e aprovar formalmente a licença do código; publicar o arquivo `LICENSE` e refletir a decisão no README e nos metadados aplicáveis. Não presumir permissões open source enquanto isso não existir.
+- [ ] **Lockfile:** gerar e revisar `Cargo.lock` com a versão de Rust/dependências escolhida e versioná-lo no repositório. No estado revisado, esse arquivo não existe; sem ele, a resolução das dependências pode variar entre builds.
 - [ ] **Build multiplataforma:** executar o workflow `Quality checks` e corrigir todos os erros de formatação, compilação e testes nos três sistemas.
 - [ ] **Pacotes:** executar `Build desktop packages` e confirmar que cada sistema gera os artefatos esperados; instalar e abrir cada pacote em ambiente limpo.
 - [ ] **Remoção de fundo:** decidir como distribuir o runtime Python, dependências e pesos dos modelos. Alternativas: empacotar runtime/modelos e documentar tamanho/licenças, ou declarar a ferramenta como recurso opcional que exige configuração externa. Não anunciar o app inteiro como independente enquanto essa dependência permanecer.
@@ -63,4 +64,11 @@ cargo test
 cargo build --release
 ```
 
-Os comandos acima estão documentados; nenhum deles foi executado como parte da preparação desta checklist.
+Antes da primeira validação, gere o lockfile e revise o diff:
+
+```bash
+cargo generate-lockfile
+git diff -- Cargo.lock
+```
+
+Depois execute os comandos acima. Nenhum deles foi executado como parte desta preparação. O workflow `Quality checks` está disponível apenas por acionamento manual; o workflow de empacotamento também roda em tags `v*`.
