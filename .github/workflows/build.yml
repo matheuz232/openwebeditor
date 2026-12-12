@@ -56,7 +56,9 @@ jobs:
         run: cargo install cargo-packager --version 0.11.8 --locked
       - name: Build installers
         run: cargo packager --release --formats "${{ matrix.formats }}"
-      - name: Upload installers
+      - name: Generate SHA-256 checksums
+        run: python tools/generate_checksums.py dist
+      - name: Upload installers and checksums
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
