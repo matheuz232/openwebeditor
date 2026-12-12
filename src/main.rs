@@ -33,6 +33,20 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
             } else {
                 format!("{} · {}", element.name, preview.chars().take(32).collect::<String>())
             };
+            // Render the flat element array as a readable hierarchy while keeping
+            // the original page index for every layer action.
+            let mut depth = 0usize;
+            let mut ancestor = element.parent_id;
+            while let Some(parent_id) = ancestor {
+                if depth >= 32 { break; }
+                if let Some(parent) = page.elements.iter().find(|candidate| candidate.id == parent_id) {
+                    depth += 1;
+                    ancestor = parent.parent_id;
+                } else { break; }
+            }
+            let marker = if element.kind == crate::project::ElementKind::Container { "▾ " }
+                else if depth > 0 { "↳ " } else { "• " };
+            let label = format!("{}{}{}", "  ".repeat(depth.min(12)), marker, label);
             let label = if element.parent_id.is_some() { format!("↳ {label}") } else { label };
             let matches_query = query.is_empty()
                 || label.to_lowercase().contains(&query)
