@@ -23,7 +23,8 @@ OpenWeb Editor é um aplicativo desktop multiplataforma para criar páginas web 
 - Painéis laterais redimensionáveis por divisórias arrastáveis, com limites de largura para preservar a área de trabalho.
 - Busca de camadas por nome e ações rápidas para selecionar, selecionar intervalo, alternar visibilidade, bloquear, duplicar e excluir cada elemento.
 - Campo de renomeação da camada selecionada diretamente no painel de camadas.
-- Reorganização hierárquica: mover uma camada para dentro de um container, retirá-la do grupo, recolher/expandir grupos e reordenar irmãos sem separar os descendentes.
+- Reorganização hierárquica: mover uma camada ou um conjunto de camadas para dentro de um container, retirar camadas do grupo, recolher/expandir grupos e reordenar irmãos sem separar os descendentes.
+- Ao mover uma seleção que contém um grupo e seus próprios filhos, apenas as raízes selecionadas são reparentadas; a estrutura interna dos grupos é preservada.
 - Atalhos para subir/descer camadas (Ctrl+Shift+↑/↓), agrupar seleção (Ctrl+Shift+G) e desagrupar (Ctrl+Shift+U).
 - Editar conteúdo, links, cores, fundo, família tipográfica, tamanho, negrito, itálico e alinhamento.
 - Ajustar largura, altura, margem, padding e raio de borda, com prévia de dimensões de imagem.
