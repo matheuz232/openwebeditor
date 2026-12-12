@@ -1209,6 +1209,31 @@ fn main() -> Result<(), slint::PlatformError> {
     }
     {
         let weak=ui.as_weak(); let state=state.clone();
+        ui.on_select_range_element(move |index| {
+            let mut state=state.borrow_mut();
+            let id=state.project.active_page().and_then(|page|page.elements.get(index as usize)).map(|element|element.id);
+            if let Some(id)=id { state.select_range(id); }
+            if let Some(window)=weak.upgrade(){refresh_ui(&window,&state);}
+        });
+    }
+    {
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_move_selected_into_container(move |index| {
+            let mut state=state.borrow_mut();
+            if state.move_selected_into_container(index as usize) { autosave(&mut state); }
+            if let Some(window)=weak.upgrade(){refresh_ui(&window,&state);}
+        });
+    }
+    {
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_move_selected_out_of_container(move || {
+            let mut state=state.borrow_mut();
+            if state.move_selected_out_of_container() { autosave(&mut state); }
+            if let Some(window)=weak.upgrade(){refresh_ui(&window,&state);}
+        });
+    }
+    {
+        let weak=ui.as_weak(); let state=state.clone();
         ui.on_select_all_elements(move || {
             let mut state=state.borrow_mut(); state.select_all();
             if let Some(window)=weak.upgrade(){refresh_ui(&window,&state);}
@@ -1250,11 +1275,12 @@ fn main() -> Result<(), slint::PlatformError> {
         });
     }
     {
-        let state=state.clone();
+        let weak=ui.as_weak(); let state=state.clone();
         ui.on_move_layer(move |index,delta| {
             let mut state=state.borrow_mut();
             let id=state.project.active_page().and_then(|p|p.elements.get(index as usize)).map(|e|e.id);
             if let Some(id)=id { state.select(Some(id)); state.move_selected(delta as isize); autosave(&mut state); }
+            if let Some(window)=weak.upgrade(){refresh_ui(&window,&state);}
         });
     }
     {
