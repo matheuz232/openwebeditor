@@ -1,0 +1,19 @@
+OpenWeb Editor — dual-license notice
+
+Copyright (c) 2026 OpenWeb Editor contributors.
+
+The original source code of this project is offered under either of the
+following licenses, at your option:
+
+1. MIT License (see LICENSE-MIT).
+2. Apache License, Version 2.0 (see LICENSE-APACHE).
+
+You may choose either license when using, modifying, or redistributing the
+project's original code, subject to the terms of the selected license.
+
+This notice does not relicense third-party components, fonts, icons, images,
+machine-learning models, model weights, or other external assets. Such
+materials remain subject to their respective licenses and notices. See
+THIRD_PARTY_NOTICES.md for the current third-party license audit.
+
+SPDX-License-Identifier: MIT OR Apache-2.0
