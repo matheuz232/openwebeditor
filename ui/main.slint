@@ -145,7 +145,7 @@ export component MainWindow inherits Window {
     callback search_commands(string); callback run_command(string);
     callback duplicate_layer(int); callback delete_layer(int); callback toggle_layer_visibility(int); callback toggle_layer_lock(int); callback search_layers(string);
     callback select_component(int); callback update_component_name(string); callback insert_component(int); callback delete_component(int);
-    callback wrap_selection_in_container(); callback set_container_layout(string); callback set_container_direction(string); callback set_container_gap(int); callback set_container_columns(int);
+    callback wrap_selection_in_container(); callback ungroup_selected_container(); callback set_container_layout(string); callback set_container_direction(string); callback set_container_gap(int); callback set_container_columns(int);
     callback update_selected_filter(string); callback update_selected_blend_mode(string); callback update_selected_box_shadow(string); callback update_selected_text_shadow(string);
     callback remove_background(string, string, string);
     callback restore_original_background();
@@ -696,6 +696,7 @@ export component MainWindow inherits Window {
                         Button { text: "+"; clicked => { root.update_selected_radius(root.selected_radius + 2); } }
                     }
                     Button { text: "Agrupar seleção em container"; clicked => { root.wrap_selection_in_container(); } }
+                    if root.selected_kind == "Container": Button { text: "Desagrupar container"; clicked => { root.ungroup_selected_container(); } }
                     if root.selected_kind == "Container": VerticalLayout {
                         spacing: 5px;
                         Rectangle { height: 1px; background: root.theme_dark ? #273243 : #e1e7ef; }
