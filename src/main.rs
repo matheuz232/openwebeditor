@@ -21,6 +21,7 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
     let mut elements: Vec<SharedString> = Vec::new();
     let mut element_indices: Vec<i32> = Vec::new();
     let mut element_visibility: Vec<bool> = Vec::new();
+    let mut element_locked: Vec<bool> = Vec::new();
     let mut element_selected: Vec<bool> = Vec::new();
     if let Some(page) = state.project.active_page() {
         for (index, element) in page.elements.iter().enumerate() {
@@ -41,6 +42,7 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
                 elements.push(label.into());
                 element_indices.push(index as i32);
                 element_visibility.push(element.visible);
+                element_locked.push(element.locked);
                 element_selected.push(state.selected_elements.contains(&element.id));
             }
         }
@@ -48,6 +50,7 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
     ui.set_elements(ModelRc::new(VecModel::from(elements)));
     ui.set_element_indices(ModelRc::new(VecModel::from(element_indices)));
     ui.set_element_visibility(ModelRc::new(VecModel::from(element_visibility)));
+    ui.set_element_locked(ModelRc::new(VecModel::from(element_locked)));
     ui.set_element_selected(ModelRc::new(VecModel::from(element_selected)));
     let visible: Vec<&Element> = state.project.active_page().map(|p| p.elements.iter().collect()).unwrap_or_default();
     let preview_texts: Vec<SharedString> = visible.iter().map(|e| e.content.clone().into()).collect();
@@ -729,6 +732,17 @@ fn main() -> Result<(), slint::PlatformError> {
             if let Some(window) = weak.upgrade() { refresh_ui(&window, &state); }
         });
     }
+    {
+        let weak = ui.as_weak();
+        let state = state.clone();
+        ui.on_toggle_layer_lock(move |index| {
+            let mut state = state.borrow_mut();
+            state.toggle_layer_lock(index as usize);
+            autosave(&mut state);
+            if let Some(window) = weak.upgrade() { refresh_ui(&window, &state); }
+        });
+    }
+
     {
         let weak = ui.as_weak();
         let state = state.clone();
