@@ -19,6 +19,7 @@ slint::include_modules!();
 fn refresh_ui(ui: &MainWindow, state: &EditorState) {
     let query = ui.get_layer_query().to_lowercase();
     let mut elements: Vec<SharedString> = Vec::new();
+    let mut element_drag_ids: Vec<SharedString> = Vec::new();
     let mut element_indices: Vec<i32> = Vec::new();
     let mut element_visibility: Vec<bool> = Vec::new();
     let mut element_locked: Vec<bool> = Vec::new();
@@ -69,6 +70,7 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
                 || element.content.to_lowercase().contains(&query);
             if matches_query {
                 elements.push(label.into());
+                element_drag_ids.push(element.id.to_string().into());
                 element_indices.push(index as i32);
                 element_visibility.push(element.visible);
                 element_locked.push(element.locked);
@@ -79,6 +81,7 @@ fn refresh_ui(ui: &MainWindow, state: &EditorState) {
         }
     }
     ui.set_elements(ModelRc::new(VecModel::from(elements)));
+    ui.set_element_drag_ids(ModelRc::new(VecModel::from(element_drag_ids)));
     ui.set_element_indices(ModelRc::new(VecModel::from(element_indices)));
     ui.set_element_visibility(ModelRc::new(VecModel::from(element_visibility)));
     ui.set_element_locked(ModelRc::new(VecModel::from(element_locked)));
@@ -1204,6 +1207,27 @@ fn main() -> Result<(), slint::PlatformError> {
             let mut state=state.borrow_mut();
             let id=state.project.active_page().and_then(|page|page.elements.get(index as usize)).map(|element|element.id);
             if let Some(id)=id { state.toggle_selection(id); }
+            if let Some(window)=weak.upgrade(){refresh_ui(&window,&state);}
+        });
+    }
+    {
+        let weak=ui.as_weak(); let state=state.clone();
+        ui.on_drop_layer(move |payload, target_index| {
+            let mut state=state.borrow_mut();
+            let source_id=payload.as_str().strip_prefix("layer:").and_then(|value| value.parse::<u64>().ok());
+            let source_index=source_id.and_then(|id| state.project.active_page().and_then(|page| page.elements.iter().position(|element| element.id==id)));
+            let mut changed=false;
+            if let (Some(source_id),Some(source_index))=(source_id,source_index) {
+                let target_is_container=state.project.active_page().and_then(|page| page.elements.get(target_index as usize))
+                    .is_some_and(|element| element.kind==crate::project::ElementKind::Container);
+                if target_is_container {
+                    state.select(Some(source_id));
+                    changed=state.move_selected_into_container(target_index as usize);
+                } else {
+                    changed=state.reorder_layer(source_index,target_index as usize);
+                }
+            }
+            if changed { autosave(&mut state); }
             if let Some(window)=weak.upgrade(){refresh_ui(&window,&state);}
         });
     }
