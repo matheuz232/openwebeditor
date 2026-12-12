@@ -202,4 +202,4 @@ As mudanças recentes do Command Menu e dos painéis foram adicionadas ao códig
 
 ## Licença
 
-O OpenWeb Editor é distribuído sob licenciamento duplo **MIT OR Apache-2.0**. Consulte [`LICENSE-MIT`](LICENSE-MIT) e [`LICENSE-APACHE`](LICENSE-APACHE). Dependências, modelos, fontes, ícones e outros materiais de terceiros podem ter termos próprios; verifique os avisos correspondentes antes de redistribuir.
+O OpenWeb Editor é distribuído sob licenciamento duplo **MIT OR Apache-2.0**. Consulte [`LICENSE`](LICENSE), [`LICENSE-MIT`](LICENSE-MIT) e [`LICENSE-APACHE`](LICENSE-APACHE). Dependências, modelos, fontes, ícones e outros materiais de terceiros podem ter termos próprios; verifique os avisos correspondentes antes de redistribuir.
