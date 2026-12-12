@@ -110,6 +110,9 @@ export component MainWindow inherits Window {
     in-out property <int> selected_font_size: 16;
     in-out property <int> selected_element_index: -1;
     in-out property <int> preview_selected_index: -1;
+    in-out property <int> selection_count: 0;
+    in-out property <bool> snap_enabled: true;
+    in-out property <int> snap_grid_size: 8;
     in-out property <int> active_page: 0;
     in-out property <bool> theme_dark: true;
     in-out property <string> theme_name: "Midnight";
@@ -132,6 +135,7 @@ export component MainWindow inherits Window {
     callback add_link(); callback add_image(); callback add_divider(); callback add_spacer();
     callback add_list(); callback add_container(); callback drop_tool(string); callback select_element(int);
     callback move_layer(int, int); callback finish_drag(); callback move_canvas_selection(int, int); callback resize_selected(int, int, int, int);
+    callback apply_selected_appearance(); callback set_snap_enabled(bool); callback set_snap_grid_size(int);
     callback update_selected_name(string); callback update_page_name(string);
     callback update_selected_text(string); callback update_selected_href(string);
     callback update_selected_color(string); callback update_selected_background(string);
@@ -563,6 +567,10 @@ export component MainWindow inherits Window {
                     }
                     HorizontalLayout {
                         Text { text: root.status; color: #8290a5; font-size: 10px; vertical-alignment: center; }
+                        Button { text: root.snap_enabled ? "Snap ✓" : "Snap"; clicked => { root.set_snap_enabled(!root.snap_enabled); } }
+                        Button { text: "8"; clicked => { root.set_snap_grid_size(8); } }
+                        Button { text: "16"; clicked => { root.set_snap_grid_size(16); } }
+                        Button { text: "32"; clicked => { root.set_snap_grid_size(32); } }
                         Rectangle { horizontal-stretch: 1; }
                         Button { text: "L"; clicked => { root.align_selection("left"); } }
                         Button { text: "CX"; clicked => { root.align_selection("center-x"); } }
@@ -640,6 +648,12 @@ export component MainWindow inherits Window {
                         VerticalLayout {
                             spacing: 8px;
                     Text { text: root.selected_kind; color: root.theme_dark ? #e6ebf3 : #172234; font-size: 13px; font-weight: 700; }
+                    if root.selection_count > 1: VerticalLayout {
+                        spacing: 4px;
+                        Text { text: root.selection_count + " elementos selecionados"; color: #8290a5; font-size: 9px; }
+                        Button { text: "Aplicar aparência do selecionado a todos"; clicked => { root.apply_selected_appearance(); } }
+                        Text { text: "Copia cores, tipografia, espaçamentos, filtros e sombras. Posição e dimensões permanecem individuais."; color: #8290a5; font-size: 8px; wrap: word-wrap; }
+                    }
                     if root.selected_kind == "Imagem": VerticalLayout {
                         spacing: 5px;
                         Rectangle { height: 1px; background: root.theme_dark ? #273243 : #e1e7ef; }
