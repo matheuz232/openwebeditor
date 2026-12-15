@@ -1,4 +1,4 @@
-import { Button, ScrollView, TextEdit } from "std-widgets.slint";
+import { Button, ComboBox, LineEdit, ScrollView, TextEdit } from "std-widgets.slint";
 
 export global EditorDnd {
     pure callback string-to-transfer(string) -> data-transfer;
@@ -29,7 +29,7 @@ component ToolTile inherits Rectangle {
 }
 
 export component MainWindow inherits Window {
-    title: "OpenWeb Editor"; width: 1500px; height: 940px; min-width: 1100px; min-height: 700px;
+    title: "OpenWeb Editor"; width: 1500px; height: 940px;
     background: root.theme_background;
     in-out property <[string]> elements: [];
     in-out property <[string]> element_drag_ids: [];
@@ -147,7 +147,7 @@ export component MainWindow inherits Window {
     callback update_custom_css(string); callback update_custom_js(string);
     callback delete_selected(); callback duplicate_selected(); callback move_up(); callback move_down();
     callback run_plugin(int); callback insert_asset(int); callback open_plugin_manager(); callback open_marketplace();
-    callback undo(); callback redo(); callback add_page(); callback duplicate_page(); callback delete_page(); callback select_page(int);
+    callback toggle_layer_collapse(int); callback undo(); callback redo(); callback add_page(); callback duplicate_page(); callback delete_page(); callback select_page(int);
     callback toggle_theme(); callback select_theme(string); callback toggle_animations(); callback open_code_editor(); callback new_project(); callback open_project(); callback save_project();
     callback save_project_as(); callback export_site(); callback update_project_name(string);
     callback search_commands(string); callback run_command(string);
@@ -178,8 +178,8 @@ export component MainWindow inherits Window {
             MenuItem { title: "Desfazer"; shortcut: @keys(Control + Z); activated => { root.undo(); } }
             MenuItem { title: "Refazer"; shortcut: @keys(Control + Y); activated => { root.redo(); } }
             MenuSeparator {}
-            MenuItem { title: "Subir camada"; shortcut: @keys(Control + Shift + Up); activated => { root.move_up(); } }
-            MenuItem { title: "Descer camada"; shortcut: @keys(Control + Shift + Down); activated => { root.move_down(); } }
+            MenuItem { title: "Subir camada";  activated => { root.move_up(); } }
+            MenuItem { title: "Descer camada";  activated => { root.move_down(); } }
             MenuItem { title: "Agrupar seleção"; shortcut: @keys(Control + Shift + G); activated => { root.wrap_selection_in_container(); } }
             MenuItem { title: "Desagrupar container"; shortcut: @keys(Control + Shift + U); activated => { root.ungroup_selected_container(); } }
             MenuItem { title: "Duplicar elemento"; shortcut: @keys(Control + D); activated => { root.duplicate_selected(); } }
@@ -217,7 +217,7 @@ export component MainWindow inherits Window {
                 Button { text: "Marketplace"; clicked => { root.open_marketplace(); } }
                 Button { text: "Código"; clicked => { root.open_code_editor(); } }
                 Button { text: "Configurações"; clicked => { root.show_settings = true; } }
-                Button { text: "Exportar ↗"; clicked => { root.export_site(); } background: root.theme_accent; }
+                Button { text: "Exportar ↗"; primary: true; clicked => { root.export_site(); } }
             }
         }
         if root.show_command_menu: Rectangle {
@@ -235,7 +235,7 @@ export component MainWindow inherits Window {
                     Text { text: "FECHAR  ·  ×"; color: #8290a5; font-size: 8px; vertical-alignment: center; }
                     Button { text: "×"; clicked => { root.show_command_menu = false; } }
                 }
-                TextInput { text <=> root.command_query; placeholder-text: "Buscar ação, ferramenta ou fluxo..."; edited => { root.search_commands(self.text); } }
+                LineEdit { text <=> root.command_query; placeholder-text: "Buscar ação, ferramenta ou fluxo..."; edited => { root.search_commands(self.text); } }
                 ScrollView {
                     vertical-stretch: 1;
                     VerticalLayout {
@@ -311,16 +311,16 @@ export component MainWindow inherits Window {
                         Button { text: "＋"; clicked => { root.insert_component(index); } }
                         Button { text: "×"; clicked => { root.delete_component(index); } }
                     }
-                    if root.reusable_components.length > 0: TextInput {
+                    if root.reusable_components.length > 0: LineEdit {
                         text <=> root.selected_component_name;
                         placeholder-text: "Nome do componente selecionado";
                         edited => { root.update_component_name(self.text); }
                     }
                     Text { text: "Selecione um componente para renomear; ＋ insere uma instância vinculada."; color: #8290a5; font-size: 8px; wrap: word-wrap; }
                     Text { text: "NOME DA CAMADA SELECIONADA"; color: #8290a5; font-size: 8px; font-weight: 700; }
-                    TextInput { text <=> root.selected_name; placeholder-text: "Renomear camada..."; edited => { root.update_selected_name(self.text); } }
+                    LineEdit { text <=> root.selected_name; placeholder-text: "Renomear camada..."; edited => { root.update_selected_name(self.text); } }
                     Text { text: "CAMADAS / ELEMENTOS"; color: #8290a5; font-size: 9px; font-weight: 800; }
-                    TextInput { text <=> root.layer_query; placeholder-text: "Buscar camada..."; edited => { root.search_layers(self.text); } }
+                    LineEdit { text <=> root.layer_query; placeholder-text: "Buscar camada..."; edited => { root.search_layers(self.text); } }
                     ScrollView {
                         vertical-stretch: 1;
                         for item[index] in root.elements: DropArea {
@@ -337,6 +337,7 @@ export component MainWindow inherits Window {
                                     width: 18px;
                                     height: 100%;
                                     data: EditorDnd.string-to-transfer("layer:" + root.element_drag_ids[index]);
+                                    allow-move: true;
                                     Text { text: "⠿"; color: #8290a5; vertical-alignment: center; horizontal-alignment: center; }
                                 }
                                 Button {
@@ -413,10 +414,11 @@ export component MainWindow inherits Window {
                             Rectangle {
                                 background: #ffffff; border-radius: 7px; vertical-stretch: 1;
                                 HorizontalLayout {
+                                    x: 0px;
                                     alignment: center;
                                     Rectangle {
-                                        width: root.preview_mode == "Mobile" ? 360px : (root.preview_mode == "Tablet" ? 680px : 100%);
-                                        max-width: 100%; background: #ffffff; border-radius: 6px;
+                                        width: root.preview_mode == "Mobile" ? 360px : (root.preview_mode == "Tablet" ? 680px : parent.width);
+                                        background: #ffffff; border-radius: 6px;
                                         VerticalLayout {
                                             spacing: 0px;
                                             Rectangle {
@@ -450,13 +452,13 @@ export component MainWindow inherits Window {
                                                             padding: root.preview_paddings[index] * 1px;
                                                             Rectangle { height: root.preview_margins[index] * 1px; background: transparent; }
                                                             if root.preview_kinds[index] == "Imagem": Rectangle {
-                                                                width: root.preview_widths[index] > 0 ? root.preview_widths[index] * 1px : 100%;
+                                                                width: root.preview_widths[index] > 0 ? root.preview_widths[index] * 1px : parent.width;
                                                                 height: root.preview_heights[index] > 0 ? root.preview_heights[index] * 1px : 180px;
                                                                 Rectangle {
                                                                     width: 100%; height: 100%; background: #e8ebf0;
                                                                 }
                                                                 Image { source: root.preview_images[index]; width: 100%; height: 100%; }
-                                                                if root.mask_brush_enabled && root.preview_selected[index] && root.selected_cutout_available: TouchArea {
+                                                                if root.mask_brush_enabled && root.preview_selected[index] && root.selected_cutout_available: mask_touch := TouchArea {
                                                                     width: 100%; height: 100%;
                                                                     pointer-event(event) => {
                                                                         if (event.kind == PointerEventKind.down) {
@@ -469,13 +471,13 @@ export component MainWindow inherits Window {
                                                                         }
                                                                     }
                                                                     Rectangle {
-                                                                        x: self.mouse-x - root.mask_brush_size * 1px / 2;
-                                                                        y: self.mouse-y - root.mask_brush_size * 1px / 2;
+                                                                        x: mask_touch.mouse-x - root.mask_brush_size * 1px / 2;
+                                                                        y: mask_touch.mouse-y - root.mask_brush_size * 1px / 2;
                                                                         width: root.mask_brush_size * 1px; height: root.mask_brush_size * 1px;
                                                                         border-width: 1px; border-color: root.mask_brush_mode == "Apagar" ? #ff6b6b : #52d69a;
                                                                         border-radius: root.mask_brush_size * 1px / 2;
                                                                         background: transparent;
-                                                                        visible: self.pressed;
+                                                                        visible: mask_touch.pressed;
                                                                     }
                                                                 }
                                                             }
@@ -543,7 +545,7 @@ export component MainWindow inherits Window {
                                                                 }
                                                                 moved => {
                                                                     if (self.pressed) {
-                                                                        root.resize_selected(((self.mouse-x - self.last-x) / 1px), ((self.mouse-y - self.last-y) / 1px), (parent.parent.width / 1px), (parent.parent.height / 1px));
+                                                                        root.resize_selected(((self.mouse-x - self.last-x) / 1px), ((self.mouse-y - self.last-y) / 1px), root.preview_widths[index], root.preview_heights[index]);
                                                                         self.last-x = self.mouse-x;
                                                                         self.last-y = self.mouse-y;
                                                                     }
@@ -824,8 +826,6 @@ export component CodeEditorWindow inherits Window {
     title: "OpenWeb Editor · Code Studio";
     width: 1180px;
     height: 820px;
-    min-width: 760px;
-    min-height: 520px;
     background: #0b0e14;
     in-out property <string> code_text: "";
     in-out property <string> code_file_name: "Nenhum arquivo aberto";
@@ -920,8 +920,6 @@ export component PluginManagerWindow inherits Window {
     title: "OpenWeb Editor · Gerenciador de plugins";
     width: 760px;
     height: 680px;
-    min-width: 560px;
-    min-height: 480px;
     background: #111722;
     in-out property <[string]> installed_plugins: [];
     in-out property <[string]> plugin_diagnostics: [];
@@ -1006,8 +1004,6 @@ export component MarketplaceWindow inherits Window {
     title: "OpenWeb Editor · Marketplace";
     width: 920px;
     height: 760px;
-    min-width: 680px;
-    min-height: 560px;
     background: #0d121b;
     in-out property <string> market_status: "Catálogo de descoberta · pacotes locais e comunitários";
     callback import_plugin();
@@ -1029,7 +1025,7 @@ export component MarketplaceWindow inherits Window {
                 }
                 Rectangle { horizontal-stretch: 1; }
                 Button { text: "Meus plugins"; clicked => { root.open_plugin_manager(); } }
-                Button { text: "Importar pacote"; clicked => { root.import_plugin(); } background: #6478f7; }
+                Button { text: "Importar pacote"; primary: true; clicked => { root.import_plugin(); } }
             }
         }
         Rectangle {

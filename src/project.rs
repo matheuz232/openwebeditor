@@ -224,6 +224,11 @@ pub struct Page {
     pub slug: String,
     pub elements: Vec<Element>,
 }
+impl Default for Page {
+    fn default() -> Self {
+        Self::new("Página")
+    }
+}
 impl Page {
     pub fn new(name: &str) -> Self {
         Self {

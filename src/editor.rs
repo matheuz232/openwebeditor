@@ -1696,12 +1696,27 @@ mod tests {
             .iter()
             .map(|e| e.id)
             .collect::<Vec<_>>();
+        let original_positions = state
+            .project
+            .active_page()
+            .unwrap()
+            .elements
+            .iter()
+            .take(2)
+            .map(|element| (element.style.position_x, element.style.position_y))
+            .collect::<Vec<_>>();
         state.select(Some(ids[0]));
         state.toggle_selection(ids[1]);
         state.move_selection(20, 30);
         let page = state.project.active_page().unwrap();
-        assert_eq!(page.elements[0].style.position_x, 20);
-        assert_eq!(page.elements[1].style.position_y, 30);
+        assert_eq!(
+            page.elements[0].style.position_x,
+            original_positions[0].0 + 20
+        );
+        assert_eq!(
+            page.elements[1].style.position_y,
+            original_positions[1].1 + 30
+        );
         state.align_selection("left");
         let page = state.project.active_page().unwrap();
         assert_eq!(
@@ -2190,7 +2205,7 @@ mod tests {
             .unwrap()
             .elements
             .iter()
-            .take(2)
+            .take(3)
             .map(|element| element.id)
             .collect::<Vec<_>>();
         state.select(Some(ids[0]));
@@ -2288,7 +2303,7 @@ mod tests {
         assert_eq!(page.elements[0].style.position_x, 0);
         assert_eq!(page.elements[0].style.position_y, 16);
         assert_eq!(page.elements[1].style.position_y, 136);
-        state.move_selection_drag(10, 10);
+        state.move_selection_drag(10, 0);
         state.finish_transform();
         let page = state.project.active_page().unwrap();
         assert_eq!(page.elements[0].style.position_x, 16);

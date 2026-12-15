@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a deterministic SHA-256 manifest for release artifacts."""
+"""Generate a deterministic SHA-256 manifest for distributable artifacts."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ def collect_files(root: Path, manifest: Path) -> list[Path]:
         current_path = Path(current)
         directories[:] = sorted(
             name for name in directories
-            if not (current_path / name).is_symlink()
+            if not name.startswith(".") and not (current_path / name).is_symlink()
         )
 
         for filename in sorted(filenames):

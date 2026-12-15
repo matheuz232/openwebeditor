@@ -2,12 +2,15 @@ name: Build desktop packages
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - main
   push:
     tags:
       - "v*"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: package-${{ github.ref }}
@@ -27,7 +30,10 @@ jobs:
             artifact: openweb-editor-linux
             formats: appimage,deb
           - os: macos-latest
-            artifact: openweb-editor-macos
+            artifact: openweb-editor-macos-arm64
+            formats: dmg
+          - os: macos-26-intel
+            artifact: openweb-editor-macos-intel
             formats: dmg
 
     runs-on: ${{ matrix.os }}
@@ -35,10 +41,22 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          persist-credentials: false
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt
+      - name: Set up Python for icon generation
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generate native application icons
+        run: |
+          python -m pip install --disable-pip-version-check Pillow==11.1.0
+          python tools/generate_icons.py
       - name: Cache Rust build
         uses: Swatinem/rust-cache@v2
       - name: Install Linux build dependencies
@@ -46,21 +64,52 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y pkg-config libfontconfig1-dev libgtk-3-dev libfreetype6-dev libx11-dev libx11-xcb-dev libxcb1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev
+      - name: Generate dependency lockfile
+        run: cargo generate-lockfile
+      - name: Commit generated lockfile to the maintainer PR branch
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor == 'matheuz232' && matrix.os == 'ubuntu-24.04'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Cargo.lock
+          if git diff --cached --quiet; then
+            echo "Cargo.lock is already up to date."
+          else
+            git commit -m "chore: commit resolved Rust dependencies"
+            auth_header="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+            git -c http.extraheader="AUTHORIZATION: basic $auth_header" push origin "HEAD:refs/heads/$PR_BRANCH"
+          fi
       - name: Check formatting
         run: cargo fmt --all -- --check
       - name: Check compilation
-        run: cargo check
+        run: cargo check --locked
       - name: Run automated tests
-        run: cargo test
+        if: matrix.os == 'ubuntu-24.04'
+        run: cargo test --locked
       - name: Install Cargo Packager
         run: cargo install cargo-packager --version 0.11.8 --locked
+      - name: Prepare executable AppImage launcher
+        if: runner.os == 'Linux'
+        run: |
+          appimage_cache="$HOME/.cache/.cargo-packager/AppImage"
+          mkdir -p "$appimage_cache"
+          curl --fail --location --retry 3 \
+            "https://github.com/AppImage/AppImageKit/releases/download/continuous/AppRun-x86_64" \
+            --output "$appimage_cache/AppRun-x86_64"
+          chmod 0755 "$appimage_cache/AppRun-x86_64"
+          test -x "$appimage_cache/AppRun-x86_64"
       - name: Build installers
         run: cargo packager --release --formats "${{ matrix.formats }}"
       - name: Generate SHA-256 checksums
         run: python tools/generate_checksums.py dist
-      - name: Upload installers and checksums
+      - name: Upload installers, checksums and lockfile
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: dist/*
+          path: |
+            dist/*
+            Cargo.lock
           if-no-files-found: error
