@@ -19,6 +19,3 @@ before-packaging-command = "cargo build --release"
 [[binaries]]
 path = "openwebeditor"
 main = true
-
-[windows]
-installer-icon = "assets/icons/brand-mark.ico"
