@@ -139,8 +139,8 @@ pub fn apply_mask_strokes(
     fs::write(&script, WORKER)
         .map_err(|error| format!("Não foi possível preparar o editor de máscara: {error}"))?;
     let payload: Vec<serde_json::Value> = strokes.iter().map(|(x,y,brush_size,display_width,erase,start)| serde_json::json!({
-        "x": x.clamp(0, 10000), "y": y.clamp(0, 10000),
-        "brush_size": brush_size.clamp(1, 240), "display_width": display_width.max(1), "erase": erase, "start": start
+        "x": (*x).clamp(0, 10000), "y": (*y).clamp(0, 10000),
+        "brush_size": (*brush_size).clamp(1, 240), "display_width": (*display_width).max(1), "erase": erase, "start": start
     })).collect();
     let encoded = serde_json::to_vec(&payload)
         .map_err(|error| format!("Não foi possível serializar os traços: {error}"))?;
