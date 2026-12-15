@@ -1709,8 +1709,14 @@ mod tests {
         state.toggle_selection(ids[1]);
         state.move_selection(20, 30);
         let page = state.project.active_page().unwrap();
-        assert_eq!(page.elements[0].style.position_x, original_positions[0].0 + 20);
-        assert_eq!(page.elements[1].style.position_y, original_positions[1].1 + 30);
+        assert_eq!(
+            page.elements[0].style.position_x,
+            original_positions[0].0 + 20
+        );
+        assert_eq!(
+            page.elements[1].style.position_y,
+            original_positions[1].1 + 30
+        );
         state.align_selection("left");
         let page = state.project.active_page().unwrap();
         assert_eq!(
