@@ -180,30 +180,32 @@ fn render_page_elements(elements: &[crate::project::Element]) -> Vec<String> {
         nested: bool,
         visited: &mut std::collections::HashSet<u64>,
     ) -> Vec<String> {
-        elements
-            .iter()
-            .filter(|element| {
-                element.visible && element.parent_id == parent_id && !visited.contains(&element.id)
-            })
-            .map(|element| {
-                visited.insert(element.id);
-                let children = if element.kind == ElementKind::Container {
-                    render_children(elements, Some(element.id), true, visited).join("\\n")
-                } else {
-                    String::new()
-                };
-                render_element(element, &children, nested)
-            })
-            .collect()
+        let mut rendered = Vec::new();
+        for element in elements {
+            if !element.visible
+                || element.parent_id != parent_id
+                || visited.contains(&element.id)
+            {
+                continue;
+            }
+            visited.insert(element.id);
+            let children = if element.kind == ElementKind::Container {
+                render_children(elements, Some(element.id), true, visited).join("\\n")
+            } else {
+                String::new()
+            };
+            rendered.push(render_element(element, &children, nested));
+        }
+        rendered
     }
 
     let mut visited = std::collections::HashSet::new();
     let mut rendered = render_children(elements, None, false, &mut visited);
     // Recover orphaned or cyclic imported nodes instead of silently dropping them.
-    for element in elements
-        .iter()
-        .filter(|element| element.visible && !visited.contains(&element.id))
-    {
+    for element in elements {
+        if !element.visible || visited.contains(&element.id) {
+            continue;
+        }
         visited.insert(element.id);
         let children = if element.kind == ElementKind::Container {
             render_children(elements, Some(element.id), true, &mut visited).join("\\n")
