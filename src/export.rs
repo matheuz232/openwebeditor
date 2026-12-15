@@ -182,10 +182,7 @@ fn render_page_elements(elements: &[crate::project::Element]) -> Vec<String> {
     ) -> Vec<String> {
         let mut rendered = Vec::new();
         for element in elements {
-            if !element.visible
-                || element.parent_id != parent_id
-                || visited.contains(&element.id)
-            {
+            if !element.visible || element.parent_id != parent_id || visited.contains(&element.id) {
                 continue;
             }
             visited.insert(element.id);
