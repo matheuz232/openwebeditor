@@ -6,14 +6,14 @@ Este documento acompanha a preparação da primeira versão pública. Marque um 
 
 - Versão declarada em `Cargo.toml`: `0.1.0`.
 - Classificação recomendada: **0.1.0 Early Access / Preview**, não uma versão estável.
-- Estado neste commit: preparação documental e automação adicionadas; release ainda não validada.
+- Estado neste commit: correções de compilação e testes aplicadas; validação de qualidade em andamento. Release ainda não validada.
 - Nenhuma tag ou GitHub Release deve ser criada até os bloqueadores abaixo serem resolvidos.
 
 ## Bloqueadores antes da publicação
 
 - [x] **Licença do código próprio:** MIT OR Apache-2.0 aprovada pelo mantenedor e publicada em `LICENSE-MIT` e `LICENSE-APACHE`; o README e o `Cargo.toml` declaram a licença dupla. **Ainda pendente:** concluir a compatibilidade e os avisos de dependências, modelos de IA, fontes, ícones e demais materiais de terceiros antes de redistribuí-los.
 - [ ] **Lockfile:** gerar e revisar `Cargo.lock` com a versão de Rust/dependências escolhida e versioná-lo no repositório. No estado revisado, esse arquivo não existe; sem ele, a resolução das dependências pode variar entre builds.
-- [ ] **Build multiplataforma:** validar com sucesso o workflow `Quality checks` em Windows, Linux e macOS. Na execução `49447933483`, os três sistemas passaram por `cargo fmt --check` e `cargo check`; os testes falharam nos mesmos três casos de `src/editor.rs` (43 passaram, 3 falharam em cada sistema). Correções dos testes foram enviadas no commit `5f995bab3cfa71bc7c56b717c1a7c6493c3b17c1` e a nova execução está na fila. Testes completos e build otimizado ainda não estão aprovados.
+- [ ] **Build multiplataforma:** execução `49451969695`, commit `201662f2f777431cc0d7d585ca69e11d4d482844`: Windows e Linux passaram em `cargo fmt --check`, `cargo check`, `cargo test` e `cargo build --release`. No macOS, formatação, compilação e testes passaram; o build otimizado ainda estava em execução na última verificação. Marcar este item somente após o job macOS concluir com sucesso.
 - [ ] **Pacotes:** executar `Build desktop packages` e confirmar que cada sistema gera os artefatos esperados (Windows NSIS, Linux AppImage + DEB, macOS DMG); instalar e abrir cada pacote em ambiente limpo.
 - [ ] **Checksums:** conferir o `SHA256SUMS` gerado pelo workflow e validar cada arquivo baixado antes da instalação. O script `tools/generate_checksums.py` gera o manifesto SHA-256 sem dependências externas.
 - [ ] **Ícones de instalador:** criar e incluir ícones rasterizados adequados para Windows (.ico), macOS (.icns) e Linux (PNG em tamanhos apropriados). O repositório contém atualmente apenas SVGs; os formatos nativos ainda não foram gerados nem configurados no `Packager.toml`.
