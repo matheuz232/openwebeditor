@@ -29,7 +29,7 @@ component ToolTile inherits Rectangle {
 }
 
 export component MainWindow inherits Window {
-    title: "OpenWeb Editor"; width: 1500px; height: 940px; min-width: 1100px; min-height: 700px;
+    title: "OpenWeb Editor"; width: 1500px; height: 940px;
     background: root.theme_background;
     in-out property <[string]> elements: [];
     in-out property <[string]> element_drag_ids: [];
@@ -337,6 +337,7 @@ export component MainWindow inherits Window {
                                     width: 18px;
                                     height: 100%;
                                     data: EditorDnd.string-to-transfer("layer:" + root.element_drag_ids[index]);
+                                    allow-move: true;
                                     Text { text: "⠿"; color: #8290a5; vertical-alignment: center; horizontal-alignment: center; }
                                 }
                                 Button {
@@ -413,10 +414,11 @@ export component MainWindow inherits Window {
                             Rectangle {
                                 background: #ffffff; border-radius: 7px; vertical-stretch: 1;
                                 HorizontalLayout {
+                                    x: 0px;
                                     alignment: center;
                                     Rectangle {
                                         width: root.preview_mode == "Mobile" ? 360px : (root.preview_mode == "Tablet" ? 680px : parent.width);
-                                        max-width: parent.width; background: #ffffff; border-radius: 6px;
+                                        background: #ffffff; border-radius: 6px;
                                         VerticalLayout {
                                             spacing: 0px;
                                             Rectangle {
@@ -824,8 +826,6 @@ export component CodeEditorWindow inherits Window {
     title: "OpenWeb Editor · Code Studio";
     width: 1180px;
     height: 820px;
-    min-width: 760px;
-    min-height: 520px;
     background: #0b0e14;
     in-out property <string> code_text: "";
     in-out property <string> code_file_name: "Nenhum arquivo aberto";
@@ -920,8 +920,6 @@ export component PluginManagerWindow inherits Window {
     title: "OpenWeb Editor · Gerenciador de plugins";
     width: 760px;
     height: 680px;
-    min-width: 560px;
-    min-height: 480px;
     background: #111722;
     in-out property <[string]> installed_plugins: [];
     in-out property <[string]> plugin_diagnostics: [];
@@ -1006,8 +1004,6 @@ export component MarketplaceWindow inherits Window {
     title: "OpenWeb Editor · Marketplace";
     width: 920px;
     height: 760px;
-    min-width: 680px;
-    min-height: 560px;
     background: #0d121b;
     in-out property <string> market_status: "Catálogo de descoberta · pacotes locais e comunitários";
     callback import_plugin();
