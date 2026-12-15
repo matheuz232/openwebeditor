@@ -416,7 +416,7 @@ export component MainWindow inherits Window {
                                     alignment: center;
                                     Rectangle {
                                         width: root.preview_mode == "Mobile" ? 360px : (root.preview_mode == "Tablet" ? 680px : parent.width);
-                                        max-width: 100%; background: #ffffff; border-radius: 6px;
+                                        max-width: parent.width; background: #ffffff; border-radius: 6px;
                                         VerticalLayout {
                                             spacing: 0px;
                                             Rectangle {
