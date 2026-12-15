@@ -10,6 +10,7 @@ publisher = "OpenWeb Editor"
 license-file = "LICENSE"
 long-description = "Editor visual open source para criar, organizar e exportar sites. O código próprio é licenciado sob MIT OR Apache-2.0; componentes de terceiros mantêm suas licenças."
 resources = ["LICENSE-MIT", "LICENSE-APACHE"]
+icons = ["assets/icons/brand-mark.png", "assets/icons/brand-mark.ico"]
 copyright = "Copyright © 2026 OpenWeb Editor contributors"
 out-dir = "dist"
 binaries-dir = "target/release"
@@ -18,3 +19,6 @@ before-packaging-command = "cargo build --release"
 [[binaries]]
 path = "openwebeditor"
 main = true
+
+[windows]
+installer-icon = "assets/icons/brand-mark.ico"
